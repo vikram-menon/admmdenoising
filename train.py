@@ -47,7 +47,7 @@ class TrainValSplit(NamedTuple):
 def nll_loss(dirty: torch.Tensor, clean: torch.Tensor, L: torch.Tensor) -> torch.Tensor:
     # pred and gt are both (H, W, 3), L is (H, W, 3, 3)
     eps = (clean - dirty).unsqueeze(-1) #shape (H, W, 3, 1)
-    maha_error = torch.sum((L.transpose(-1, -2) @ eps).square(), dim = (-2, -1), keepdim = False)
+    maha_error = torch.sum((L.transpose(-1, -2) @ eps).square(), dim = (-2, -1))
     log_dets = 2*torch.log(torch.diagonal(L, dim1 = -2, dim2 = -1)).sum(dim = -1)
     return (0.5 * (maha_error - log_dets)).mean()
 

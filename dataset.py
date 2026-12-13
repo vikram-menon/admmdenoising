@@ -56,7 +56,7 @@ class TrainDataset(Dataset):
         expected_spp = int(selected_renders_mask.sum() * (spp/8))
         var = np.log2(expected_spp)/8
         var_feature = np.full((1, *train_img_linear.shape[1:]), var, dtype = np.float32)
-        train_img = np.concat([np.log1p(train_img_linear), var_feature])
+        train_img = np.concatenate([np.log1p(train_img_linear), var_feature])
         return {
             "img": torch.from_numpy(train_img),
             "ref_scaled": torch.from_numpy(ref_img / norm),

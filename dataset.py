@@ -1,10 +1,11 @@
-import torch
-from torch.utils.data import Dataset, DataLoader
+from dataclasses import dataclass
+
 import numpy as np
 import numpy.typing as npt
-from dataclasses import dataclass
-from common import Scene
+import torch
+from torch.utils.data import DataLoader, Dataset
 
+from common import Scene, create_features_dataset
 
 
 class TrainDataset(Dataset):
@@ -54,9 +55,7 @@ class TrainDataset(Dataset):
 
         norm = 1 + train_img_linear.mean(axis = 0)
         expected_spp = int(selected_renders_mask.sum() * (spp/8))
-        var = np.log2(expected_spp)/8
-        var_feature = np.full((1, *train_img_linear.shape[1:]), var, dtype = np.float32)
-        train_img = np.concatenate([np.log1p(train_img_linear), var_feature])
+        train_img = create_features_dataset(train_img_linear, expected_spp)
         return {
             "img": torch.from_numpy(train_img),
             "ref_scaled": torch.from_numpy(ref_img / norm),
@@ -83,9 +82,7 @@ class TestDataset(Dataset):
         ref_img = np.ascontiguousarray(ref_img.transpose(2, 0, 1))
         norm = 1 + test_img_linear.mean(axis=0)
 
-        var = np.log2(spp) / 8
-        var_feature = np.full((1, *test_img_linear.shape[1:]), var, dtype = np.float32)
-        test_img = np.concat([np.log1p(test_img_linear), var_feature])
+        test_img = create_features_dataset(test_img_linear, spp)
         return {
             "name": scene.name,
             "spp": spp,

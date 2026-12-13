@@ -140,8 +140,8 @@ def main():
             )
     val = TestDataset([parse_scene(p, a.reference_spp, a.rendered_spps, a.scene_config) for p in tv_path_split.val])  
     
-    train_loader = DataLoader(train, a.batch_size, shuffle = True, num_workers = 4, pin_memory = True)
-    val_loader = DataLoader(val, a.batch_size, shuffle = False, num_workers = 4, pin_memory = True)
+    train_loader = DataLoader(train, a.batch_size, shuffle = True, num_workers = 2, pin_memory = True)
+    val_loader = DataLoader(val, a.batch_size, shuffle = False, num_workers = 2, pin_memory = True)
 
     num_epochs = a.num_iters//len(train_loader)
     network = InformationNetwork().to(device)
@@ -170,7 +170,7 @@ def main():
             network.eval()
             total_val_loss = 0.0
             for batch in val_loader:
-                img, ref_scaled, img_scaled = batch["img"].to(device), batch["ref_scaled"].to(device), batch["img_scaled"].to(device)
+                img, ref_scaled, img_scaled = batch["img"].to(device), batch["ref_scaled"].permute(0, 2, 3, 1).to(device), batch["img_scaled"].permute(0, 2, 3, 1).to(device)
                 output = network(img)
                 total_val_loss += nll_loss(img_scaled, ref_scaled, output)
             network.train()

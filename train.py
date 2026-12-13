@@ -44,12 +44,13 @@ class TrainValSplit(NamedTuple):
     val: list[Path]
 
 
-def nll_loss(dirty: torch.Tensor, clean: torch.Tensor, L: torch.Tensor) -> torch.Tensor:
+def nll_loss(dirty: torch.Tensor, clean: torch.Tensor, L: torch.Tensor, mask: torch.Tensor) -> torch.Tensor:
     # pred and gt are both (H, W, 3), L is (H, W, 3, 3)
     eps = (clean - dirty).unsqueeze(-1) #shape (H, W, 3, 1)
     maha_error = torch.sum((L.transpose(-1, -2) @ eps).square(), dim = (-2, -1))
     log_dets = 2*torch.log(torch.diagonal(L, dim1 = -2, dim2 = -1)).sum(dim = -1)
-    return (0.5 * (maha_error - log_dets)).mean()
+    error = 0.5 * (maha_error - log_dets)
+    return error[mask].mean()
 
 
 def split_scenes(scene_names: list[Path], num_train: int) -> TrainValSplit:
@@ -156,7 +157,8 @@ def main():
         for batch in train_loader:
             img, ref_scaled, img_scaled = batch["img"].to(device), batch["ref_scaled"].permute(0, 2, 3, 1).to(device), batch["img_scaled"].permute(0, 2, 3, 1).to(device)
             output = network(img)
-            loss = nll_loss(img_scaled, ref_scaled, output)
+            mask = (img_scaled.amax(-1) > 0) | (ref_scaled.amax(-1) > 0)  
+            loss = nll_loss(img_scaled, ref_scaled, output, mask)
             optim.zero_grad()
             loss.backward()
             torch.nn.utils.clip_grad_norm_(network.parameters(), 1.0)
@@ -172,7 +174,8 @@ def main():
             for batch in val_loader:
                 img, ref_scaled, img_scaled = batch["img"].to(device), batch["ref_scaled"].permute(0, 2, 3, 1).to(device), batch["img_scaled"].permute(0, 2, 3, 1).to(device)
                 output = network(img)
-                total_val_loss += nll_loss(img_scaled, ref_scaled, output)
+                mask = (img_scaled.amax(-1) > 0) | (ref_scaled.amax(-1) > 0)  
+                total_val_loss += nll_loss(img_scaled, ref_scaled, output, mask)
             network.train()
             print(f"Epoch: {epoch}/{num_epochs}, training loss: {total_train_loss/len(train_loader)}, validation loss: {total_val_loss/len(val_loader)}")
             torch.save(network.state_dict(), a.out / "latest_ckpt.pt")

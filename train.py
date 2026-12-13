@@ -149,6 +149,7 @@ def main():
     optim = torch.optim.AdamW(network.parameters(), lr = a.learning_rate)
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optim, num_epochs * len(train_loader))
     writer = SummaryWriter(a.out)
+    best_val_loss = float('inf')
 
 
     for epoch in range(1, num_epochs + 1):
@@ -167,7 +168,7 @@ def main():
             total_train_loss += loss.item()
 
         writer.add_scalar("training/loss", total_train_loss/len(train_loader), epoch)
-
+        
         with torch.no_grad():
             network.eval()
             total_val_loss = 0.0
@@ -175,10 +176,16 @@ def main():
                 img, ref_scaled, img_scaled = batch["img"].to(device), batch["ref_scaled"].permute(0, 2, 3, 1).to(device), batch["img_scaled"].permute(0, 2, 3, 1).to(device)
                 output = network(img)
                 mask = (img_scaled.amax(-1) > 0) | (ref_scaled.amax(-1) > 0)  
-                total_val_loss += nll_loss(img_scaled, ref_scaled, output, mask)
+                loss = nll_loss(img_scaled, ref_scaled, output, mask)
+                total_val_loss += loss.item()
             network.train()
-            print(f"Epoch: {epoch}/{num_epochs}, training loss: {total_train_loss/len(train_loader)}, validation loss: {total_val_loss/len(val_loader)}")
+            avg_val_loss = total_val_loss/len(val_loader)
+            print(f"Epoch: {epoch}/{num_epochs}, training loss: {total_train_loss/len(train_loader)}, validation loss: {avg_val_loss}")
             torch.save(network.state_dict(), a.out / "latest_ckpt.pt")
+            if avg_val_loss < best_val_loss:
+                best_val_loss = avg_val_loss
+                torch.save(network.state_dict(), a.out / "best_ckpt.pt")
+
 
 
 if __name__ == "__main__":

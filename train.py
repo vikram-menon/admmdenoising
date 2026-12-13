@@ -154,7 +154,7 @@ def main():
         total_train_loss = 0.0
         train.add_epoch()
         for batch in train_loader:
-            img, ref_scaled, img_scaled = batch["img"].permute(0, 2, 3, 1).to(device), batch["ref_scaled"].permute(0, 2, 3, 1).to(device), batch["img_scaled"].to(device)
+            img, ref_scaled, img_scaled = batch["img"], batch["ref_scaled"].permute(0, 2, 3, 1).to(device), batch["img_scaled"].permute(0, 2, 3, 1).to(device)
             output = network(img)
             loss = nll_loss(img_scaled, ref_scaled, output)
             optim.zero_grad()

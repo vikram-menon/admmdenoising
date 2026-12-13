@@ -139,12 +139,10 @@ def main():
                 a.img_len, \
             )
     val = TestDataset([parse_scene(p, a.reference_spp, a.rendered_spps, a.scene_config) for p in tv_path_split.val])  
-
     
     train_loader = DataLoader(train, a.batch_size, shuffle = True, num_workers = 4, pin_memory = True)
     val_loader = DataLoader(val, a.batch_size, shuffle = False, num_workers = 4, pin_memory = True)
 
-    
     num_epochs = a.num_iters//len(train_loader)
     network = InformationNetwork().to(device)
     optim = torch.optim.AdamW(network.parameters(), lr = a.learning_rate)
@@ -156,7 +154,7 @@ def main():
         total_train_loss = 0.0
         train.add_epoch()
         for batch in train_loader:
-            img, ref_scaled, img_scaled = batch["img"].to(device), batch["ref_scaled"].to(device), batch["img_scaled"].to(device)
+            img, ref_scaled, img_scaled = batch["img"].permute(0, 2, 3, 1).to(device), batch["ref_scaled"].permute(0, 2, 3, 1).to(device), batch["img_scaled"].to(device)
             output = network(img)
             loss = nll_loss(img_scaled, ref_scaled, output)
             optim.zero_grad()

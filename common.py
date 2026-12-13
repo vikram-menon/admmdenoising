@@ -1,7 +1,10 @@
+import math
 from dataclasses import dataclass
+
 import numpy as np
 import numpy.typing as npt
 import torch
+from unet import InformationNetwork
 
 
 @dataclass
@@ -12,11 +15,49 @@ class Scene:
     extra: npt.NDArray
 
 
-def create_features_dataset(img_linear: npt.NDArray, spp: float) -> npt.NDArray:
-    var = np.log2(spp) / 8
-    var_feature = np.full((1, *img_linear.shape[1:]), var, dtype = np.float32)
-    return np.concatenate([np.log1p(img_linear), var_feature])
+def hwc_to_chw(img: npt.NDArray | torch.Tensor) -> torch.Tensor:
+    if isinstance(img, np.ndarray):
+        return torch.from_numpy(np.ascontiguousarray(np.moveaxis(img, -1, -3)))
+    return torch.moveaxis(img, -1, -3).contiguous()
 
 
-def create_features(img_linear: npt.NDArray, spp: float) -> npt.NDArray:
-    return create_features_dataset(np.ascontiguousarray(img_linear.transpose(2, 0, 1)), spp)
+def chw_to_hwc(img: npt.NDArray | torch.Tensor) -> torch.Tensor:
+    if isinstance(img, np.ndarray):
+        return torch.from_numpy(np.ascontiguousarray(np.moveaxis(img, -3, -1)))
+    return torch.moveaxis(img, -3, -1).contiguous()
+
+
+def to_log(img: npt.NDArray | torch.Tensor) -> torch.Tensor:
+    if isinstance(img, np.ndarray):
+        return torch.from_numpy(np.log1p(img.clip(0, None)).astype(np.float32))
+    return img.clamp(min = 0).log1p().float()
+
+
+def to_lin(img: npt.NDArray | torch.Tensor) -> torch.Tensor:
+    if isinstance(img, np.ndarray):
+        return torch.from_numpy(np.expm1(img).clip(min = 0).astype(np.float32))
+    return img.expm1().clamp(min = 0).float()
+
+
+def lin_to_net_input(img_linear: npt.NDArray, spp: int) -> torch.Tensor:
+    img = to_log(hwc_to_chw(img_linear))
+    spp_map = torch.full((1, img_linear.shape[-3], img_linear.shape[-2]), math.log2(spp)/8)
+    return torch.concatenate([img, spp_map], dim = 0).float()
+
+
+@torch.no_grad()
+def get_pp_info_mat(y_linear: npt.NDArray, network: InformationNetwork, device: str, spp: int) -> npt.NDArray:
+    network = network.to(device)
+    network.eval()
+    feat = lin_to_net_input(y_linear, spp)[None].to(device)
+    L = network(feat)[0].double().cpu().numpy()
+    network.train()
+
+    omega = L @ np.swapaxes(L, -2, -1)
+    norm = 1 + y_linear.astype(np.float64).mean(axis = -1)
+
+    omega /= (np.square(norm)[..., None, None])
+
+    tr = np.trace(omega, axis1 = -2, axis2 = -1)
+    fg = y_linear.max(-1) > 0
+    return omega / np.median(tr[fg])

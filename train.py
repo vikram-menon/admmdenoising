@@ -156,7 +156,7 @@ def main():
         total_train_loss = 0.0
         train.add_epoch()
         for batch in train_loader:
-            img, ref_scaled, img_scaled = batch["img"].to(device), batch["ref_scaled"].permute(0, 2, 3, 1).to(device), batch["img_scaled"].permute(0, 2, 3, 1).to(device)
+            img, ref_scaled, img_scaled = batch["img"].to(device), batch["ref_scaled"].to(device), batch["img_scaled"].to(device)
             output = network(img)
             mask = (img_scaled.amax(-1) > 0) | (ref_scaled.amax(-1) > 0)  
             loss = nll_loss(img_scaled, ref_scaled, output, mask)
@@ -173,7 +173,7 @@ def main():
             network.eval()
             total_val_loss = 0.0
             for batch in val_loader:
-                img, ref_scaled, img_scaled = batch["img"].to(device), batch["ref_scaled"].permute(0, 2, 3, 1).to(device), batch["img_scaled"].permute(0, 2, 3, 1).to(device)
+                img, ref_scaled, img_scaled = batch["img"].to(device), batch["ref_scaled"].to(device), batch["img_scaled"].to(device)
                 output = network(img)
                 mask = (img_scaled.amax(-1) > 0) | (ref_scaled.amax(-1) > 0)  
                 loss = nll_loss(img_scaled, ref_scaled, output, mask)

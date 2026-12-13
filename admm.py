@@ -1,51 +1,43 @@
-import math
-from typing import cast
-
 import mitsuba_oidn
 import numpy as np
 import numpy.typing as npt
 import torch
 
-from common import create_features
+from common import get_pp_info_mat, to_log
 from unet import InformationNetwork
 
 
+def oidn_denoise(img: npt.NDArray, device: str = "cpu") -> npt.NDArray:
+    denoiser_input = to_log(img).to(device)
+    res = mitsuba_oidn.denoise(denoiser_input, device=device)
+    if isinstance(res, torch.Tensor):
+        res = res.cpu().numpy()
+    return res
+    
+
 @torch.no_grad()
-def admm_network(y_linear: npt.NDArray, network: InformationNetwork, spp: int, device: torch.device , p: float  = 1e-3, eta: float = 0.5, gamma: float = 1.5, num_iters = 50):
+def pnp_admm_network(y_linear: npt.NDArray, network: InformationNetwork, spp: int, device: str = "cpu", denoiser: str = "oidn", p: float  = 1, num_iters = 50):
     print("Running ADMM")
-    feat = torch.from_numpy(create_features(y_linear, spp)).unsqueeze(0).to(device)
-    L = network(feat)[0].cpu().numpy()
-    omega = L @ L.transpose(-1, -2)
-    I = np.eye(3, dtype = np.float32)
+    omega = get_pp_info_mat(y_linear, network, device, spp)
+    y_linear = y_linear.astype(np.float64)
+    oy = omega @ y_linear[..., None]
+    A = omega + p * np.eye(3, dtype = np.float64)
     x = y_linear.copy()
     v = x.copy()
     u = np.zeros_like(x)
 
-    delta = np.inf
     for i in range(num_iters):
         print(f"Progress: {i + 1}/{num_iters}", end = "\r", flush = True)
-        A = omega + p * I
-        b = omega @ y_linear[..., None] + p * (v - u)[..., None]
-        x_hat = np.linalg.solve(A, b)[..., 0]
+        b = oy + p * (v - u)[..., None]
+        x = np.linalg.solve(A, b)[..., 0]
 
-        v_hat = cast(npt.NDArray, mitsuba_oidn.denoise(torch.from_numpy(x_hat + u).to(device), device = device))
-        if isinstance(v_hat, torch.Tensor):
-            v_hat = v_hat.cpu().numpy()
+        denoiser_lin_input = to_log(x + u)
+        if denoiser == "oidn":
+            v = mitsuba_oidn.denoise(torch.from_numpy(denoiser_lin_input).to(device), device=device)
+        else: 
+            raise ValueError(f"Unsupported denoiser {denoiser}")
 
-        u_hat = u + (x_hat - v_hat)
-
-        delta_hat = np.linalg.norm(x_hat - x)
-        delta_hat += np.linalg.norm(u_hat - u)
-        delta_hat += np.linalg.norm(v_hat - v)
-        delta_hat /= math.sqrt(x.size)
-
-        if(delta_hat >= (eta * delta)):
-            p *= gamma
-        delta = delta_hat
-
-        x = x_hat
-        v = v_hat
-        u = u_hat  
+        u += (x - v)
 
     print("\n")
     return v

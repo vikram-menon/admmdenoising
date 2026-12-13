@@ -5,7 +5,7 @@ import numpy.typing as npt
 import torch
 from torch.utils.data import DataLoader, Dataset
 
-from common import Scene, create_features_dataset
+from common import Scene, hwc_to_chw, lin_to_net_input
 
 
 class TrainDataset(Dataset):
@@ -50,16 +50,15 @@ class TrainDataset(Dataset):
             train_img_linear = np.flip(train_img_linear, axis=0)
             ref_img = np.flip(ref_img, axis=0)
 
-        train_img_linear = np.ascontiguousarray(train_img_linear.transpose(2, 0, 1))
-        ref_img = np.ascontiguousarray(ref_img.transpose(2, 0, 1))
+        expected_spp = int(selected_renders_mask.sum() * (spp/self.num_buckets))
+        train_img = lin_to_net_input(train_img_linear, expected_spp)
 
-        norm = 1 + train_img_linear.mean(axis = 0)
-        expected_spp = int(selected_renders_mask.sum() * (spp/8))
-        train_img = create_features_dataset(train_img_linear, expected_spp)
+        norm = (1 + train_img_linear.mean(axis = -1, keepdims = True)).astype(np.float32)
+
         return {
-            "img": torch.from_numpy(train_img),
-            "ref_scaled": torch.from_numpy(ref_img / norm),
-            "img_scaled": torch.from_numpy(train_img_linear / norm)
+            "img": train_img,
+            "ref_scaled": torch.from_numpy(np.ascontiguousarray(ref_img / norm)),
+            "img_scaled": torch.from_numpy(np.ascontiguousarray(train_img_linear / norm))
         }
 
 class TestDataset(Dataset):
@@ -77,18 +76,17 @@ class TestDataset(Dataset):
         spp_idx = idx % len(self.spps)
         spp = self.spps[spp_idx]
         scene = self.scenes[scene_idx]
-        test_img_linear = np.ascontiguousarray(scene.buckets[spp].mean(axis = 0).transpose(2, 0, 1))
+        test_img_linear = scene.buckets[spp].mean(axis = 0)
         _, ref_img = scene.reference
-        ref_img = np.ascontiguousarray(ref_img.transpose(2, 0, 1))
-        norm = 1 + test_img_linear.mean(axis=0)
+        norm = (1 + test_img_linear.mean(axis = 0, dtype = np.float32)).astype(np.float32)
 
-        test_img = create_features_dataset(test_img_linear, spp)
+        test_img = lin_to_net_input(test_img_linear, spp)
         return {
             "name": scene.name,
             "spp": spp,
-            "norm": torch.from_numpy(norm),
-            "img": torch.from_numpy(test_img),
+            "norm": torch.from_numpy(norm).squeeze(-1),
+            "img": test_img,
             "ref": torch.from_numpy(ref_img),
-            "img_scaled": torch.from_numpy(test_img_linear / norm), 
-            "ref_scaled": torch.from_numpy(ref_img / norm)
+            "img_scaled": torch.from_numpy(np.ascontiguousarray(test_img_linear / norm)),
+            "ref_scaled": torch.from_numpy(np.ascontiguousarray(ref_img / norm))
         }

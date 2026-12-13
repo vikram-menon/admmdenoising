@@ -94,6 +94,7 @@ def main():
         raise FileNotFoundError("Config path is invalid.")
 
     cfg = json.loads(ap_parsed.config.read_text())
+
     if "scenes" not in cfg: 
         raise ValueError("Missing scenes path.")
     else:
@@ -107,12 +108,10 @@ def main():
     if "rendered_spps" in cfg:
         cfg["rendered_spps"] = tuple(cfg["rendered_spps"])
 
-    if "scene_config" not in cfg:
-        raise ValueError("Missing scene config.")
-    else:
-        cfg["scene_config"] = SceneFileNameConfig(**cfg["scene_config"])
-
     a = Args(**cfg)
+    if not isinstance(a.scene_config, SceneFileNameConfig):
+        a.scene_config = SceneFileNameConfig(**a.scene_config)
+
     a.out.mkdir(parents = True, exist_ok = True)
 
     if(a.img_len <= 0):

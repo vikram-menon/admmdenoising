@@ -52,10 +52,10 @@ class TrainDataset(Dataset):
         train_img_linear = np.ascontiguousarray(train_img_linear.transpose(2, 0, 1))
         ref_img = np.ascontiguousarray(ref_img.transpose(2, 0, 1))
 
-        norm = train_img_linear.mean(axis = 0)
+        norm = 1 + train_img_linear.mean(axis = 0)
         expected_spp = int(selected_renders_mask.sum() * (spp/8))
         var = np.log2(expected_spp)/8
-        var_feature = np.full_like(train_img_linear, var)
+        var_feature = np.full((1, *train_img_linear.shape[1:]), var, dtype = np.float32)
         train_img = np.concat([np.log1p(train_img_linear), var_feature])
         return {
             "img": torch.from_numpy(train_img),
@@ -78,13 +78,13 @@ class TestDataset(Dataset):
         spp_idx = idx % len(self.spps)
         spp = self.spps[spp_idx]
         scene = self.scenes[scene_idx]
-        test_img_linear = scene.buckets[spp_idx].mean(axis = 0)
-        ref_img = scene.reference
-        norm = test_img_linear.mean(axis=0)
+        test_img_linear = np.ascontiguousarray(scene.buckets[spp].mean(axis = 0).transpose(2, 0, 1))
+        _, ref_img = scene.reference
+        ref_img = np.ascontiguousarray(ref_img.transpose(2, 0, 1))
+        norm = 1 + test_img_linear.mean(axis=0)
 
-        norm = test_img_linear.mean(axis = 0)
-        var = np.log2(spp)
-        var_feature = np.full_like(test_img_linear, var)
+        var = np.log2(spp) / 8
+        var_feature = np.full((1, *test_img_linear[1:]), var, dtype = np.float32)
         test_img = np.concat([np.log1p(test_img_linear), var_feature])
         return {
             "name": scene.name,

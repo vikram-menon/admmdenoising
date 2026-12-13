@@ -154,7 +154,7 @@ def main():
         total_train_loss = 0.0
         train.add_epoch()
         for batch in train_loader:
-            img, ref_scaled, img_scaled = batch["img"], batch["ref_scaled"].permute(0, 2, 3, 1).to(device), batch["img_scaled"].permute(0, 2, 3, 1).to(device)
+            img, ref_scaled, img_scaled = batch["img"].to(device), batch["ref_scaled"].permute(0, 2, 3, 1).to(device), batch["img_scaled"].permute(0, 2, 3, 1).to(device)
             output = network(img)
             loss = nll_loss(img_scaled, ref_scaled, output)
             optim.zero_grad()
@@ -170,12 +170,12 @@ def main():
             network.eval()
             total_val_loss = 0.0
             for batch in val_loader:
-                img, ref_scaled, img_scaled = batch["img"].to(network.device), batch["ref_scaled"].to(network.device), batch["img_scaled"].to(network.device)
+                img, ref_scaled, img_scaled = batch["img"].to(device), batch["ref_scaled"].to(device), batch["img_scaled"].to(device)
                 output = network(img)
                 total_val_loss += nll_loss(img_scaled, ref_scaled, output)
             network.train()
-            print(f"Epoch: {epoch}, training loss: {total_train_loss/len(train_loader)}, validation loss: {total_val_loss/len(val_loader)}")
-            torch.save(network.state_dict(), "outputs/latest_checkpoint.pt")
+            print(f"Epoch: {epoch}/{num_epochs}, training loss: {total_train_loss/len(train_loader)}, validation loss: {total_val_loss/len(val_loader)}")
+            torch.save(network.state_dict(), a.out / "latest_ckpt.pt")
 
 
 if __name__ == "__main__":

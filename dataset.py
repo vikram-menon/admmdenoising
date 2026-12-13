@@ -84,7 +84,7 @@ class TestDataset(Dataset):
         norm = 1 + test_img_linear.mean(axis=0)
 
         var = np.log2(spp) / 8
-        var_feature = np.full((1, *test_img_linear[1:]), var, dtype = np.float32)
+        var_feature = np.full((1, *test_img_linear.shape[1:]), var, dtype = np.float32)
         test_img = np.concat([np.log1p(test_img_linear), var_feature])
         return {
             "name": scene.name,

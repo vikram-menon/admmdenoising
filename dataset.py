@@ -32,9 +32,9 @@ class TrainDataset(Dataset):
         scene = self.scenes[rng.integers(0, len(self.scenes))]
         spp = rng.choice(self.spps)
 
-        selected_renders_mask = (rng.random(self.num_buckets) < 0.5)
-        if not selected_renders_mask.any():
-            selected_renders_mask[rng.choice(2, self.num_buckets, replace = False)] = True
+        num_selected_renders = int(rng.integers(2, self.num_buckets + 1))
+        selected_renders_mask = np.zeros(self.num_buckets, dtype = bool)
+        selected_renders_mask[rng.choice(self.num_buckets, size = num_selected_renders, replace = False)] = True
 
         _, reference = scene.reference
         crop_ub = self.scene_size - self.crop_size + 1
@@ -54,7 +54,7 @@ class TrainDataset(Dataset):
         aux_crop = scene.aux[x:x + self.crop_size, y:y + self.crop_size, :]
         expected_spp = int(selected_renders_mask.sum() * (spp/self.num_buckets))
         train_img = lin_to_net_input(train_img_linear, aux_crop, expected_spp)
-        
+
         mean = train_img_linear.mean(axis = 0)
         norm = (1 + mean.mean(axis = -1, keepdims = True)).astype(np.float32)
         assert norm.shape == (self.crop_size, self.crop_size, 1), norm.shape

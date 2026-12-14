@@ -27,7 +27,7 @@ The audit compares eight calls at each model’s selected mean penalty. Positive
 | bm3d | 1.000 | 0.52515 | 0.51177 | 2.55 |
 | optix | 0.750 | 0.26744 | 0.28154 | -5.27 |
 
-## Table 3 · Locked evaluation
+## Table 3 · Held-out test
 
 Relative error and absolute error can rank methods differently. The last column scales linear RGB RMSE by 1,000.
 
@@ -107,7 +107,7 @@ Counts cover 120 frames. Trained counts are averaged over fits. New flags identi
 | trained | S | 4,862.3 | 1,679.0 | 1,358.0 | 181.0 |
 | trained | P | 6,248.3 | 2,086.3 | 1,259.3 | 208.7 |
 
-## Table 8 · End-to-end replay
+## Table 8 · Rendering cost and end-to-end timing
 
 Time and error are reduced separately. Hits count scenes meeting both raw 32-spp budgets out of ten. Both iterative frozen methods missed the joint budget in all ten scenes.
 

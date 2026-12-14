@@ -5,7 +5,6 @@ import hashlib
 import json
 from pathlib import Path
 
-
 EVIDENCE = Path(__file__).resolve().parents[1] / "evidence"
 RESULTS_DIGEST = "63b9f9b8662978adf14691c144871fbcc908ec30749dca91a92a58139faedc74"
 ASSETS_DIGEST = "53c03a0bd9802577d68107f430ce0c4d89b15887fb88574bd9eb42b61436f94f"
@@ -46,7 +45,7 @@ def main():
     )
     parser.add_argument("--device", default="cpu", choices=["cpu", "cuda"])
     parser.add_argument("--dry-run", action="store_true")
-    parser.add_argument("--config", type=Path, default=Path("configs/submission.json"))
+    parser.add_argument("--config", type=Path, default=Path("configs/experiments.json"))
     parser.add_argument("--model", help="Run one model from the study")
     parser.add_argument("--seed", type=int, choices=[62026, 62027, 62028])
     args = parser.parse_args()
@@ -60,14 +59,21 @@ def main():
     config = json.loads(args.config.read_text())
     if args.action == "list":
         for key, study in config["experiments"].items():
-            print(key, study["title"])
+            print(study.get("name", key), study["title"], "(Section " + study["section"] + ")")
         return
-    key = args.experiment.upper()
+    # Accept both the paper topic and the ID printed in the downloaded records.
+    name = args.experiment.lower().replace("-", "_")
+    key = next(
+        (k for k, study in config["experiments"].items() if study.get("name") == name),
+        args.experiment.upper(),
+    )
     if key not in config["experiments"]:
-        parser.error("Use list to see valid experiment IDs.")
+        parser.error("Use list to see valid study names.")
     if args.model and args.model not in config["experiments"][key]["models"]:
         parser.error("Unknown model for this study")
-    out = args.output or Path("runs") / (key if args.action == "run" else args.action)
+    out = args.output or Path("runs") / (
+        config["experiments"][key].get("name", key) if args.action == "run" else args.action
+    )
     if args.dry_run:
         print(
             json.dumps(

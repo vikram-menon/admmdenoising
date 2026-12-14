@@ -18,7 +18,7 @@ def selected_files():
         "models"
     ]
     paths.update(Path(entry["checkpoint"]) for entry in checkpoints)
-    cfg = json.loads(Path("configs/followups/e01.json").read_text())
+    cfg = json.loads(Path("configs/protocols/pilot_checkpoints.json").read_text())
     paths.update(map(Path, cfg["full_frame"].values()))
     paths.add(Path(cfg["published"]))
     base = Path("artifacts/training/followups")
@@ -44,7 +44,7 @@ def build(destination):
     """Write a new ZIP64 file and both member and archive checksums."""
     destination = Path(destination)
     records = {}
-    with next(Path("report/followups/E05").glob("*/checksums.csv")).open() as f:
+    with next(Path("evidence/report/followups/E05").glob("*/checksums.csv")).open() as f:
         expected = {r["path"]: r["sha256"] for r in csv.DictReader(f)}
     with ZipFile(destination, "x", allowZip64=True) as bundle:
         for p in selected_files():

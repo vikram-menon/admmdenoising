@@ -12,7 +12,7 @@ import pandas as pd
 from matplotlib.colors import ListedColormap
 from matplotlib.patches import Rectangle
 
-from admmdenoising.weights import LUMA, penalty_map, sample_scores
+from admmdenoising.core.weights import LUMA, penalty_map, sample_scores
 
 ROOT = Path(__file__).resolve().parents[1] / "evidence"
 INK, SLATE, TEAL, RUST, LINE = "#142e43", "#455c70", "#006d6a", "#ae430e", "#d1dce2"
@@ -168,7 +168,7 @@ def hero():
             TEAL if v < 0 else RUST,
             "right",
         )
-    save(fig, "comparison")
+    save(fig, "figure_01_test_crops")
 
 
 def samples():
@@ -207,7 +207,7 @@ def samples():
         )
         if not j:
             ax.text(5.2, 1.31, "7 × 0.04", ha="center", color=TEAL, fontsize=7.8)
-    save(fig, "samples")
+    save(fig, "figure_02_sample_dominance")
 
 
 def scenes():
@@ -240,7 +240,7 @@ def scenes():
         ax.set_title(title, weight="bold", color=c, fontsize=8.6, pad=5)
         ax.tick_params(axis="y", pad=3.5)
     label(fig, 121, 214, "Dominance minus comparison method  (Δq)", 8.2, INK, "center")
-    save(fig, "scenes")
+    save(fig, "figure_03_scene_differences")
 
 
 def sweep():
@@ -300,7 +300,7 @@ def sweep():
         borderaxespad=0,
         fontsize=8.5,
     )
-    save(fig, "sweep")
+    save(fig, "figure_05_penalty_tuning")
 
 
 def placement():
@@ -374,7 +374,7 @@ def placement():
         cb.set_ticklabels(labs)
         cb.ax.tick_params(pad=1, labelsize=7)
         cb.outline.set_visible(False)
-    save(fig, "placement")
+    save(fig, "figure_04_spatial_placement")
 
 
 def failures():
@@ -426,7 +426,7 @@ def failures():
     label(fig, 112, 130, "Too bright", 7.35, RUST, "right", "bold")
     label(fig, 121, 130, "/", 7, SLATE, "center")
     label(fig, 130, 130, "Too dark", 7.35, "#22649a", "left", "bold")
-    save(fig, "smoke")
+    save(fig, "figure_06_bright_dark_errors")
 
 
 def render(assets, output):

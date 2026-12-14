@@ -1,6 +1,8 @@
-# Spatial penalties for Monte Carlo denoising
+# Sample-Dependent Penalties for Monte Carlo Denoising
 
-[Final report (PDF)](report/paper.pdf) · [Code](src/admmdenoising) · [Experiments](experiments) · [Study summaries](results/) · [Tables](results/tables.md) · [Figures](results/paper_figures/) · [Downloads (Google Drive)][archives-drive]
+*Separating spatial weighting from iteration in plug-and-play ADMM*
+
+[Final report (PDF)](report/paper.pdf) · [Code](src/) · [Tests](tests/) · [Experiments](experiments) · [Study summaries](results/) · [Tables](results/tables.md) · [Figures](results/figures/) · [Downloads (Google Drive)][archives-drive]
 
 [archives-drive]: https://drive.google.com/drive/folders/1O6eCg910q0T7aPoV_afH3Nf2bvS8DAmZ?usp=sharing
 
@@ -30,14 +32,16 @@ The repository includes the paper, code, tables and figures. To reproduce the re
 
 ## Read the code
 
-1. [ADMM](src/admmdenoising/solver.py) implements the data update, denoising step, scaled dual update and residual diagnostics.
-2. [Sample statistics](src/admmdenoising/weights.py) estimate uncertainty from individual rays. [Map construction](src/admmdenoising/e05_maps.py) separates the solver penalty from the noise field supplied to [FFDNet](src/admmdenoising/ffdnet.py).
-3. [Experiment runner](experiments/reproduce.py) applies a common scoring protocol to the [configured comparisons](configs/submission.json). [Training](experiments/training.py) pairs draws across four training arms.
+The [source guide](src/) maps the shared modules and the fourteen studies to their [tests](tests/). For example, [spatial placement (§7.2)](src/admmdenoising/studies/spatial_placement/) and [its tests](tests/studies/spatial_placement/) use the same directory name.
+
+1. [ADMM](src/admmdenoising/core/solver.py) implements the data update, denoising step, scaled dual update and residual diagnostics.
+2. [Sample statistics](src/admmdenoising/core/weights.py) estimate uncertainty from individual rays. [Map construction](src/admmdenoising/studies/pooled_variance/maps.py) separates the solver penalty from the noise field supplied to [FFDNet](src/admmdenoising/models/ffdnet.py).
+3. [Experiment runner](experiments/reproduce.py) applies a common scoring protocol to the [configured comparisons](configs/experiments.json). [Training](experiments/training.py) pairs draws across four training arms.
 4. [Paired analysis](experiments/paired.py) matches observations by scene and checks evidence before aggregation. [Tables](experiments/tables.py) and [figures](experiments/figures.py) turn those measurements into the report outputs.
 
 ## Archives
 
-[Download both ZIP files from Google Drive][archives-drive] to regenerate the report. For individual cases and study-level comparisons, download only `admm-results.zip`. You can also browse the [Markdown results](results/) and [paper figures](results/paper_figures/) directly in the repository.
+[Download both ZIP files from Google Drive][archives-drive] to regenerate the report. For individual cases and study-level comparisons, download only `admm-results.zip`. You can also browse the [Markdown results](results/) and [paper figures](results/figures/) directly in the repository.
 
 | Download | Size | Extract into | Contents |
 | --- | ---: | --- | --- |
@@ -51,7 +55,7 @@ The repository includes the paper, code, tables and figures. To reproduce the re
 be693900fff9e880b37d3827677fee78c2af7edcbf952a16e31f5f90fb2a94f4  admm-results.zip
 ```
 
-The results archive opens with a README. Its study index is at `evidence/results/detailed/README.md`. It preserves the precision of the raw tables. Pandas infers gzip or XZ compression when reading a filename ending in `.csv.gz` or `.csv.xz`. See [scene attribution](report/followups/E05/e05-20261211-v2/SCENES.md) and [rendering notes](data/RENDERING.md).
+The results archive opens with a README. The [study index](experiments/README.md#study-index) maps paper sections to the short IDs used inside both downloads. The archive index is at `evidence/results/detailed/README.md`. It preserves the precision of the raw tables. Pandas infers gzip or XZ compression when reading a filename ending in `.csv.gz` or `.csv.xz`. See [scene attribution](data/main_scenes.md) and [rendering notes](data/pilot_scenes.md).
 
 ## Run offline after installation
 
@@ -70,17 +74,17 @@ Extract each ZIP into its own empty folder at the repository root. Check that `a
 ```sh
 python -m experiments verify
 python -m experiments report
-python -m experiments run E10 --model frozen --limit 1
+python -m experiments run held_out_test --model frozen --limit 1
 python -m unittest discover -s tests
 ```
 
-Verification checks both manifests and each extracted file. The report command regenerates eight CSVs and six PDFs in `runs/report/` using archived pixels and recorded measurements, including timing trials. The E10 example performs fresh CPU inference and writes per-frame scores to `runs/E10/scores.csv`. For another run, choose a new directory with `--output`. Neither operation requires cloud access.
+Verification checks both manifests and each extracted file. The report command regenerates eight CSVs and six PDFs in `runs/report/` using archived pixels and recorded measurements, including timing trials. The held-out test example performs fresh CPU inference and writes per-frame scores to `runs/held_out_test/scores.csv`. For another run, choose a new directory with `--output`. Neither operation requires cloud access.
 
 ## Reproduction scope
 
-[Experiments](experiments) maps E01–E14 to the scientific code, settings and evidence. The portable runner covers selected contrasts. The recorded tables retain their original rendering budgets, hardware timings and model selections. Recreating every historical job requires the original source locks, hardware and intermediate files. Use the commands above for review. The submission excludes historical job launchers and intermediate caches.
+[Experiments](experiments) maps the paper sections to the scientific code, settings and evidence. The portable runner covers selected contrasts. The recorded tables retain their original rendering budgets, hardware timings and model selections. Recreating every historical job requires the original source locks, hardware and intermediate files. Use the commands above for review. The submission excludes historical job launchers and intermediate caches.
 
-[Results](results) is the starting point for grading. [Selected settings](report/followups) preserve the study definitions. Numerical evidence lives in the separate results archive.
+[Results](results) is the starting point for grading. [Study protocols](configs/protocols/) describe the comparisons. [Run records](results/records/) preserve the original selections and checksums. Numerical evidence lives in the separate results archive.
 
 ## Method references
 

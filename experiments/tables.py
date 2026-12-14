@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from admmdenoising.weights import penalty_map, sample_scores
+from admmdenoising.core.weights import penalty_map, sample_scores
 
 from . import paired
 from .figures import data, load_case

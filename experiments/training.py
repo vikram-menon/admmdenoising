@@ -5,10 +5,10 @@ from functools import lru_cache
 import numpy as np
 import torch
 
-from admmdenoising.e05_maps import Maps
-from admmdenoising.e09_worker import draw
-from admmdenoising.ffdnet import FFDNetDenoiser
-from admmdenoising.solver import solve
+from admmdenoising.core.solver import solve
+from admmdenoising.models.ffdnet import FFDNetDenoiser
+from admmdenoising.studies.intermediate_training.worker import draw
+from admmdenoising.studies.pooled_variance.maps import Maps
 
 from .inputs import target
 from .reproduce import HDR, network, observations

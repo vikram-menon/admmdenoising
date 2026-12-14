@@ -1,0 +1,452 @@
+{
+  "seeds": [
+    62026,
+    62027,
+    62028
+  ],
+  "experiments": {
+    "E01": {
+      "name": "pilot_checkpoints",
+      "title": "Pilot FFDNet checkpoints",
+      "section": "5.1",
+      "splits": [
+        "development",
+        "held_out"
+      ],
+      "models": [
+        "1k-uniform",
+        "1k-spatial",
+        "2k-uniform",
+        "2k-spatial",
+        "frozen"
+      ],
+      "policies": [
+        "single",
+        "dominance"
+      ],
+      "steps": [
+        8
+      ],
+      "rho": [
+        1
+      ]
+    },
+    "E02": {
+      "name": "iteration_count",
+      "title": "Iteration count",
+      "section": "5.1",
+      "splits": [
+        "development",
+        "held_out"
+      ],
+      "models": [
+        "1k-spatial",
+        "1k-uniform"
+      ],
+      "policies": [
+        "single",
+        "scalar",
+        "dominance"
+      ],
+      "steps": [
+        2,
+        4,
+        8,
+        16
+      ],
+      "rho": [
+        0.5,
+        0.75,
+        1
+      ]
+    },
+    "E03": {
+      "name": "sample_statistics",
+      "title": "Sample statistics",
+      "section": "5.1",
+      "splits": [
+        "development",
+        "held_out"
+      ],
+      "models": [
+        "1k-spatial"
+      ],
+      "policies": [
+        "single",
+        "scalar",
+        "dominance",
+        "shuffled",
+        "variance",
+        "pooled"
+      ],
+      "steps": [
+        2,
+        8
+      ],
+      "rho": [
+        0.5,
+        0.75
+      ]
+    },
+    "E04": {
+      "name": "input_preprocessing",
+      "title": "Input preprocessing",
+      "section": "5.1",
+      "splits": [
+        "development",
+        "held_out"
+      ],
+      "models": [
+        "1k-spatial"
+      ],
+      "policies": [
+        "single",
+        "scalar",
+        "pooled",
+        "preprocess"
+      ],
+      "steps": [
+        2
+      ],
+      "rho": [
+        0.5
+      ]
+    },
+    "E05": {
+      "name": "pooled_variance",
+      "title": "Pooled variance transfer",
+      "section": "5.2",
+      "splits": [
+        "dev-v2",
+        "audit-v2"
+      ],
+      "models": [
+        "1k-spatial"
+      ],
+      "policies": [
+        "single",
+        "scalar",
+        "dominance",
+        "pooled",
+        "flat"
+      ],
+      "steps": [
+        8
+      ],
+      "rho": [
+        0.125,
+        0.75
+      ]
+    },
+    "E06": {
+      "name": "denoiser_transfer",
+      "title": "Denoiser transfer",
+      "section": "5.2",
+      "splits": [
+        "dev-v2",
+        "audit-v2"
+      ],
+      "models": [
+        "1k-spatial",
+        "drunet",
+        "bm3d",
+        "oidn",
+        "optix"
+      ],
+      "policies": [
+        "single",
+        "scalar",
+        "pooled"
+      ],
+      "steps": [
+        8
+      ],
+      "rho": {
+        "1k-spatial": [
+          0.125
+        ],
+        "drunet": [
+          0.75
+        ],
+        "bm3d": [
+          1
+        ],
+        "oidn": [
+          0.5
+        ],
+        "optix": [
+          0.75
+        ]
+      }
+    },
+    "E09": {
+      "name": "intermediate_training",
+      "title": "Training on intermediate inputs",
+      "section": "5.3",
+      "splits": [
+        "dev-v2"
+      ],
+      "models": [
+        "raw-only-uniform",
+        "raw-only-spatial",
+        "mixed-uniform",
+        "mixed-spatial"
+      ],
+      "policies": [
+        "single",
+        "scalar",
+        "dominance",
+        "pooled"
+      ],
+      "steps": [
+        8
+      ],
+      "rho": [
+        0.125,
+        0.5,
+        0.75,
+        1
+      ]
+    },
+    "E10": {
+      "name": "held_out_test",
+      "title": "Held-out test",
+      "section": "6",
+      "splits": [
+        "test-v2"
+      ],
+      "models": [
+        "frozen",
+        "drunet",
+        "bm3d",
+        "oidn",
+        "optix"
+      ],
+      "policies": [
+        "single",
+        "scalar",
+        "dominance"
+      ],
+      "steps": [
+        8
+      ],
+      "rho": [
+        0.75
+      ]
+    },
+    "E11": {
+      "name": "trained_penalties",
+      "title": "Trained penalties",
+      "section": "7.1",
+      "splits": [
+        "test-v2"
+      ],
+      "models": [
+        "mixed-spatial"
+      ],
+      "policies": [
+        "single",
+        "scalar",
+        "dominance",
+        "pooled"
+      ],
+      "steps": [
+        8
+      ],
+      "rho": [
+        0.5,
+        1
+      ]
+    },
+    "E12": {
+      "name": "spatial_placement",
+      "title": "Spatial placement and the RGB rule",
+      "section": "7.2–7.3",
+      "splits": [
+        "dev-v2",
+        "test-v2"
+      ],
+      "models": [
+        "mixed-spatial",
+        "mixed-uniform"
+      ],
+      "policies": [
+        "single",
+        "pooled",
+        "shifted",
+        "permuted",
+        "flat",
+        "residual"
+      ],
+      "steps": [
+        8
+      ],
+      "rho": [
+        0.5
+      ],
+      "overrides": {
+        "test-v2": {
+          "mixed-spatial": {
+            "policies": [
+              "single",
+              "pooled",
+              "permuted",
+              "shifted",
+              "residual"
+            ]
+          },
+          "mixed-uniform": {
+            "policies": [
+              "single",
+              "pooled",
+              "flat",
+              "residual"
+            ]
+          }
+        }
+      }
+    },
+    "E13": {
+      "name": "penalty_tuning",
+      "title": "Separate penalty tuning",
+      "section": "7.4",
+      "splits": [
+        "dev-v2",
+        "test-v2"
+      ],
+      "models": [
+        "mixed-spatial"
+      ],
+      "policies": [
+        "single",
+        "scalar",
+        "dominance",
+        "pooled"
+      ],
+      "steps": [
+        8
+      ],
+      "rho": [
+        0.03125,
+        0.0625,
+        0.125,
+        0.2,
+        0.25,
+        0.3,
+        0.35,
+        0.4,
+        0.45,
+        0.5,
+        0.55,
+        0.6,
+        0.75
+      ],
+      "overrides": {
+        "test-v2": {
+          "all": {
+            "rho": [
+              0.35
+            ],
+            "policies": [
+              "single",
+              "scalar",
+              "pooled"
+            ]
+          }
+        }
+      }
+    },
+    "E08": {
+      "name": "bright_dark_errors",
+      "title": "Bright and dark errors",
+      "section": "8",
+      "splits": [
+        "audit-v2"
+      ],
+      "models": [
+        "1k-spatial",
+        "frozen",
+        "drunet",
+        "bm3d",
+        "oidn",
+        "optix"
+      ],
+      "policies": [
+        "single",
+        "scalar",
+        "dominance",
+        "pooled"
+      ],
+      "steps": [
+        8
+      ],
+      "rho": {
+        "1k-spatial": [
+          0.125
+        ],
+        "frozen": [
+          0.75
+        ],
+        "drunet": [
+          0.75
+        ],
+        "bm3d": [
+          1
+        ],
+        "oidn": [
+          0.5
+        ],
+        "optix": [
+          0.75
+        ]
+      }
+    },
+    "E14": {
+      "name": "fog_and_smoke",
+      "title": "Fog and smoke",
+      "section": "8.1",
+      "splits": [
+        "audit-v2",
+        "test-v2"
+      ],
+      "models": [
+        "frozen"
+      ],
+      "policies": [
+        "single",
+        "scalar",
+        "dominance"
+      ],
+      "steps": [
+        8
+      ],
+      "rho": [
+        0.75
+      ]
+    },
+    "E07": {
+      "name": "rendering_cost",
+      "title": "Rendering cost and additional samples",
+      "section": "9",
+      "splits": [
+        "audit-v2"
+      ],
+      "models": [
+        "frozen",
+        "oidn",
+        "optix"
+      ],
+      "policies": [
+        "single",
+        "scalar",
+        "dominance"
+      ],
+      "steps": [
+        8
+      ],
+      "rho": [
+        0.75
+      ]
+    }
+  }
+}

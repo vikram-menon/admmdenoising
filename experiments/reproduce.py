@@ -9,12 +9,12 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from admmdenoising import weights
-from admmdenoising.e03_engine import continuation, forward
-from admmdenoising.e05_maps import Maps
-from admmdenoising.e08_metrics import Reference
-from admmdenoising.ffdnet import ColorFFDNet, FFDNetDenoiser, HDRTransform, load_pretrained
-from admmdenoising.weights import penalty_map
+from admmdenoising.core import weights
+from admmdenoising.core.weights import penalty_map
+from admmdenoising.models.ffdnet import ColorFFDNet, FFDNetDenoiser, HDRTransform, load_pretrained
+from admmdenoising.studies.bright_dark_errors.metrics import Reference
+from admmdenoising.studies.pooled_variance.maps import Maps
+from admmdenoising.studies.sample_statistics.engine import continuation, forward
 
 from .inputs import target
 
@@ -23,7 +23,7 @@ HDR = HDRTransform(0.12, 4.0)
 
 def recipes():
     """Read the fixed v2 layout order and camera poses used by the guided filter."""
-    source = next(Path("report/followups/E05").glob("*/split-seeds.json"))
+    source = Path("results/records/pooled_variance/split-seeds.json")
     return {r["id"]: r for r in json.loads(source.read_text())["parents"]}
 
 
@@ -44,7 +44,7 @@ def network(assets, name, seed, device):
     if name == "frozen":
         return load_pretrained(base / "dependencies/ffdnet_color.pth", device)
     if name == "drunet":
-        from admmdenoising.e06_adapters import network as drunet
+        from admmdenoising.studies.denoiser_transfer.adapters import network as drunet
 
         return drunet(base / "training/followups/E06/drunet_color.pth").to(device)
     if name in ("oidn", "optix", "bm3d"):
@@ -68,7 +68,7 @@ def network(assets, name, seed, device):
 def adapter(stack, model, name, bundle, maps, folder, device):
     """Freeze low-sample conditioning and guides before varying solver weights."""
     if name == "oidn":
-        from admmdenoising.oidn import OIDN
+        from admmdenoising.models.oidn import OIDN
 
         library = os.environ.get("OIDN_LIBRARY")
         if not library:
@@ -76,11 +76,11 @@ def adapter(stack, model, name, bundle, maps, folder, device):
         engine = stack.enter_context(OIDN(library, 8))
         return stack.enter_context(engine.filter(bundle["albedo"], bundle["normal"]))
     if name == "optix":
-        from admmdenoising.e06_optix import Optix
+        from admmdenoising.studies.denoiser_transfer.optix import Optix
 
         return Optix(dict(bundle, camera=recipes()[folder.name]["camera"][:2]))
     if name in ("bm3d", "drunet"):
-        from admmdenoising.e06_adapters import Transformed
+        from admmdenoising.studies.denoiser_transfer.adapters import Transformed
 
         def predict(image):
             """Feed the same four-channel tensor used by the DirectML graph to PyTorch."""
@@ -99,7 +99,7 @@ def penalty(policy, rho, maps, bundle, once):
         v = (bundle["samples"] @ weights.LUMA).var(0, dtype=float, ddof=1) / len(bundle["samples"])
         return penalty_map(weights._scaled_score(v), rho, 0.9)
     if policy == "residual":
-        from admmdenoising.e12_maps import image_weights
+        from admmdenoising.studies.spatial_placement.maps import image_weights
 
         return image_weights(bundle["beauty"], once, True)["R"]
     if policy == "shifted":
@@ -120,9 +120,9 @@ def predictions(key, study, name, bundle, maps, denoise):
         if policy == "single":
             continue
         if policy == "preprocess":
-            from admmdenoising.e04_methods import grid, preprocess
+            from admmdenoising.studies.input_preprocessing.methods import grid, preprocess
 
-            cfg = json.loads(Path("configs/followups/e04.json").read_text())
+            cfg = json.loads(Path("configs/protocols/input_preprocessing.json").read_text())
             samples = bundle["samples"]
             light = samples @ weights.LUMA
             for spec in grid(cfg, len(samples)):
@@ -146,9 +146,9 @@ def settings(study, split, name):
 
 def region_report(bundle, images, path, out):
     """Decompose frozen-model errors by brightness, geometry and sample statistics."""
-    from admmdenoising.e14_metrics import diagnostics, score_frame
+    from admmdenoising.studies.fog_and_smoke.metrics import diagnostics, score_frame
 
-    cfg = json.loads(Path("configs/followups/e14.json").read_text())["diagnostics"]
+    cfg = json.loads(Path("configs/protocols/fog_and_smoke.json").read_text())["diagnostics"]
     fire, rse, _ = diagnostics(bundle["samples"], cfg)
     arms = {label: images[key] for label, key in zip("OSF", ("single", "scalar", "dominance"))}
     block = score_frame(bundle["beauty"], arms, {"mean": target(path.parent)}, fire, rse, cfg)
@@ -205,7 +205,7 @@ def execute(args, config, key, out):
     seeds = [args.seed] if args.seed else config["seeds"]
     study = config["experiments"][key]
     if args.action == "render":
-        from admmdenoising.e05_render import mi, render
+        from admmdenoising.studies.pooled_variance.render import mi, render
 
         mi.set_variant("cuda_ad_rgb" if args.device == "cuda" else "llvm_ad_rgb")
         for rec in list(recipes().values())[: args.limit]:

@@ -60,7 +60,7 @@ class TrainDataset(Dataset):
         return {
             "img": train_img,
             "ref_scaled": torch.from_numpy(np.ascontiguousarray(ref_img / norm)),
-            "img_scaled": torch.from_numpy(np.ascontiguousarray(train_img_linear / norm))
+            "img_scaled": torch.from_numpy(np.ascontiguousarray(train_img_linear.mean(axis = 0) / norm))
         }
 
 class TestDataset(Dataset):

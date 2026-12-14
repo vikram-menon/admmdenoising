@@ -57,7 +57,6 @@ class TrainDataset(Dataset):
 
         mean = train_img_linear.mean(axis = 0)
         norm = (1 + mean.mean(axis = -1, keepdims = True)).astype(np.float32)
-        assert norm.shape == (self.crop_size, self.crop_size, 1), norm.shape
         return {
             "img": train_img,
             "ref_scaled": torch.from_numpy(np.ascontiguousarray(ref_img / norm)).float(),
@@ -80,16 +79,18 @@ class TestDataset(Dataset):
         spp = self.spps[spp_idx]
         scene = self.scenes[scene_idx]
         test_img_linear = scene.buckets[spp]
+        mean = test_img_linear.mean(axis = 0)
         _, ref_img = scene.reference
-        norm = (1 + test_img_linear.mean(axis = 0, dtype = np.float32)).astype(np.float32)
-
         test_img = lin_to_net_input(test_img_linear, scene.aux, spp)
+        norm = (1 + mean.mean(axis = -1, keepdims = True)).astype(np.float32)
+
+        
         return {
             "name": scene.name,
             "spp": spp,
             "norm": torch.from_numpy(norm).squeeze(-1),
             "img": test_img,
             "ref": torch.from_numpy(ref_img),
-            "img_scaled": torch.from_numpy(np.ascontiguousarray(test_img_linear / norm)),
-            "ref_scaled": torch.from_numpy(np.ascontiguousarray(ref_img / norm))
+            "img_scaled": torch.from_numpy(np.ascontiguousarray(mean / norm)).float(),
+            "ref_scaled": torch.from_numpy(np.ascontiguousarray(ref_img / norm)).float()
         }

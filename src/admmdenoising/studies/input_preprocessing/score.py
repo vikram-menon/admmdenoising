@@ -76,8 +76,10 @@ def historical(plan, report):
 
 
 class Evaluation:
+    """Cache the raw outlier masks and HDR scoring regions for one reference."""
+
     def __init__(self, target, bundle, fixed):
-        """Initialize Evaluation with target, bundle, fixed."""
+        """Classify raw luminance errors once for use across all preprocessed outputs."""
         self.metric = m = HDRMetrics(target, bundle["samples"], fixed)
         raw = bundle["beauty"].astype(float) - target
         self.raw_rmse = rms(raw)
@@ -85,11 +87,13 @@ class Evaluation:
         self.raw_positive = err > m.outlier_threshold
         self.raw_negative = err < -m.outlier_threshold
         self.eligible = m.highlight & ~(self.raw_positive | self.raw_negative)
+        # Require both endpoints of a finite difference to be dim. This keeps a bright boundary
+        # from dominating the dim-region gradient error.
         self.vertical = m.dim[1:] & m.dim[:-1]
         self.horizontal = m.dim[:, 1:] & m.dim[:, :-1]
 
     def measure(self, image):
-        """Measure the selected case for E04 score."""
+        """Count corrected and new errors and compute regional scores on the original masks."""
         m = self.metric
         diff = image.astype(float) - m.reference
         e = diff @ LUMA
@@ -132,7 +136,7 @@ class Evaluation:
 
 
 def compare_archive(old, row, record):
-    """Compare archive for E04 score."""
+    """Cross-check a reused control against its archived measurements."""
     for idx in (1, 2, 3):
         r = old.pop((idx, row["case"], row["method"], row["reference"]), None)
         if r is None:
@@ -161,7 +165,7 @@ def compare_archive(old, row, record):
 
 
 def score(plan, artifact, report):
-    """Return rows, checks for E04 score."""
+    """Rescore linear images under each reference and audit the reused predictions."""
     h = sha256(report / "run.json")
     cfg = plan["config"]
     guard = check_lock(report, artifact, h)

@@ -19,7 +19,7 @@ from .methods import MODELS, design, grid, luminance_statistics, pooled_score, p
 
 
 def archived(plan, case, methods, maps):
-    """Return output, verified for E04 engine."""
+    """Recover matching non-oracle E03 controls and their archive fingerprints."""
     cfg = plan["config"]
     folder = (
         Path("artifacts/training/followups/E03")
@@ -34,6 +34,7 @@ def archived(plan, case, methods, maps):
     assert meta["run_sha256"] == cfg["e03_run_sha256"]
     expected = plan["e03_legacy_plan"] if case["split"] == "legacy" else meta["run_sha256"]
     assert meta["schedule_sha256"] == expected
+    # Keep estimator records separate from the reference-assisted diagnostics in the earlier run.
     items = {
         (t["setting"], t["control"]): t for t in record["rows"] if t["section"] == "estimators"
     }
@@ -93,7 +94,7 @@ def predict(plan, case, bundle, models, oidn):
     results, traces, warmups = [], {}, {}
 
     def save(t, trace=(), inference=0.0, penalty=0.0, setup=0.0, first_rms=None, archive_rms=None):
-        """Write the requested output for E04 engine."""
+        """Attach setup costs and first-call checks to the requested solver step."""
         name, family = t["method"], t["prep_family"]
         assert len(trace) == t["step"] and np.isfinite(images[name]).all()
         times = dict(

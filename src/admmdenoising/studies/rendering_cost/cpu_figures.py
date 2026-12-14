@@ -57,7 +57,7 @@ plt.rcParams.update(
 
 
 def get_summary(base=OUT):
-    """Process get summary for E07 CPU figures using summary.csv."""
+    """Read a host's aggregate measurements from its summary table."""
     import csv
 
     with (base / "summary.csv").open(encoding="utf8", newline="") as f:
@@ -69,13 +69,13 @@ def get_summary(base=OUT):
 
 
 def typ(k):
-    """Return typ for E07 CPU figures."""
+    """Extract the method family used to choose a plot style."""
     method = k.split("@")[0].split("/")
     return method[-1] if len(method) > 2 else method[0]
 
 
 def label(k, spp=True):
-    """Return label for E07 CPU figures."""
+    """Build a compact method label with an optional sample budget."""
     stem, s = k.split("@")
     if "/k" in stem:
         name, n, m = stem.split("/")
@@ -92,19 +92,19 @@ def label(k, spp=True):
 
 
 def header(fig, title, description):
-    """Process header for E07 CPU figures."""
+    """Place a consistent title and explanation above the plot."""
     fig.text(0.055, 0.95, title, fontsize=20, fontweight="bold", va="top")
     fig.text(0.055, 0.891, description, color=MUTED, fontsize=10.5, va="top")
 
 
 def save(fig, name):
-    """Write the requested output for E07 CPU figures."""
+    """Write the figure using the shared output resolution and background."""
     fig.savefig(OUT / name, dpi=165, facecolor=PAPER)
     plt.close(fig)
 
 
 def list_legend(fig, kinds):
-    """Process list legend for E07 CPU figures using Line2D."""
+    """Create legend entries for the method families shown."""
     proxies = [
         Line2D(
             [],
@@ -130,7 +130,7 @@ def list_legend(fig, kinds):
 
 
 def axes_points(ax, points, selected=None, small=False):
-    """Process axes points for E07 CPU figures using FuncFormatter, NullFormatter."""
+    """Draw timing and error points on a logarithmic time axis."""
     ax.set_xscale("log")
     ax.grid(True, which="major", color=GRID, lw=0.85)
     ax.set_axisbelow(True)
@@ -186,7 +186,7 @@ def axes_points(ax, points, selected=None, small=False):
 
 
 def frontier_plot(data, efficient):
-    """Process frontier plot for E07 CPU figures using frontier.png."""
+    """Highlight methods for which no measured alternative is both faster and better."""
     fig = plt.figure(figsize=(14, 7.6))
     header(
         fig,
@@ -262,7 +262,7 @@ def frontier_plot(data, efficient):
 
 
 def by_scene(data):
-    """Process by scene for E07 CPU figures using by-scene.png."""
+    """Show how the efficient set changes from one scene to another."""
     fig, axes = plt.subplots(2, 5, figsize=(17, 8))
     fig.subplots_adjust(left=0.05, right=0.985, top=0.77, bottom=0.18, wspace=0.33, hspace=0.44)
     header(
@@ -287,7 +287,7 @@ def by_scene(data):
 
 def align_components(data):
     # Choose actual records at both medians to make stacks add back to total.
-    """Return align components for E07 CPU figures using write."""
+    """Recover the component breakdown from the trial representing each median."""
     grouped = defaultdict(lambda: defaultdict(list))
     for x in rows("timings"):
         grouped[x["parent"], x["key"]][x["repeat"]].append(x)
@@ -296,11 +296,13 @@ def align_components(data):
         for p in PARENTS:
 
             def mid(v):
-                """Return mid for E07 CPU figures."""
+                """Choose the middle total time with stable ties across repeats."""
                 return sorted(
                     v, key=lambda x: (float(x["total_s"]), int(x["repeat"]), int(x["rep"]))
                 )[1]
 
+            # Select whole trial records at both median steps. Independent component medians need
+            # not add up to the displayed total.
             x = mid([mid(v) for v in grouped[p, key].values()])
             points.append(
                 dict(
@@ -332,7 +334,7 @@ def align_components(data):
 
 
 def cost_plot(data):
-    """Process cost plot for E07 CPU figures using components.png."""
+    """Plot measured components in order of end-to-end runtime."""
     means = sorted(align_components(data), key=lambda x: x["total_s"])
     fig, axes = plt.subplots(1, 2, figsize=(14, 10), gridspec_kw={"width_ratios": [1.65, 1.0]})
     fig.subplots_adjust(left=0.205, right=0.96, top=0.81, bottom=0.11, wspace=0.11)
@@ -382,7 +384,7 @@ def cost_plot(data):
 
 
 def effects_plot():
-    """Process effects plot for E07 CPU figures using effects.png."""
+    """Show paired effects by budget using the averaged target."""
     effects = {
         (r["contrast"], r["candidate"], r["metric"]): r
         for r in rows("effects")
@@ -474,7 +476,7 @@ def effects_plot():
 
 
 def cross_host(cpu):
-    """Process cross host for E07 CPU figures using hardware.png."""
+    """Compare the two machines using their separate measured summaries."""
     old = get_summary(ORIGINAL)
     overlap = sorted(set(cpu) & set(old))
     write(
@@ -538,7 +540,7 @@ def cross_host(cpu):
 
 
 def break_plot():
-    """Process break plot for E07 CPU figures using break-even.png."""
+    """Plot equivalent extra samples and identify unstable cost estimates."""
     selected = rows("break-even")
     keys = sorted({x["key"] for x in selected}, key=lambda k: (int(k.split("@")[1]), k))
     cells = {(r["parent"], r["key"]): r for r in selected}
@@ -593,7 +595,7 @@ def break_plot():
 
 
 def make():
-    """Process make for E07 CPU figures using summary.csv, figures.json."""
+    """Assemble the CPU timing figures from the published score and cost tables."""
     data = get_summary()
     efficient = [
         r["key"]

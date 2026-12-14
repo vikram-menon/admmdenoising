@@ -48,24 +48,24 @@ NEUTRAL = {"luminance_bias", "highlight_bias", "dim_bias"}
 
 
 def code(g, m, c=None):
-    """Return code for E09s grid."""
+    """Encode a training group, solver and optional penalty as a lookup key."""
     return g + "/" + m + ("@" + format(c, "g") if c is not None else "")
 
 
 def ident(row):
-    """Return ident for E09s grid."""
+    """Reconstruct the method key from one exported score row."""
     group = next(g for g, v in GROUPS.items() if v == (row["distribution"], row["conditioning"]))
     solver = CODES[row["solver"]]
     return code(group, solver, float(row["rho"]) if row["rho"] else None)
 
 
 def scale(n):
-    """Return scale for E09s grid."""
+    """Convert frame means back to totals only for additive metrics."""
     return np.array([n if k in TOTALS else 1 for k in FIELDS])
 
 
 def metrics(values):
-    """Return metrics for E09s grid."""
+    """Name the score vector entries and derive related report fields."""
     result = dict(zip(FIELDS, values, strict=True))
     for name, den in DEN.items():
         result[name + "_rate"] = result[name] / result[den] if result[den] else None
@@ -74,6 +74,8 @@ def metrics(values):
 
 @dataclass(frozen=True)
 class Contrast:
+    """Describe the operands and selection rule behind one comparison."""
+
     policy: str
     group: str
     effect: str
@@ -83,27 +85,27 @@ class Contrast:
 
     @property
     def name(self):
-        """Return name for E09s grid."""
+        """Build a stable label from policy, group and effect."""
         return f"{self.policy}/{self.group}/{self.effect}"
 
     @property
     def interaction(self):
-        """Return interaction for E09s grid."""
+        """Identify a difference of two paired effects by its four operands."""
         return len(self.terms) == 4
 
     @property
     def held(self):
-        """Return held for E09s grid."""
+        """Identify a policy that omits the scored scene during selection."""
         return self.policy.startswith("held-")
 
     @property
     def fitted(self):
-        """Return fitted for E09s grid."""
+        """Report whether the penalty depends on development scores."""
         return self.policy in ("matched", "optimized", "held-matched", "held-optimized")
 
     @property
     def info(self):
-        """Return contrast, policy, group, effect, kind for E09s grid."""
+        """Export comparison identifiers alongside each derived measurement."""
         return dict(
             contrast=self.name,
             policy=self.policy,
@@ -114,7 +116,7 @@ class Contrast:
 
 
 def roster(centers, shuffle):
-    """Return roster for E09s grid using product, Contrast."""
+    """Enumerate solver, training and optional placement contrasts for available centers."""
     items = []
     for policy in [
         "historical",
@@ -164,8 +166,10 @@ def roster(centers, shuffle):
 
 
 class Grid:
+    """Align development scores by method, fit, reference and observation."""
+
     def __init__(self, centers, shuffle=False):
-        """Initialize Grid with centers, shuffle."""
+        """Validate block coverage and prepare error and cost arrays for selection."""
         self.dev, self.parents = case_axis(read_json(OUT / "run.json")["entries"], "both")
         self.centers = sorted(centers)
         self.shuffle = shuffle
@@ -235,10 +239,12 @@ class Grid:
             self.inputs[g, m] = x[..., 0], x[..., COST]
 
     def fit(self, exclude="all", seeds=None, parents=None):
-        """Return choices, records for E09s grid."""
+        """Choose penalties on all allowed scenes and again with each scene withheld."""
         seeds = list(range(3)) if seeds is None else seeds
         parents = list(range(10)) if parents is None else parents
         choices, records = {}, []
+        # The sentinel -1 uses the full allowed set. Every other key identifies a scene that must
+        # be absent from both error and timing averages.
         for held, subset in [(-1, parents), *folds(parents)]:
             check(held not in subset and len(subset) == len(parents) - int(held != -1), "Leakage")
             for (g, m), (q, t) in self.inputs.items():
@@ -266,10 +272,10 @@ class Grid:
         return choices, records
 
     def schedule(self, contrast, choices, parents):
-        """Order the pending jobs for E09s grid."""
+        """Resolve the comparison's operands to a method key for every scene."""
 
         def setting(g, m, p):
-            """Return setting for E09s grid."""
+            """Translate a fixed or fitted operand into the correct per-scene lookup key."""
             pol = contrast.policy
             if m == "O":
                 return code(g, m)
@@ -286,7 +292,7 @@ class Grid:
 
     def resolve(self, schedule, parents):
         # operand, reference, training seed, parent, spp, repeat, field
-        """Return resolve for E09s grid."""
+        """Gather the scheduled score arrays in matching scene order."""
         return np.stack(
             [
                 np.stack([self.data[k][:, :, p] for k, p in zip(arm, parents, strict=True)], axis=2)
@@ -296,7 +302,7 @@ class Grid:
 
 
 def selection_summary(grid, choices):
-    """Yield selection summary for E09s grid using product, Counter."""
+    """Report how often each center wins across the leave-one-scene-out folds."""
     for g, m in product(GROUPS, "SFP"):
         chosen = choices[g, m, -1]
         vals = [choices[g, m, i] for i in range(10)]

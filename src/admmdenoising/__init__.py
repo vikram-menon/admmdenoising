@@ -1,1 +1,1 @@
-"""Monte Carlo denoising with fixed scalar and spatial ADMM penalties."""
+"""Compare scalar and pixelwise ADMM penalties while holding the denoiser fixed."""

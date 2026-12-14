@@ -30,7 +30,7 @@ def design(config, spp):
     """The fixed 8-group diagnostic is the sole method without both budgets."""
 
     def entry(model, tag, solver, k, rho=None, alpha=None, *, family="", prep="", old=""):
-        """Return method, model, solver, step, rho and related fields for E04 methods."""
+        """Assign a stable method key and record its preprocessing and solver settings."""
         return dict(
             method=PREFIX[model] + "-" + tag if tag != "raw" else tag,
             model=model,
@@ -94,6 +94,7 @@ def cap_rgb(image, lum, cap):
 def sample_clamp(samples, c, floor):
     """Bound each ray using the mean of the remaining rays at that pixel."""
     lum = samples @ LUMA
+    # Leaving the current ray out prevents a single bright sample from raising its own cap.
     others = (lum.sum(axis=0, dtype=float) - lum) / (len(samples) - 1)
     return cap_rgb(samples, lum, c * np.maximum(others, floor)).mean(axis=0)
 
@@ -121,6 +122,8 @@ def fixed_median(samples, groups, seed):
     means = (
         samples[order].reshape(groups, n // groups, *samples.shape[1:]).mean(axis=1, dtype=float)
     )
+    # Rank groups by luminance and take all RGB channels from
+    # the same two groups to preserve color relationships.
     rank = np.argsort(means @ LUMA, axis=0, kind="stable")
     mid = rank[groups // 2 - 1 : groups // 2 + 1]
     return np.take_along_axis(means, mid[..., None], axis=0).mean(axis=0)
@@ -137,6 +140,8 @@ def adaptive_gmon(samples, groups):
     numerator = ((2 * i + 1 - groups) * means).sum(axis=0)
     denominator = groups * means.sum(axis=0)
     gini = np.divide(numerator, denominator, out=np.zeros_like(numerator), where=denominator > 0)
+    # A larger Gini coefficient indicates more unequal group means. Remove the same number from
+    # both tails independently in each color channel.
     trim = np.floor(np.maximum(gini, 0) * (groups // 2)).astype(int)
     keep = (i >= trim) & (i < groups - trim)
     estimate = np.sum(means, where=keep, axis=0) / (groups - 2 * trim)

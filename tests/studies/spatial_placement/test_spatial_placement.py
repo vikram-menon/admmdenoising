@@ -1,3 +1,5 @@
+"""Check the transfer boundary separately from the numerical behavior of penalty maps."""
+
 import tempfile
 import unittest
 from copy import deepcopy
@@ -22,14 +24,16 @@ from admmdenoising.studies.spatial_placement.maps import (
 
 
 class Boundary(unittest.TestCase):
+    """Exercise restrictions on post-development comparisons."""
+
     def test_early(self):
-        """Check that early."""
+        """Deny transfer before a lock exists."""
         with tempfile.TemporaryDirectory() as tmp, patch.object(d, "LOCK", Path(tmp) / "no.json"):
             with self.assertRaises(ValueError):
                 d.gate(record=True)
 
     def test_tamper(self):
-        """Check that tamper."""
+        """Detect a changed lock even when the original digest file remains."""
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "dummy.json"
             path.write_text("a")
@@ -39,7 +43,7 @@ class Boundary(unittest.TestCase):
                 d.gate(record=True)
 
     def test_unlisted_job(self):
-        """Check that unlisted job."""
+        """Reject an extra map variant or reordered comparison list."""
         roles = deepcopy(d.ROLES[d.TEST])
         self.assertEqual(len(d.check_roles(roles, d.XFER)), 9)
         roles["spatial"][2] = "shuffle-12027"
@@ -49,7 +53,7 @@ class Boundary(unittest.TestCase):
             d.check_roles(d.ROLES[d.TEST], d.XFER[::-1])
 
     def test_balanced(self):
-        """Check that balanced."""
+        """Require every registered comparison to have all necessary map variants."""
         for split, arms in [(d.DEV, [26, 10]), (d.TEST, [5, 4])]:
             self.assertEqual([len(set(d.ROLES[split][g])) for g in d.GROUPS], arms)
             self.assertTrue(all(c in d.comparisons(split) for c in d.XFER))
@@ -59,8 +63,10 @@ class Boundary(unittest.TestCase):
 
 
 class MapRules(unittest.TestCase):
+    """Check map dependencies using a small rectangular observation."""
+
     def setUp(self):
-        """Process setUp for test e12."""
+        """Build a reproducible ray stack and initially uniform surface guides."""
         rng = np.random.default_rng(26)
         s = rng.random((8, 19, 23, 3), dtype="f")
         self.y = s.mean(0)
@@ -74,7 +80,7 @@ class MapRules(unittest.TestCase):
         )
 
     def test_constant(self):
-        """Check that constant."""
+        """Keep the penalty centered when the score carries no spatial variation."""
         y = np.zeros_like(self.y)
         for v in image_weights(y, y).values():
             self.assertTrue(np.all(v == 0.5))
@@ -84,7 +90,7 @@ class MapRules(unittest.TestCase):
         np.testing.assert_allclose(image_scores(y, y + 1)["R"], 100, rtol=1e-7)
 
     def test_edges(self):
-        """Check that edges."""
+        """Verify local image features at frame boundaries."""
         y = self.y
         L = y.astype(float) @ LUMA
         p = np.pad(L, 2, mode="edge")
@@ -98,9 +104,11 @@ class MapRules(unittest.TestCase):
         np.testing.assert_allclose(scores["gradient"], np.hypot(dx, dy))
 
     def test_rgb_invariance(self):
-        """Check that rgb invariance."""
+        """Ensure RGB-only weights ignore changes to rays and surface guides."""
         original = image_weights(self.y, self.o)
         b = self.bundle
+        # Change every non-RGB input while leaving the two images untouched. Any resulting
+        # difference would expose a hidden dependency.
         for k in ("samples", "normal", "depth", "albedo"):
             b[k][:] = 7
         other = Observation(b, d.BLOCKS["B"])
@@ -110,7 +118,7 @@ class MapRules(unittest.TestCase):
         self.assertEqual(condition(other.m, "uniform")[0], 15 / 255)
 
     def test_guides_and_flat(self):
-        """Check that guides and flat."""
+        """Allow guides to affect pooled variance while leaving flat pooling unchanged."""
         a = Maps(self.bundle)
         b = Maps(dict(self.bundle, albedo=self.y, normal=self.o))
         np.testing.assert_array_equal(a.flat, b.flat)
@@ -118,7 +126,7 @@ class MapRules(unittest.TestCase):
         self.assertFalse(np.array_equal(a.pooled, b.pooled))
 
     def test_determinism(self):
-        """Check that determinism."""
+        """Reproduce every placement and preserve the exact donor values."""
         a = Maps(self.bundle)
         p = a.weight("pooled", 0.5, 0.9)
         for name in d.PLACED:
@@ -130,7 +138,7 @@ class MapRules(unittest.TestCase):
         np.testing.assert_array_equal(arrange(a, p, "shift-64-64"), np.roll(p, (64, 64), (0, 1)))
 
     def test_ties(self):
-        """Check that ties."""
+        """Resolve equal scores with the seeded ordering and keep constant weights flat."""
         donor = np.arange(120, dtype="f").reshape(10, 12)
         scores = donor * 0
         expected = np.random.default_rng(12026).permutation(donor.size)
@@ -139,12 +147,12 @@ class MapRules(unittest.TestCase):
         self.assertTrue(np.all(penalty_map(_scaled_score(scores), 0.5, 0.9) == 0.5))
 
     def test_continuation(self):
-        """Check that continuation."""
+        """Reuse the saved first prediction and count only subsequent denoiser calls."""
         saved = self.o.copy()
         calls = []
 
         def net(x):
-            """Return net for test e12."""
+            """Record each continuation input and apply the known scaling used by the fixture."""
             calls.append(x.copy())
             return 0.8 * x
 

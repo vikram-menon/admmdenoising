@@ -110,6 +110,8 @@ def verify(weight, rho, histogram=None, center=True):
         raise ValueError("Penalty outside prescribed bounds")
     if center and abs(weight.mean(dtype=np.float64) - rho) > 1e-6:
         raise ValueError("Incorrect center")
+    # Compare the sorted values exactly. Matching only the mean could hide a change in penalty
+    # spread as well as placement.
     if histogram is not None and not np.array_equal(
         np.sort(weight, axis=None), np.sort(histogram, axis=None)
     ):
@@ -177,7 +179,7 @@ class RGBFilter(OIDNFilter):
     """A separate RT instance, with no auxiliary image bindings."""
 
     def __init__(self, oidn, shape):
-        """Initialize RGBFilter with oidn, shape."""
+        """Bind only color and output buffers for the guide-free filter."""
         self.oidn = oidn
         self.color = np.empty(shape, np.float32)
         self.output = np.empty_like(self.color)
@@ -263,7 +265,7 @@ def estimator_weights(scores, raw, rho, cfg):
     rows = {}
 
     def add(k, score, fn, hist=None, centered=True):
-        """Append an entry for E03 maps."""
+        """Time construction, verify map constraints and register the source statistic."""
         w, sec = timed(fn)
         verify(w, rho, hist, centered)
         rows[k] = (w, score, sec)

@@ -30,14 +30,14 @@ from .select import lock
 
 
 def paths(run_id):
-    """Return paths for E04."""
+    """Validate the run name before resolving artifact and report directories."""
     if not re.fullmatch("e04-[a-z0-9-]{1,40}", run_id):
         raise ValueError("Invalid E04 run ID")
     return Path("artifacts/training/followups/E04") / run_id, Path("report/followups/E04") / run_id
 
 
 def verify_history(config):
-    """Return second, third for E04."""
+    """Verify the inherited backend and the non-oracle estimator records."""
     c3 = read_json(Path(config["e03_config"]))
     e2 = Path(c3["e02_report"])
     e3 = Path(config["e03_report"])
@@ -100,7 +100,7 @@ def verify_history(config):
 
 
 def prepare(args, report):
-    """Return plan, inventory, models, setup for E04."""
+    """Assemble a reproducible case plan and initialize its model resources."""
     config = read_json(args.config)
     base = read_json(Path(config["base_config"]))
     e2, e3, old, prior = verify_history(config)
@@ -188,7 +188,7 @@ def prepare(args, report):
 
 
 def check_lock(report, artifact, h):
-    """Check lock for E04."""
+    """Validate the decision record against the run before legacy evaluation."""
     guard = read_json(report / "lock.json")
     assert guard["run_sha256"] == h and len(guard["dev_receipts"]) == 18
     require_hash(report / "selection.json", guard["selection_sha256"])
@@ -199,7 +199,7 @@ def check_lock(report, artifact, h):
 
 
 def run(args):
-    """Run the requested stage for E04."""
+    """Enforce pilot, development and locked replay order when starting or resuming."""
     assert __debug__, "Run with assertions enabled"
     artifact, report = paths(args.run_id)
     plan, h, inventory, models, setup = prepare(args, report)
@@ -212,6 +212,8 @@ def run(args):
     ]
     assert len(todo) == {"development": 18, "legacy": 12, "pilot": 2, "replay": 2}[stage]
     if stage != "pilot":
+        # Matching case names are insufficient for reuse. The pilot must cover the exact settings
+        # and source files recorded for this run.
         assert read_json(report / "pilot.json")["run_sha256"] == h
     schedule = h
     if stage == "legacy":

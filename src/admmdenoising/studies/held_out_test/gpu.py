@@ -129,7 +129,7 @@ def design(split):
 
 
 def prepare():
-    """Prepare input records for E10 gpu."""
+    """Prepare separate timing designs for the audit pilot and held-out run."""
     run()
     for split in (AUDIT, TEST):
         spec = design(split)
@@ -138,7 +138,7 @@ def prepare():
 
 
 def package(split):
-    """Process package for E10 gpu using optix-plan.json, design.json."""
+    """Stage only permitted observation inputs after the core predictions are complete."""
     assert time.time() < LIMIT
     data = Reader(split)
     out = REP / split
@@ -176,6 +176,8 @@ def package(split):
                 tmp, camera=cam, **{k: x[k] for k in ("beauty", "normal", "albedo")}
             )
             tmp.replace(path)
+        # Reopen the staged payload and require exactly the four allowed inputs. Reference images
+        # stay on the scoring machine.
         with np.load(path, allow_pickle=False) as p:
             assert (
                 set(p) == {"beauty", "albedo", "normal", "camera"} and p["camera"].tolist() == cam
@@ -200,7 +202,7 @@ def package(split):
 
 
 def accept_optix(split):
-    """Process accept optix for E10 gpu using upload-index.json, optix-plan.json."""
+    """Validate returned OptiX records against hardware, input and parity evidence."""
     data = Reader(split)
     out = REP / split
     root = ART / split

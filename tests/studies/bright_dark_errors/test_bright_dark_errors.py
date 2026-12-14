@@ -1,3 +1,5 @@
+"""Check error states and display metrics against small, independently computed examples."""
+
 import unittest
 from unittest.mock import patch
 
@@ -17,8 +19,10 @@ from admmdenoising.studies.bright_dark_errors.metrics import (
 
 
 class ArtifactTests(unittest.TestCase):
+    """Exercise the audit boundaries, pixel classifications and example selection."""
+
     def test_reject_before_io(self):
-        """Check that reject before io."""
+        """Reject invalid audit case identifiers before attempting any file reads."""
         for split in ("test-v2", "train-v2", "dev-v2", "legacy"):
             with patch("admmdenoising.studies.bright_dark_errors.archive.read_inputs") as loader:
                 with self.assertRaises(ValueError):
@@ -28,8 +32,10 @@ class ArtifactTests(unittest.TestCase):
             guard(dict(split="audit-v2", parent="../other", spp=8, repeat=1))
 
     def test_all_states_and_denominators(self):
-        """Check that all states and denominators."""
+        """Account for all nine raw-to-output transitions and their eligible populations."""
         y = np.array([-0.09, -0.02, 0.09])
+        # Transposing the three repeated rows pairs every possible
+        # starting state with every ending state exactly once.
         a = np.tile(y[:, None], (1, 3))
         b = a.T
         self.assertEqual(classify(np.array([-0.02, 0.02]), 0.02).tolist(), [1, 1])
@@ -48,7 +54,7 @@ class ArtifactTests(unittest.TestCase):
         self.assertAlmostEqual(t["new_excess_neg"], 0.14)
 
     def test_empty_denominator_and_percentile_ties(self):
-        """Check that empty denominator and percentile ties."""
+        """Keep ratios undefined without support and handle equal percentile cutoffs."""
         raw = np.zeros((11, 12, 3))
         t, r = Reference(raw, raw).score(raw)
         self.assertIsNone(t["persistent_pos_rate"])
@@ -61,7 +67,7 @@ class ArtifactTests(unittest.TestCase):
         self.assertIsNone(ev.score(raw)[0]["new_neg_rate"])
 
     def test_highlight_loss_is_conditional(self):
-        """Check that highlight loss is conditional."""
+        """Count lost highlights only among initially acceptable bright pixels."""
         target = np.full((20, 20, 3), 0.03)
         target[:1, :5] = 3
         raw = target.copy()
@@ -79,7 +85,7 @@ class ArtifactTests(unittest.TestCase):
         self.assertEqual(t["persistent_neg"], 1)
 
     def test_reference_rebuild_and_units(self):
-        """Check that reference rebuild and units."""
+        """Recompute target-dependent quantities and check their reporting units."""
         a = np.arange(300).reshape(10, 10, 3).astype(float) / 20
         b = a[::-1].copy()
         self.assertFalse(np.array_equal(Reference(b, a).dim, Reference(b, b).dim))
@@ -92,7 +98,7 @@ class ArtifactTests(unittest.TestCase):
             Reference(a, b).score(np.full_like(a, np.nan))
 
     def test_display_and_gaussian_ssim(self):
-        """Check that display and gaussian ssim."""
+        """Compare display metrics with independent PSNR and Gaussian SSIM calculations."""
         rng = np.random.default_rng(740)
         x, y = rng.uniform(-0.2, 4, (2, 45, 53, 3))
         a, b = display_rgb(x), display_rgb(y)
@@ -117,7 +123,7 @@ class ArtifactTests(unittest.TestCase):
         self.assertTrue(np.isinf(DisplayReference(x).score(x)["psnr_db"]))
 
     def test_average_ranks_and_constants(self):
-        """Check that average ranks and constants."""
+        """Average tied ranks and leave correlations with constant fields undefined."""
         score = np.array([[0.0, 0.0, 2.0], [0.0, 1.0, 3.0]])
         err = np.array([[2.0, 2.0, 2.0], [0.0, 1.0, 5.0]])
         raw = np.repeat(err[:, :, None], 3, axis=-1)
@@ -129,7 +135,7 @@ class ArtifactTests(unittest.TestCase):
         self.assertTrue(Reference(raw, raw).correlation(score)["constant_error"])
 
     def test_signed_crop_change_and_tie(self):
-        """Check that signed crop change and tie."""
+        """Keep the sign of the selected change and prefer the first tied pixel."""
         image = np.zeros((80, 80, 3))
         base = image.copy()
         base[2, 79] = base[70, 0] = 3
@@ -138,7 +144,7 @@ class ArtifactTests(unittest.TestCase):
         self.assertLess(delta, 0)
 
     def test_no_independent_or_historical_choices(self):
-        """Check that no independent or historical choices."""
+        """Require the original matched settings for all 33 archived methods."""
         methods = registry()
         self.assertEqual(len({m["arm"] for m in methods}), 33)
         self.assertEqual([m["rho"] for m in methods if m["arm"] == "1k-spatial/pooled"], [0.125])

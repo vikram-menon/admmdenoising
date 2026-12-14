@@ -80,7 +80,7 @@ plt.rcParams.update(
 
 
 def name(k):
-    """Return name for E12 figures."""
+    """Expand internal penalty identifiers into readable plot labels."""
     if k in LABELS:
         return LABELS[k]
     if k.startswith("rank-"):
@@ -90,7 +90,7 @@ def name(k):
 
 
 def emit(fig, p):
-    """Return file, sha256, pixels for E12 figures."""
+    """Save the rendered figure and return its pixel dimensions and digest."""
     buf = BytesIO()
     fig.savefig(buf, format="png", dpi=125, facecolor="white", metadata={"Software": "E12"})
     plt.close(fig)
@@ -110,7 +110,7 @@ def emit(fig, p):
 
 def forest(split, section, rows):
     # The paired intervals are computed on parents with the fit set held fixed.
-    """Return fig, points for E12 figures."""
+    """Plot paired effects with uncertainty and retain the coordinates behind each row."""
     groups = []
     for r in rows:
         group = r["conditioning"].capitalize() + " conditioning"
@@ -232,6 +232,8 @@ def choose(rows, g, a, b):
             ca = float(rows[case, seed, g, a]["q"])
             controls = [float(rows[case, seed, g, k]["q"]) for k in names]
             by_seed[seed] = ca - np.mean(controls)
+        # First find a representative training fit, then the closest actual control within that
+        # fit. Averages of shifted maps do not correspond to a single saved image.
         effect = float(np.mean(list(by_seed.values())))
         seed = min(SEEDS, key=lambda s: (abs(by_seed[s] - effect), s))
         actual = [
@@ -264,7 +266,7 @@ def choose(rows, g, a, b):
 
 
 def load_image(row, map_only=False):
-    """Load image for E12 figures."""
+    """Load the registered linear image or its corresponding penalty map."""
     p = Path(row["maps" if map_only else "prediction"])
     verify(p, row["archive_sha256"])
     with np.load(p, allow_pickle=False) as z:
@@ -274,7 +276,7 @@ def load_image(row, map_only=False):
 
 
 def crops(split, reader, rows, maps, g, a, b):
-    """Return fig, selected for E12 figures."""
+    """Show matched predictions, penalty fields and target details for selected cases."""
     selected = choose(rows, g, a, b)
     cases = {e["case"]: e for e in reader.cases}
     fig = plt.figure(figsize=(12.0, 13.1))
@@ -301,7 +303,7 @@ def crops(split, reader, rows, maps, g, a, b):
     ws = Normalize(0.05, 0.95, clip=True)
 
     def panel(x, y, arr, caption):
-        """Return panel for E12 figures."""
+        """Position one image and caption at the shared panel scale."""
         ax = fig.add_axes([x, y, 0.131, 0.12])
         ax.imshow(arr, interpolation="nearest")
         ax.set_axis_off()
@@ -358,7 +360,7 @@ def crops(split, reader, rows, maps, g, a, b):
 
 
 def draw(split, reader):
-    """Generate the requested draw for E12 figures."""
+    """Render split-specific comparisons with a reproducible example index."""
     folder = OUT / split
     verify_files(read_json(folder / "coverage.json")["files"])
     verify_files(read_json(folder / "analysis.json")["files"])
@@ -386,7 +388,7 @@ def draw(split, reader):
         points.extend(dict(file=p.name, **x) for x in plotted)
 
     def index(name):
-        """Return index for E12 figures using read_rows."""
+        """Look up mean-reference rows for the chosen measurement table."""
         return {
             (r["case"], int(r["training_seed"]), r["conditioning"], r["arm"]): r
             for r in read_rows(folder / name)
@@ -421,7 +423,7 @@ def draw(split, reader):
 
 
 def main():
-    """Run the E12 figures workflow from the command line."""
+    """Select the authorized reader and regenerate figures for one split."""
     (split,) = sys.argv[1:]
     check(split in ROLES, split)
     run = checked_run()

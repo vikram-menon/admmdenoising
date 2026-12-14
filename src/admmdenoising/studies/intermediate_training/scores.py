@@ -46,7 +46,7 @@ HIST = (
 
 
 def score(images, raw, refs):
-    """Compute evaluation metrics for E09 scores."""
+    """Evaluate every image against the shared reference trio and time scoring separately."""
     check(list(refs) == ["mean", "A", "B"], "Reference order")
     start = perf_counter()
     out = []
@@ -70,7 +70,7 @@ def score(images, raw, refs):
 
 
 def frozen_index():
-    """Return dev, prior, methods, index for E09 scores."""
+    """Build a development-only index into the verified frozen E06 predictions."""
     from admmdenoising.studies.pooled_variance.maps import Maps
 
     dev = {e["case"]: e for e in entries("dev-v2")}
@@ -111,6 +111,7 @@ def frozen_index():
             ],
             k,
         )
+    # Restrict the earlier study to development cases before looking up any cached predictions.
     prior = {e["case"]: e for e in read_json(V6 / "cases.json")["dev-v2"]}
     check(len(prior) == 60 and prior.keys() == dev.keys(), "Dev alignment")
     for case, e in prior.items():
@@ -149,7 +150,7 @@ def frozen_index():
 
 
 def frozen_case(case, inputs):
-    """Return frozen case for E09 scores using arrays.npz, receipt.json."""
+    """Validate the matching frozen output and rescore it with the training study metrics."""
     from admmdenoising.studies.pooled_variance.maps import Maps
 
     dev, prior, methods, idx, receipts, plan = inputs
@@ -241,7 +242,7 @@ def frozen_case(case, inputs):
 
 
 def process(pilot):
-    """Process process for E09 scores using scoring-pilot.json, frozen-verification.json."""
+    """Resume pilot or full rescoring of the archived frozen baseline."""
     cv2.setNumThreads(1)
     data = frozen_index()
     cases = list(data[0])

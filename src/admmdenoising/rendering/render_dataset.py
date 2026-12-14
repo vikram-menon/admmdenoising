@@ -25,14 +25,14 @@ def file_digest(path):
 
 
 def atomic_json(path, value):
-    """Process atomic json for render dataset."""
+    """Publish a complete JSON record by replacing its destination in one step."""
     temp = path.with_suffix(".tmp")
     temp.write_text(json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     temp.replace(path)
 
 
 def read_record(path):
-    """Read record for render dataset."""
+    """Return the sidecar only if the current bundle still matches its checksum."""
     try:
         value = json.loads(path.with_suffix(".json").read_text(encoding="utf-8"))
         if file_digest(path) == value["sha256"]:
@@ -43,7 +43,7 @@ def read_record(path):
 
 
 def save_record(path, identity, arrays, elapsed):
-    """Save record for render dataset."""
+    """Flush and test the compressed arrays before publishing their checksum and timing."""
     temp = path.with_suffix(".tmp")
     with temp.open("wb") as stream:
         np.savez_compressed(stream, **arrays)
@@ -54,6 +54,8 @@ def save_record(path, identity, arrays, elapsed):
         if bad is not None:
             raise RuntimeError(f"Corrupt array {bad} in {temp}")
     checksum = file_digest(temp)
+    # Publish the bundle first. An interruption before the sidecar update leaves a mismatch that
+    # read_record will reject.
     temp.replace(path)
     record = {
         "identity": identity,
@@ -68,7 +70,7 @@ def save_record(path, identity, arrays, elapsed):
 
 
 def render_channels(scene, seed, spp, shape):
-    """Render channels for render dataset."""
+    """Render one seed and require finite RGB, albedo, normal and depth channels."""
     image = np.asarray(mi.render(scene, seed=seed, spp=spp), dtype=np.float32)
     if image.shape != (*shape, 10) or not np.all(np.isfinite(image)):
         raise RuntimeError(f"Unexpected or nonfinite render buffer: {image.shape}")
@@ -76,7 +78,7 @@ def render_channels(scene, seed, spp, shape):
 
 
 def unpack(image):
-    """Return beauty, albedo, normal, depth for render dataset."""
+    """Split the packed ten-channel render into named views in integrator order."""
     return {
         "beauty": image[..., :3],
         "albedo": image[..., 3:6],
@@ -95,7 +97,7 @@ def seed_range(layout_index, record_index, count):
 
 
 def build_layout(args, layout_index, layout, versions):
-    """Build layout for render dataset."""
+    """Resume one layout, generating missing input and reference streams and their manifest."""
     folder = args.output / layout["id"]
     folder.mkdir(parents=True, exist_ok=True)
     shape = (args.resolution, args.resolution)
@@ -117,7 +119,7 @@ def build_layout(args, layout_index, layout, versions):
     scene = None
 
     def ensure_scene():
-        """Return ensure scene for render dataset using scene_dict."""
+        """Load geometry only for missing renders and verify the integrator's channel order."""
         nonlocal scene
         if scene is None:
             scene = mi.load_dict(scene_dict(mi, layout, args.resolution, scale))
@@ -210,7 +212,7 @@ def parse_args():
 
 
 def main():
-    """Run the render dataset workflow from the command line."""
+    """Render the requested layouts and record their dataset index."""
     args = parse_args()
     mi.set_variant(args.variant)
     versions = {

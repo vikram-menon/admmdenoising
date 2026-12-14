@@ -50,17 +50,17 @@ MEASURED = ("total_s", "render_s", "non_render_s", "rgb_rmse")
 
 
 def median(v):
-    """Return median for E10 timing."""
+    """Reduce repeated runtimes to their median."""
     return float(np.median(v))
 
 
 def rms(a, b):
-    """Return rms for E10 timing."""
+    """Measure RGB disagreement after promoting the subtraction to double precision."""
     return float(np.mean(np.square(a.astype(float) - b)) ** 0.5)
 
 
 def check_block(data, b, spec):
-    """Return trials, traces, quality, identical for E10 timing."""
+    """Check a returned timing block against its design and locked inputs."""
     split = data.split
     out = REP / split
     key = b["id"]
@@ -221,7 +221,7 @@ def check_block(data, b, spec):
 
 
 def budget(method, anchor):
-    """Return delta_total_s, delta_render_s, delta_non_render_s, delta_rgb_rmse, overrun_s and related fields for E10 timing."""
+    """Compare time and error to the anchor and flag a miss on either constraint."""
     dt = method["total_s"] - anchor["total_s"]
     de = method["rgb_rmse"] - anchor["rgb_rmse"]
     return dict(
@@ -233,12 +233,13 @@ def budget(method, anchor):
         overrun_pct=max(dt, 0) * 100 / anchor["total_s"],
         time_miss=int(dt > 0),
         error_miss=int(de > 0),
+        # Matching the anchor requires satisfying both limits on the same comparison.
         joint_miss=int(dt > 0 or de > 0),
     )
 
 
 def summarize(trials, quality):
-    """Return seed, scenes, anchors, drift, summary and related fields for E10 timing."""
+    """Combine repeated trials and quality scores into scene-level timing comparisons."""
     parents = sorted({r["parent"] for r in trials})
     ix = {(v["parent"], v["key"], v["repeat"], v["reference"]): v["rgb_rmse"] for v in quality}
     seed = []
@@ -342,7 +343,7 @@ def summarize(trials, quality):
 
 
 def verify(split):
-    """Verify the recorded inputs and outputs for E10 timing."""
+    """Validate the expected pilot or held-out scene count and replay records."""
     data = Reader(split)
     out = REP / split
     spec = read(out / "design.json")
@@ -387,7 +388,7 @@ def verify(split):
 
 
 def forecast():
-    """Process forecast for E10 timing using exports/quality-000.npz, exports/quality-000.json."""
+    """Estimate the full replay cost using measured audit work."""
     out = REP / AUDIT
     data = verify(AUDIT)
     assert data["max_stack_rms"] <= read(out / "design.json")["config"]["tolerances"]["guide_rms"]
@@ -443,7 +444,7 @@ def forecast():
 
 
 def replay_go():
-    """Replay go for E10 timing."""
+    """Check the locked run and pilot forecast before allowing held-out replay."""
     data = Reader(TEST)
     pilot = read(REP / AUDIT / "pilot-forecast.json")
     out = REP / TEST

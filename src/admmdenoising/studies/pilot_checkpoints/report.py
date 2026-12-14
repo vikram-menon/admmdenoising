@@ -28,13 +28,13 @@ from .run import (
 
 
 def read_csv(path):
-    """Read csv for E01 report."""
+    """Read a historical score table with its original column labels."""
     with path.open(encoding="utf-8-sig", newline="") as stream:
         return list(csv.DictReader(stream))
 
 
 def write_csv(path, rows, fields=None):
-    """Write csv for E01 report."""
+    """Write the supplied schema or the union of fields in first-seen order."""
     fields = fields or list(dict.fromkeys(key for row in rows for key in row))
     pending = path.with_suffix(".csv.pending")
     with pending.open("w", encoding="utf-8", newline="") as stream:
@@ -45,19 +45,19 @@ def write_csv(path, rows, fields=None):
 
 
 def linear_rmse(image, reference):
-    """Return linear rmse for E01 report."""
+    """Measure absolute RGB error in linear radiance units."""
     difference = image.astype(np.float64) - reference
     return float(np.sqrt(np.mean(difference**2)))
 
 
 def read_arrays(path):
-    """Read arrays for E01 report."""
+    """Load named arrays before closing the prediction archive."""
     with np.load(path, allow_pickle=False) as archive:
         return dict(archive)
 
 
 def exact_bytes(first, second):
-    """Return exact bytes for E01 report."""
+    """Require identical shape, dtype and pixel bytes for an exact replay."""
     return (
         first.shape == second.shape
         and first.dtype == second.dtype
@@ -66,7 +66,7 @@ def exact_bytes(first, second):
 
 
 def archive_audit(case, entry, refs, images, results, manifest, historical):
-    """Return archived, checks for E01 report."""
+    """Reconcile new predictions with corresponding historical images and scores."""
     split = entry["split"]
     primary = "evaluation" if split == "legacy" else "development-evaluation"
     full_frame = manifest["config"]["full_frame"]
@@ -130,7 +130,7 @@ def archive_audit(case, entry, refs, images, results, manifest, historical):
     checks = []
 
     def audit(source, method, archived_image, archived_scores):
-        """Process audit for E01 report using linear_rmse."""
+        """Compare a shared method against each available archived reference score."""
         if method not in images:
             return
         for reference, score in archived_scores.items():
@@ -172,7 +172,7 @@ def archive_audit(case, entry, refs, images, results, manifest, historical):
 
 
 def rows_for_case(row, methods, manifest):
-    """Return metrics, traces, checks, arrays, refs for E01 report."""
+    """Expand a case into measurement, trace and replay records."""
     entry = row["case"]
     arrays = read_arrays(Path(row["prediction_path"]))
     saved_results = row["results"]
@@ -260,7 +260,7 @@ def rows_for_case(row, methods, manifest):
 
 
 def matched_contrasts():
-    """Return matched contrasts for E01 report."""
+    """Define comparisons that isolate checkpoint, conditioning or solver choice."""
     contrasts = []
     for model, condition in (*ROWS, ("oidn", "guides")):
         key = f"{model}-{condition}"
@@ -304,7 +304,7 @@ def average(rows, field):
 
 
 def scopes(entry):
-    """Return scopes for E01 report."""
+    """Identify the reporting groups containing this observation."""
     return (
         ("all", "all"),
         ("spp", str(entry["spp"])),
@@ -314,7 +314,7 @@ def scopes(entry):
 
 
 def summarize(rows, manifest, tie):
-    """Return summaries, paired, gains for E01 report."""
+    """Reduce successful scores and pair methods within each eligible group."""
     successful = [row for row in rows if row["status"] == "ok"]
     indexed = {(r["case"], r["method"], r["reference"]): r for r in successful}
     if len(indexed) != len(successful):
@@ -358,6 +358,8 @@ def summarize(rows, manifest, tie):
                 for entry in entries:
                     a = indexed.get((entry["case"], candidate, ref))
                     b = indexed.get((entry["case"], baseline, ref))
+                    # Skip the entire pair if either side is absent. Subtracting independent method
+                    # means could otherwise compare different sets of scenes.
                     if a is None or b is None:
                         continue
                     delta_q = a["q"] - b["q"] if a["q"] is not None else None
@@ -427,14 +429,14 @@ def summarize(rows, manifest, tie):
 
 
 def direction(delta, tie):
-    """Return direction for E01 report."""
+    """Use the stated tolerance to distinguish ties from directional changes."""
     if abs(delta) <= tie:
         return "tie"
     return "win" if delta < 0 else "loss"
 
 
 def sensitivity(gains, tie):
-    """Return sensitivity for E01 report using direction."""
+    """Find gains that change direction when the target reference changes."""
     grouped = defaultdict(dict)
     for row in gains:
         key = tuple(row[k] for k in ("split", "group", "group_value", "candidate", "baseline"))
@@ -462,7 +464,7 @@ def sensitivity(gains, tie):
 
 
 def save_figure(fig, path):
-    """Save figure for E01 report."""
+    """Publish a completed PNG from a temporary file."""
     pending = path.with_suffix(".pending.png")
     fig.savefig(pending, dpi=150, bbox_inches="tight", facecolor="white")
     pending.replace(path)
@@ -470,7 +472,7 @@ def save_figure(fig, path):
 
 
 def figures(report, paired, example_data):
-    """Export the comparison figures for E01 report."""
+    """Plot paired outcomes and corresponding archived examples."""
     folder = report / "figures"
     folder.mkdir(exist_ok=True)
     chart, axes = plt.subplots(2, 2, figsize=(8.2, 7.6), layout="constrained")
@@ -576,7 +578,7 @@ def figures(report, paired, example_data):
 
 
 def compare_replay(artifact, manifest, methods, replay_id):
-    """Compare replay for E01 report."""
+    """Check an independent run against the original manifest and saved predictions."""
     replay, replay_report = output_paths(replay_id)
     other = read_json(replay_report / "run.json")
     excluded = {"run_id", "command", "created_utc"}
@@ -612,7 +614,7 @@ def compare_replay(artifact, manifest, methods, replay_id):
 
 
 def main():
-    """Run the E01 report workflow from the command line."""
+    """Audit the pilot matrix and write its measurement tables, figures and checks."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run-id", required=True)
     parser.add_argument(

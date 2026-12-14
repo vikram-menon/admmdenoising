@@ -1,3 +1,5 @@
+"""Validate the render inventory and reference quality rules without rendering new images."""
+
 import unittest
 from pathlib import Path
 
@@ -22,8 +24,10 @@ from admmdenoising.studies.pooled_variance.scenes import PLANS, recipe
 
 
 class E05Dataset(unittest.TestCase):
+    """Check split assignments, independent streams and HDR score inputs."""
+
     def test_stratified_assignment_and_exact_ranges(self):
-        """Check that stratified assignment and exact ranges."""
+        """Require stratified scene assignment and nonoverlapping seed reservations."""
         plan = read_json(REPORT / "split-seeds.json")
         self.assertEqual(sha256(CONFIG), plan["config_sha256"])
         rng = np.random.default_rng(74005)
@@ -59,8 +63,10 @@ class E05Dataset(unittest.TestCase):
         )
 
     def test_reference_threshold_and_median(self):
-        """Check that reference threshold and median."""
+        """Compare disagreement to the median noisy error at the specified cutoff."""
         b = np.full((2, 2, 3), 2.0)
+        # One unusually noisy render makes the mean a poor baseline. The median should still track
+        # the other two observations.
         raw = [b + 3, b + 2.5, b + 80]
         self.assertFalse(flagged(ref_qa(b, b, raw)))
         a = b + 1
@@ -70,7 +76,7 @@ class E05Dataset(unittest.TestCase):
         self.assertTrue(flagged(ref_qa(a, b, [b + 0.5] * 3)))
 
     def test_data_contract(self):
-        """Check that data contract."""
+        """Reject malformed render channels and invalid sampling metadata."""
         rgb = np.zeros((256, 256, 3), "f")
         d = dict(
             samples=np.zeros((8, 256, 256, 3), "f"),
@@ -90,13 +96,13 @@ class E05Dataset(unittest.TestCase):
             validate_bundle(d, 8)
 
     def test_seal_before_file_access(self):
-        """Check that seal before file access."""
+        """Reject unauthorized splits before attempting to load pixels."""
         for split in ("test-v2", "train-v2", "heldout"):
             with self.assertRaises(ValueError):
                 read_inputs(dict(split=split), 8, 1, {})
 
     def test_hdr_channelwise(self):
-        """Check that hdr channelwise."""
+        """Identify clipped HDR values independently across color channels."""
         t = np.array([[[8.0, 0.0, 0.0], [0.0, 4.0, 0.0], [0.0, 0.0, 0.0]]])
         raw = np.array([[[6.0, 1.0, 0.0], [0.0, 5.0, 0.0], [0.0, 0.0, 0.0]]])
         stats, m = hdr(raw, t)

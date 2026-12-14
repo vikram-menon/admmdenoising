@@ -25,13 +25,13 @@ from .run import paths, verify_history
 
 
 def table(report, name):
-    """Assemble the comparison table for E04 verify."""
+    """Read a named report table as rows keyed by column name."""
     with (report / (name + ".csv")).open(newline="", encoding="utf-8") as stream:
         yield from csv.DictReader(stream)
 
 
 def links(documents, destination):
-    """Return links for E04 verify."""
+    """Resolve local documentation links relative to their source files."""
     count = 0
     for path in documents:
         for target in re.findall(r"\]\(([^()\n]+)\)", path.read_text(encoding="utf-8")):
@@ -50,7 +50,7 @@ def links(documents, destination):
 
 
 def audit_arrays(plan, report, artifact, analysis):
-    """Return audit arrays for E04 verify using receipt.json, arrays.npz."""
+    """Check the selected schedule and independently score archived arrays."""
     selection, lock, schedule = (
         read_json(report / f"{p}.json") for p in ("selection", "lock", "legacy-plan")
     )
@@ -135,7 +135,7 @@ def audit_arrays(plan, report, artifact, analysis):
 
 
 def audit_pairs(report, scores):
-    """Return pairs, aggregate_effects, contrasts for E04 verify."""
+    """Recreate per-case comparisons and verify reported aggregate differences."""
     unique = set()
     groups = defaultdict(list)
     shared = ("q", "rgb_rmse", "dim_rmse", "highlight_rmse", "dim_gradient_rmse")
@@ -195,7 +195,7 @@ def audit_pairs(report, scores):
 
 
 def audit_documents(report, plan, checks):
-    """Return local_links, roadmap_effects, documents for E04 verify."""
+    """Check the report and roadmap against the analysis evidence."""
     roadmap = Path("report/EXPERIMENT_ROADMAP.md")
     docs = [roadmap, report.parent / "HANDOFF.md", report / "FINDINGS.md", report / "REPRODUCE.md"]
     home, hand, findings, _ = (file.read_text(encoding="utf-8") for file in docs)
@@ -300,11 +300,12 @@ def audit_documents(report, plan, checks):
 
 
 def main(run):
-    """Run the E04 verify workflow from the command line."""
+    """Verify the run, tables, plots and document links before recording their digests."""
     artifact, report = paths(run)
     plan, analysis, figures = (
         read_json(report / (name + ".json")) for name in ("run", "analysis", "figures")
     )
+    # A previous case failure needs resolution even if all expected summary files exist.
     assert run == plan["run_id"] and not list((artifact / "errors").rglob("*.json"))
     checks = dict(run=run, revision=plan["revision"])
     for name in ("run", "lock", "selection"):

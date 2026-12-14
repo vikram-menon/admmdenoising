@@ -29,6 +29,17 @@ def flat_pool(values):
 
 
 class Maps:
+    """Derive the solver penalty and denoiser noise field from one observation.
+
+    W controls the ADMM data update. C conditions FFDNet and stays fixed when W changes. The
+    firefly score tracks the brightest ray's share, while the pooled score measures relative
+    standard error using nearby samples from compatible surfaces. Flat pooling ignores the
+    guides.
+
+    Cache the statistics across comparisons, but charge each method for the preparation stages
+    it needs. Callers using only dominance can skip variance pooling.
+    """
+
     def __init__(self, bundle, need_pool=True):
         """Cache luminance statistics and optionally both guided and flat variance estimates."""
         self.times = {}
@@ -47,6 +58,8 @@ class Maps:
                     )
                 )
                 start = perf_counter()
+                # Pool variance before taking its square root. The brightness floor keeps relative
+                # error finite on dark surfaces.
                 score = np.sqrt(pooled) / np.maximum(mean, 0.01)
                 if k == "pooled":
                     self.raw = score
@@ -55,7 +68,12 @@ class Maps:
         self.C = {}
 
     def conditioning(self, mode, sigma):
-        """Cache the FFDNet noise input independently of the solver penalty."""
+        """Return the noise input and its preparation time in seconds.
+
+        Uniform and spatial modes take sigma in 8-bit units and convert it to the network
+        scale. Spatial conditioning always uses the dominance field, including when the solver
+        uses a pooled or shuffled penalty. A guide-based backend needs no noise field.
+        """
         if mode == "guides":
             return None, 0.0
         if mode == "uniform":
@@ -67,7 +85,13 @@ class Maps:
         return self.C[sigma]
 
     def weight(self, solver, rho, alpha, seed=None):
-        """Center the selected statistic at rho and optionally rearrange its histogram."""
+        """Build a positive penalty with frame mean rho.
+
+        Alpha controls how strongly scores vary around the mean. Shuffled controls preserve
+        the donor weights exactly and use the supplied seed to move them. The histogram
+        control orders the dominance weights using the unscaled pooled score so clipping
+        cannot create extra ties.
+        """
         if solver == "scalar":
             w = np.full(self.fire.shape, rho, "f")
         elif solver in ("firefly", "blend", "fire-shuffled", "histogram"):
@@ -81,6 +105,8 @@ class Maps:
             donor = w
             if solver == "histogram":
                 assert seed == 12026
+                # Assign the donor's sorted weights in pooled-score order. This changes placement
+                # while preserving the exact distribution of penalties.
                 w = rank_match(w, self.raw, seed=seed)
             else:
                 w = shuffle_map(w, seed)

@@ -1,1 +1,1 @@
-"""Pooled variance transfer (paper Section 5.2)."""
+"""Test whether locally pooled sample variance transfers across scene families in Section 5.2."""

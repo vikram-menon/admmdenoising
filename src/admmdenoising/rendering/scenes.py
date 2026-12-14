@@ -6,7 +6,7 @@ FAMILIES = ("glossy", "cornell", "rooms")
 
 
 def layouts():
-    """Yield layouts for scenes."""
+    """Enumerate split-specific variants, reserving held-out scenes outside Cornell."""
     for family in FAMILIES:
         yield {"id": f"{family}-dev", "family": family, "split": "development", "variant": 0}
         for variant in range(1, 5):
@@ -21,7 +21,7 @@ def layouts():
 
 
 def scene_dict(mi, layout, resolution, glossy_light_scale=1.0):
-    """Return scene dict for scenes."""
+    """Build a Mitsuba scene with deterministic geometry and lighting for this variant."""
     family = layout["family"]
     index = layout["variant"]
     shift = (0, -0.24, 0.17, -0.36, 0.31, 0.43)[index]
@@ -30,15 +30,15 @@ def scene_dict(mi, layout, resolution, glossy_light_scale=1.0):
     transform = mi.ScalarTransform4f
 
     def rgb(values):
-        """Return type, value for scenes."""
+        """Wrap three linear channel values as a Mitsuba RGB spectrum."""
         return {"type": "rgb", "value": list(values)}
 
     def diffuse(values):
-        """Return type, reflectance for scenes."""
+        """Use the supplied color as diffuse reflectance."""
         return {"type": "diffuse", "reflectance": rgb(values)}
 
     def rough(values, alpha):
-        """Return type, diffuse_reflectance, alpha, distribution for scenes."""
+        """Define glossy plastic with Beckmann roughness alpha."""
         return {
             "type": "roughplastic",
             "diffuse_reflectance": rgb(values),
@@ -48,7 +48,8 @@ def scene_dict(mi, layout, resolution, glossy_light_scale=1.0):
 
     def rect(center, x_axis, y_axis, material, radiance=None):
         # The rectangle spans [-1, 1] along each local axis.
-        """Return rect for scenes."""
+        """Orient a rectangle by two half-edges and optionally attach an area light."""
+        # The order of the edges determines which way an attached light faces.
         normal = (
             x_axis[1] * y_axis[2] - x_axis[2] * y_axis[1],
             x_axis[2] * y_axis[0] - x_axis[0] * y_axis[2],
@@ -66,7 +67,7 @@ def scene_dict(mi, layout, resolution, glossy_light_scale=1.0):
         return shape
 
     def sphere(center, radius, material):
-        """Return type, center, radius, bsdf for scenes."""
+        """Place a sphere with the given material in world coordinates."""
         return {"type": "sphere", "center": center, "radius": radius, "bsdf": material}
 
     white = diffuse((0.64, 0.65, 0.67))

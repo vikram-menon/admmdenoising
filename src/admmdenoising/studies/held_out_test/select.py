@@ -46,7 +46,7 @@ BASE = [
 
 
 def registry(winner):
-    """Assemble the method registry for E10 select."""
+    """Build the evaluation roster from frozen, native and trained model records."""
     prior = read(V6 / "method-registry.json")
     hw = read(V6 / "run.json")["backend"]
     pool = {m["method"]: m for m in prior["methods"]}
@@ -134,19 +134,21 @@ def registry(winner):
 
 
 def choose(pool):
-    """Return choose for E10 select."""
+    """Rank eight complete candidates by error, then calls and comparable execution time."""
     assert len(pool) == 8 and all(v["cases"] == 60 and v["parents"] == 10 for v in pool)
     best = min(x["q"] for x in pool)
     tied = [x for x in pool if x["q"] <= best + C["tolerance"]]
     calls = min(x["calls"] for x in tied)
     tied = [x for x in tied if x["calls"] == calls]
+    # Runtime breaks ties only within the same model and backend. Otherwise the stable identifier
+    # decides independently of hardware speed.
     if len({x["backend"] for x in tied}) == 1 and len({x["model"] for x in tied}) == 1:
         return min(tied, key=lambda x: (x["time_s"], x["id"]))["id"]
     return min(x["id"] for x in tied)
 
 
 def main():
-    """Run the E10 select workflow from the command line."""
+    """Reconstruct the development decision and publish the resulting method roster."""
     history = run()
     dev = Reader(DEV)
     aliases = read(V6 / "method-registry.json")["aliases"]

@@ -43,13 +43,13 @@ CROPS = {
 
 
 def savefig(fig, path):
-    """Process savefig for E10 figures."""
+    """Save a plot at the common resolution on a white background."""
     fig.savefig(path, dpi=150, facecolor="white")
     plt.close(fig)
 
 
 def forest(out):
-    """Process forest for E10 figures using forest.png, parents.png."""
+    """Plot the paired effect intervals alongside scene-level variation."""
     values = [
         v
         for v in rows(out / "effects.csv")
@@ -180,7 +180,7 @@ def forest(out):
 
 
 def font(size, bold=False):
-    """Return font for E10 figures."""
+    """Locate the registered typeface for crop labels."""
     path = (
         P(matplotlib.get_data_path())
         / "fonts/ttf"
@@ -190,12 +190,12 @@ def font(size, bold=False):
 
 
 def pixels(x):
-    """Return pixels for E10 figures using display_rgb."""
+    """Apply the fixed display mapping and round to eight-bit RGB."""
     return np.rint(255 * display_rgb(x)).astype("uint8")
 
 
 def crops(data, out):
-    """Process crops for E10 figures using paired.csv.gz, crops.csv."""
+    """Recreate selected case panels and record the pixels used for each comparison."""
     by = {
         (r["group"], r["case"], r["training_seed"]): r
         for r in rows(out / "per-case.csv.gz")
@@ -203,7 +203,7 @@ def crops(data, out):
     }
 
     def image(group, case, seed=""):
-        """Return image for E10 figures using digest."""
+        """Check the exact prediction digest for the requested fit before display."""
         r = by[
             group,
             case,
@@ -309,6 +309,8 @@ def crops(data, out):
                         (176, 176), Image.Resampling.NEAREST if col else Image.Resampling.LANCZOS
                     )
                     if not col:
+                        # The overview is resized for display. Keep crop selection in original
+                        # pixel coordinates and scale only the drawn rectangle.
                         coords = tuple(int(v * 176 / 256) for v in (x0, y0, x0 + 64, y0 + 64))
                         ImageDraw.Draw(tile).rectangle(coords, outline="#ffce61", width=2)
                     sheet.paste(tile, (20 + 184 * col, line + 27))
@@ -348,7 +350,7 @@ def crops(data, out):
 
 
 def timing(out):
-    """Process timing for E10 figures using budget.png, timing/scenes.csv."""
+    """Plot replay timings with a separate layout for the single-scene pilot."""
     from .timing import KEYS, RAW
 
     a = [r for r in rows(out / "timing/scenes.csv") if r["reference"] == "mean"]
@@ -411,7 +413,7 @@ def timing(out):
 
 
 def main(split):
-    """Run the E10 figures workflow from the command line."""
+    """Write split-specific figures and fingerprint the crop ledger and images."""
     data = Reader(split)
     out = REP / split
     forest(out)

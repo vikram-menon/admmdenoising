@@ -43,7 +43,7 @@ ASSETS = {
 
 
 def checkpoint():
-    """Return utc, free_gib, work_seconds for E07 plan."""
+    """Report the time and resources left for the staged run."""
     return dict(
         utc=now(),
         free_gib=shutil.disk_usage(".").free / 2**30,
@@ -52,19 +52,19 @@ def checkpoint():
 
 
 def require(p, h):
-    """Return require for E07 plan using sha256."""
+    """Reject an input whose file digest differs from the recorded value."""
     if sha256(p) != h:
         raise ValueError(f"Hash mismatch {p}")
     return h
 
 
 def digest(x):
-    """Compute a content fingerprint for E07 plan."""
+    """Hash the contiguous image bytes for comparison with a worker export."""
     return hashlib.sha256(np.ascontiguousarray(x).view("u1")).hexdigest()
 
 
 def roster():
-    """Return roster for E07 plan using lock.json, method-registry.json."""
+    """Enumerate raw, direct and iterative pipelines at their prescribed budgets."""
     require(E06 / "lock.json", "d16cdbc2aa11792799d7758ee161c33e3a59691ce2b1482310c06f1e8892150b")
     require(
         E06 / "method-registry.json", read_json(E06 / "lock.json")["hashes"]["method-registry.json"]
@@ -93,13 +93,15 @@ def roster():
 
 
 def schedule(methods):
-    """Order the pending jobs for E07 plan."""
+    """Interleave the method trials in reproducible scene and seed blocks."""
     rng = np.random.default_rng(C["seed"])
     blocks = []
     for stage in C["stages"]:
         points = [k for k, v in methods.items() if v["stage"] == stage]
         for parent in rng.permutation(C["parents"]).tolist():
             jobs = []
+            # Here r identifies an independent render, while rep repeats the timing of the same
+            # render. Shuffle methods within each timing round.
             for rep in range(1, 4):
                 within = [(k, r, rep) for k in points for r in C["repeats"]]
                 rng.shuffle(within)
@@ -114,7 +116,7 @@ def schedule(methods):
 
 
 def audit_recipe(plan):
-    """Return audit recipe for E07 plan."""
+    """Limit render recipes to the permitted audit parents."""
     approved = [r for r in plan["parents"] if r["split"] == "audit-v2"]
     first = sorted(
         min(r["id"] for r in approved if r["family"] == f) for f in {p["family"] for p in approved}
@@ -124,7 +126,7 @@ def audit_recipe(plan):
 
 
 def draw_plan(recipes):
-    """Draw plan for E07 plan."""
+    """Assign acquisition seeds by scene, budget and independent repetition."""
     base = C["native_seed_base"]
     draws = {}
     for pid, rec in recipes.items():
@@ -143,7 +145,7 @@ def draw_plan(recipes):
 
 
 def prepare():
-    """Prepare input records for E07 plan."""
+    """Check prior evidence and stage the reference-free worker design."""
     OUT.mkdir(parents=True, exist_ok=True)
     ART.mkdir(parents=True, exist_ok=True)
     assert __debug__

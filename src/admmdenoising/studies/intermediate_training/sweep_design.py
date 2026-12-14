@@ -25,7 +25,7 @@ TIE = PLAN["tie"]
 
 
 def clock():
-    """Return utc, elapsed_s, remaining_s, before_reserve_s, free_bytes for E09s design."""
+    """Report wall-clock and storage headroom for the supplementary work."""
     return dict(
         utc=now(),
         elapsed_s=time.time() - START,
@@ -36,14 +36,14 @@ def clock():
 
 
 def budget():
-    """Return budget for E09s design using clock."""
+    """Check that sufficient resources remain for the next stage."""
     b = clock()
     check(b["before_reserve_s"] > 0 and b["free_bytes"] > 3e9, b)
     return b
 
 
 def original(name):
-    """Return original for E09s design using closeout.json."""
+    """Verify an original E09 results file against its recorded digest."""
     p = REPORT / name
     ledger = REPORT / "closeout.json"
     verify(ledger, PLAN["original_closeout"])
@@ -56,7 +56,9 @@ def choose(q, cost, centers, train, seeds):
     check(len(train) and len(seeds), "Empty training subset")
 
     def restrict(x):
-        """Return restrict for E09s design."""
+        """Average the chosen fits and scenes only after excluding the held-out indices."""
+        # Slice one axis at a time to select every seed and scene
+        # combination without pairing their indices.
         rows = x[:, seeds, :][:, :, train]
         check(np.isfinite(rows).all(), "Incomplete selection set")
         return rows.mean(1).mean(1)
@@ -68,13 +70,13 @@ def choose(q, cost, centers, train, seeds):
 
 
 def folds(parents):
-    """Yield folds for E09s design."""
+    """Yield each scene together with all other scenes available for fitting."""
     for p in parents:
         yield p, [i for i in parents if i != p]
 
 
 def joint(weighted, scalar, single):
-    """Return joint for E09s design."""
+    """Classify whether the weighted solver beats scalar, one call, both or neither."""
     a, b = weighted - scalar, weighted - single
     if abs(a) <= TIE or abs(b) <= TIE:
         return "tie"

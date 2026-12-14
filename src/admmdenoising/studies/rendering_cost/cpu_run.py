@@ -42,19 +42,19 @@ FORECAST = OUT / "forecasts"
 
 
 def before_trial(predicted=0):
-    """Process before trial for E07 CPU run using TimeoutError, clock_state."""
+    """Protect analysis time by checking the expected duration before starting work."""
     if clock_state()["stop_measurements_remaining_s"] < max(45, 30 + predicted * 2):
         raise TimeoutError("The next timing could consume the closeout reserve")
 
 
 def log_row(path, row):
-    """Process log row for E07 CPU run."""
+    """Append a single measurement event without rewriting earlier observations."""
     with path.open("a", encoding="utf8") as log:
         print(json.dumps(row, allow_nan=False), file=log)
 
 
 def drift(engine, common, plan, block, where):
-    """Return key, parent, block, side, scene and related fields for E07 CPU run."""
+    """Time the same raw control on either side of a measurement block."""
     m = plan["methods"]["raw@8"]
     draws = plan["draws"]["common-anchor"]
     before_trial(plan["common_s"])
@@ -74,7 +74,7 @@ def drift(engine, common, plan, block, where):
 
 
 def block_run(engine, scenes, common, h, plan, block, level, warm, init, gate, attempt):
-    """Process block run for E07 CPU run using start.json, accepted.json."""
+    """Warm up, interleave trials and publish a complete scene and seed block."""
     pid, rn = block["parent"], block["repeat"]
     keys = keys_for(plan["methods"], level)
     data = dict(
@@ -108,7 +108,7 @@ def block_run(engine, scenes, common, h, plan, block, level, warm, init, gate, a
     tick = cpu_tick()
 
     def check(force=False):
-        """Enforce the required invariant for E07 CPU run."""
+        """Screen for outside CPU work periodically and at forced block boundaries."""
         nonlocal tick, last_screen
         current = time.perf_counter()
         if current - last_screen > 8 or force:
@@ -185,6 +185,8 @@ def block_run(engine, scenes, common, h, plan, block, level, warm, init, gate, a
                     raise ValueError((meta, diffs))
                 j += 1
                 try:
+                    # A clean load check commits the current window. Keep both offsets so a later
+                    # retry removes exactly the affected trials and their per-call traces.
                     if check(j == len(sequence)):
                         begin = j
                         saved = len(data["traces"])
@@ -260,7 +262,7 @@ def block_run(engine, scenes, common, h, plan, block, level, warm, init, gate, a
 
 
 def forecast_status(spec, plan, idx, current, progress, previous):
-    """Return forecast status for E07 CPU run using status.json."""
+    """Recalculate the feasible workload from remaining blocks and actual throughput."""
     pending = plan["blocks"][idx:]
     state = clock_state()
     f = choose(spec, plan["costs"], plan["common_s"], pending, current, progress, {previous}, state)
@@ -296,7 +298,7 @@ def forecast_status(spec, plan, idx, current, progress, previous):
 
 
 def run():
-    """Run the requested stage for E07 CPU run."""
+    """Resume at the first unaccepted block and check the machine before timing."""
     h, plan = locked()
     spec = verify_design()
     idx = 0

@@ -47,6 +47,8 @@ ROWS = (
 
 @dataclass(frozen=True)
 class Method:
+    """Specify one combination of checkpoint, conditioning and solver."""
+
     model: str
     conditioning: str
     solver: str
@@ -57,19 +59,19 @@ class Method:
 
     @property
     def key(self):
-        """Return key for E01."""
+        """Construct the stable result key, including the unfiltered baseline."""
         if self.model == "raw":
             return "raw"
         return f"{self.model}-{self.conditioning}-{self.solver}"
 
     @property
     def score(self):
-        """Compute evaluation metrics for E01."""
+        """Request a dominance score only for a spatial firefly penalty."""
         return "firefly" if self.solver == "firefly" else None
 
 
 def matrix(settings):
-    """Return matrix for E01 using Method."""
+    """Enumerate the fixed checkpoint and denoiser comparisons."""
     cnn = settings["ffdnet"]
     strength = cnn["maps"][0][1]
     methods = [Method("raw", "none", "raw")]
@@ -92,7 +94,7 @@ def matrix(settings):
 
 
 def require_hash(path, expected):
-    """Require hash for E01."""
+    """Verify a required asset before passing its digest to the manifest."""
     digest = sha256(path)
     if digest != expected:
         raise ValueError(f"Unexpected SHA-256 for {path}")
@@ -100,7 +102,7 @@ def require_hash(path, expected):
 
 
 def load_assets(config):
-    """Return settings, models, assets for E01."""
+    """Check the original settings and restore each registered network."""
     original = read_json(Path(config["frozen_record"]))
     settings_path = Path(config["settings"])
     settings_hash = require_hash(settings_path, original["settings_sha256"])
@@ -213,7 +215,7 @@ def case_inventory(root):
 
 
 def read_references(case):
-    """Read references for E01."""
+    """Load both reference streams and their mean for scoring."""
     a = case.reference().astype(np.float64)
     with np.load(case.second_reference_path, allow_pickle=False) as data:
         b = data["beauty"].astype(np.float64)
@@ -221,7 +223,7 @@ def read_references(case):
 
 
 def check_observation(bundle, size, spp):
-    """Check observation for E01."""
+    """Validate render channels and reconstruct the noisy mean from individual rays."""
     shape = (size, size, 3)
     for name, expected in {
         "beauty": shape,
@@ -239,7 +241,7 @@ def check_observation(bundle, size, spp):
 
 
 def compare_arrays(value, expected, config):
-    """Compare arrays for E01."""
+    """Return the largest pixel discrepancy and whether it meets tolerance."""
     maximum = float(np.max(np.abs(value - expected)))
     ok = bool(
         np.allclose(value, expected, atol=config["invariant_atol"], rtol=config["invariant_rtol"])
@@ -254,20 +256,22 @@ def evaluate_method(raw, method, denoise, penalty, single, config, *, white=None
     calls = 0
 
     def compare(label, step, value, expected):
-        """Compare the paired values for E01."""
+        """Record the largest deviation at this step without changing the prediction."""
         maximum, passed = compare_arrays(value, expected, config)
         checks.append({"check": label, "step": step, "max_abs": maximum, "passed": passed})
 
     def observed(step, value):
-        """Process observed for E01 using perf_counter, compare."""
+        """Check first-call inputs and the unit scalar penalty invariant."""
         nonlocal instrumentation
         start = perf_counter()
+        # At unit scalar penalty the ADMM update preserves z + u = y, so each new denoiser input
+        # should reproduce the original observation up to rounding.
         if step == 1 or method.rho == 1.0 and method.solver == "scalar":
             compare("denoiser-input-vs-raw", step, value, raw)
         instrumentation += perf_counter() - start
 
     def counted(image):
-        """Return counted for E01 using perf_counter, denoise."""
+        """Time the denoiser separately from validation and trace collection."""
         nonlocal calls, total_denoise, instrumentation
         calls += 1
         start = perf_counter()
@@ -345,7 +349,7 @@ def predict(bundle, methods, models, oidn, settings, config):
             encoded = []
 
             def log_encoded(_model, _inputs, output):
-                """Process log encoded for E01."""
+                """Capture encoded predictions for diagnostics before HDR decoding."""
                 encoded[:] = [output.detach().numpy()]
 
             try:
@@ -401,14 +405,14 @@ def predict(bundle, methods, models, oidn, settings, config):
 
 
 def output_paths(run_id):
-    """Return output paths for E01."""
+    """Validate the run name and locate the artifact and report trees."""
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}", run_id):
         raise ValueError("Use a run ID containing only letters, digits, underscores or hyphens")
     return Path("artifacts/training/followups/E01") / run_id, Path("report/followups/E01") / run_id
 
 
 def load_saved(artifact, entry, methods):
-    """Load saved for E01."""
+    """Reject saved cases with different inputs, method coverage or output evidence."""
     folder = artifact / entry["split"] / entry["case"]
     record_path, image_path = folder / "metrics.json", folder / "images.npz"
     if not record_path.is_file():
@@ -421,7 +425,7 @@ def load_saved(artifact, entry, methods):
 
 
 def save_case(case, entry, artifact, methods, models, oidn, settings, config):
-    """Save case for E01."""
+    """Store all model predictions and their case-level measurements together."""
     started = perf_counter()
     bundle = case.observation()
     check_observation(bundle, entry["resolution"], case.spp)
@@ -451,7 +455,7 @@ def save_case(case, entry, artifact, methods, models, oidn, settings, config):
 
 
 def manifest_for(args, config, settings, assets, inventory, methods):
-    """Return run_id, protocol, command, config_path, config_sha256 and related fields for E01."""
+    """Record the source revision, data identities and fixed evaluation settings."""
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
     code = [
         source_file(name)
@@ -515,7 +519,7 @@ def manifest_for(args, config, settings, assets, inventory, methods):
 
 
 def execute(args):
-    """Execute the selected configurations for E01."""
+    """Initialize or resume the registered comparison on eligible pilot observations."""
     artifact, report = output_paths(args.run_id)
     config = read_json(args.config)
     torch.set_num_threads(config["threads"])
@@ -578,7 +582,7 @@ def execute(args):
 
 
 def main():
-    """Run the E01 workflow from the command line."""
+    """Parse the pilot run configuration and execution options."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run-id", required=True)
     parser.add_argument(

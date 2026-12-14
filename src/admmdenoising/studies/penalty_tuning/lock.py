@@ -36,7 +36,7 @@ CHOICES = FOLDER / "selection.json"
 
 
 def spec(run, s, p):
-    """Return id, split, protocol, config, run_sha256 and related fields for E13 lock."""
+    """Build the test allowlist from the two development-selected penalties."""
     return dict(
         id=ID,
         split=TEST,
@@ -74,11 +74,13 @@ def spec(run, s, p):
 
 
 def evidence():
-    """Return evidence for E13 lock using verification.json, per-case.csv.gz."""
+    """Retrieve the verified scalar and pooled choices and supporting evidence."""
     proof = read_json(FOLDER / "verification.json")
     check(proof["complete"] and proof["split"] == DEV, "Development verification missing")
     verify_files(proof["files"])
     verify_files(proof["code"])
+    # Reconstruct choices from case scores before sealing them. A self-consistent selection file
+    # alone does not establish which settings won.
     verified = independent(read_rows(FOLDER / "per-case.csv.gz"), read_json(CHOICES))
     check(verified == proof["independent_selection"], "Unverified selection")
     dense = verified["full"]["dense"]
@@ -86,7 +88,7 @@ def evidence():
 
 
 def check_manifest(lock, run):
-    """Check manifest for E13 lock."""
+    """Rebuild the expected transfer specification and compare it with the lock."""
     s, p, proof = evidence()
     check(lock["spec"] == spec(run, s, p), "Changed transfer manifest")
     independently_check(lock["spec"]["test"], s, p)
@@ -102,14 +104,14 @@ def check_manifest(lock, run):
 
 
 def require_digest(lock_path):
-    """Require digest for E13 lock."""
+    """Check the lock file against its separate digest."""
     sign = lock_path.with_suffix(".sha256")
     check(lock_path.is_file() and sign.is_file(), "Test access before verified freeze")
     return verify(lock_path, sign.read_text(encoding="utf8").strip())
 
 
 def gate(record=False):
-    """Return gate for E13 lock using require_digest, read_json."""
+    """Validate the frozen plan and optionally record first access."""
     h = require_digest(LOCK)
     lock = read_json(LOCK)
     check_manifest(lock, checked_run())
@@ -124,7 +126,7 @@ def gate(record=False):
 
 
 def freeze():
-    """Process freeze for E13 lock using verification.json, -block.json."""
+    """Bind the final development evidence to an immutable transfer plan."""
     run = checked_run()
     s, p, proof = evidence()
     if not LOCK.exists():
@@ -161,7 +163,7 @@ def freeze():
 
 
 def main():
-    """Run the E13 lock workflow from the command line."""
+    """Create or verify the transfer lock before held-out evaluation."""
     (action,) = sys.argv[1:]
     check(action in ("freeze", "open", "check"), action)
     if action == "freeze":

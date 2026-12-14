@@ -30,7 +30,7 @@ from .run import checked_case, clock_info
 
 
 def encode(x):
-    """Return encode for E08 replay."""
+    """Recreate the display transform independently of the scoring implementation."""
     t = np.clip(x.astype(float), 0, None)
     a = t / (1 + t)
     low = a <= 0.0031308
@@ -40,12 +40,12 @@ def encode(x):
 
 
 def error(x, t):
-    """Return error for E08 replay."""
+    """Project the signed RGB residual onto luminance."""
     return np.einsum("ijk,k->ij", x - t, LUMA)
 
 
 def check_number(stats, key, expected, actual, tol=1e-12):
-    """Check number for E08 replay."""
+    """Compare one score within tolerance, treating undefined values separately."""
     if expected is None:
         check(actual is None, key)
         return
@@ -55,7 +55,7 @@ def check_number(stats, key, expected, actual, tol=1e-12):
 
 
 def check_prediction(t, y, tau, mask, highlights, raw_rgb, before, d_target, x, row, stats):
-    """Check prediction for E08 replay."""
+    """Recount error transitions and recompute regional and display scores from pixels."""
     e = error(x, t)
     trow, reg, display = row["transitions"], row["regions"], row["display"]
     negative, good, positive = e < -tau, np.abs(e) <= tau, e > tau
@@ -85,6 +85,8 @@ def check_prediction(t, y, tau, mask, highlights, raw_rgb, before, d_target, x, 
             1e-9,
         )
         check(int(new.sum()) == trow["output_" + name], name)
+        # A new error can arise only outside the original error set. The other three rates use the
+        # original set as their denominator.
         for label, mask1, eligible in (
             ("persistent", old & new, old),
             ("corrected", old & good, old),
@@ -132,7 +134,7 @@ def check_prediction(t, y, tau, mask, highlights, raw_rgb, before, d_target, x, 
 
 
 def main():
-    """Run the E08 replay workflow from the command line."""
+    """Replay the archived cases and record discrepancies against the exported scores."""
     run = read_plan()
     h = sha256(RUN)
     receipts = read_json(REPORT / "receipts.json")["records"]

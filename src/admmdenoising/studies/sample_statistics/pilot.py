@@ -20,7 +20,7 @@ from .run import paths, read_case
 
 
 def archive(plan):
-    """Process archive for E03 pilot using per-case.csv."""
+    """Index the historical iteration-study scores needed for pilot parity."""
     path = Path(plan["config"]["e02_report"]) / "per-case.csv"
     require_hash(path, plan["e02_scores_sha256"])
     with path.open(newline="") as stream:
@@ -32,7 +32,7 @@ def archive(plan):
 
 
 def comparison(plan, case, row, ref, error, previous):
-    """Return comparison for E03 pilot using Trajectory."""
+    """Match a current control to its earlier prediction and compare measured error."""
     w = row["penalty"]
     model, _, rho, sigma = plan["estimators"]["settings"][row["setting"]]
     if w == "direct":
@@ -41,6 +41,8 @@ def comparison(plan, case, row, ref, error, previous):
         job = Trajectory(model, sigma, w, rho, 0.9 if w == "firefly" else 0.0)
     else:
         return None
+    # Compare only matching trajectory prefixes and scoring targets. A correct image can have
+    # different errors against A and B.
     k = (case, job.key, row["step"], ref)
     if k not in previous:
         return None
@@ -51,7 +53,7 @@ def comparison(plan, case, row, ref, error, previous):
 
 
 def main():
-    """Run the E03 pilot workflow from the command line."""
+    """Check pilot case receipts, historical agreement and projected storage."""
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--run-id", required=True)
     args = p.parse_args()

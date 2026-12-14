@@ -80,7 +80,7 @@ FILES = [
 
 
 def document(t, methods, choice, design):
-    """Process document for E10 lock using analysis-plan.md, reserved-manifest.json."""
+    """Describe the frozen cases, comparisons, selected pipeline and timing design."""
     lines = [
         "# E10 · Analysis plan before test access",
         "",
@@ -191,8 +191,10 @@ def document(t, methods, choice, design):
 
 
 def gates():
-    """Return receipt, sel, declared, timing, forecast and related fields for E10 lock."""
+    """Require a clean test boundary and successful audit checks before locking."""
     assert not PLAN.exists() and not LOCK_SHA.exists() and not (ART / TEST).exists()
+    # Only the timing design may predate the lock. Existing test outputs would compromise the
+    # separation between selection and evaluation.
     assert {p.name for p in (REP / TEST).iterdir()} == {"design.json"}
     r = run()
     checked(r["sources"])
@@ -301,7 +303,7 @@ def gates():
 
 
 def freeze():
-    """Process freeze for E10 lock using verification.json, coverage.json."""
+    """Publish the analysis plan and verify its digest through the test reader."""
     r, receipt, sel, methods, timing, forecast, gate = gates()
     assert forecast["remaining_work_s"] > forecast["with_timing_s"], (
         "Check the fallback forecast before opening"

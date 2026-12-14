@@ -16,8 +16,10 @@ DEV_LABELS = CFG["comparisons"]["both_grids_full_and_folds"]
 
 
 class Contrasts:
+    """Keep scientific labels linked to their exact candidate and baseline assignments."""
+
     def __init__(self, split, parents, selection=None, transfer=None):
-        """Initialize Contrasts with split, parents, selection, transfer."""
+        """Expand fixed and fold-specific decisions into comparable scene sequences."""
         self.parents = parents
         self.split = split
         self.unique = {}
@@ -27,7 +29,7 @@ class Contrasts:
         n = len(parents)
 
         def add(context, label, left, right):
-            """Append an entry for E13 contrasts."""
+            """Share one estimate across labels only when both ordered sequences match."""
             if isinstance(left, str):
                 left = (left,) * n
             if isinstance(right, str):
@@ -35,6 +37,8 @@ class Contrasts:
             check(len(left) == len(right) == n, "Unbalanced contrast")
             name = label if context == FULL else context + "/" + label
             signature = left, right
+            # Two labels can resolve to the same setting everywhere. Mark the comparison as an
+            # identity so it cannot be counted as independent evidence.
             if left == right:
                 key = "identity"
             else:
@@ -89,19 +93,19 @@ class Contrasts:
                 add("fixed/" + center, label, x, y)
 
     def assignments(self):
-        """Yield assignments for E13 contrasts."""
+        """Yield each scene's actual settings alongside the contrast label."""
         for name, (a, b) in self.assignment.items():
             for p, c, d in zip(self.parents, a, b, strict=True):
                 yield dict(**self.index[name], parent=p, candidate_setting=c, baseline_setting=d)
 
 
 def describe(sequence):
-    """Return describe for E13 contrasts."""
+    """Show a common setting or indicate that it varies across parents."""
     return sequence[0] if len(set(sequence)) == 1 else "by parent"
 
 
 def choice_rows(selection):
-    """Yield choice rows for E13 contrasts using decisions."""
+    """Flatten full, withheld-scene and omitted-fit choices for review."""
     for name, kind, excluded, rec in decisions(selection):
         for k, d in rec["decisions"].items():
             yield dict(
@@ -128,7 +132,7 @@ def choice_rows(selection):
 
 
 def frequencies(selection):
-    """Yield frequencies for E13 contrasts using Counter."""
+    """Count how often each penalty is selected across folds."""
     for name, group in selection["grids"].items():
         for solver in ARMS:
             tally = Counter(v["decisions"][solver]["rho"] for v in group["folds"].values())
@@ -144,7 +148,7 @@ def frequencies(selection):
 
 
 def cross_scores(grid, selection):
-    """Yield cross scores for E13 contrasts using role_map, product."""
+    """Score each withheld scene at the center chosen without it."""
     seen = set()
     for name, group in selection["grids"].items():
         for pi, p in enumerate(grid.parents):
@@ -181,7 +185,7 @@ def cross_scores(grid, selection):
 
 
 def fold_effects(grid, contrasts):
-    """Yield fold effects for E13 contrasts using product, result."""
+    """Compare the dense and original grids on matching folds."""
     for name, ref, label in product(("dense", "original"), REFS, DEV_LABELS):
         key = name + "/folds/" + label
         full = label if name == "dense" else name + "/full/" + label
@@ -190,7 +194,7 @@ def fold_effects(grid, contrasts):
         for i, parent in enumerate(grid.parents):
 
             def result(k):
-                """Return result for E13 contrasts."""
+                """Average the requested setting over the current scene's matched observations."""
                 return grid.data[k, ref][i].mean(2).mean(1).mean(0)
 
             pa, pb, pc, pd = [result(v[i]) for v in (a, b, c, d)]
@@ -216,7 +220,7 @@ def fold_effects(grid, contrasts):
 
 
 def omission_rows(grid, selection):
-    """Yield omission rows for E13 contrasts using choice_rows, role_map."""
+    """Quantify how excluding a fitted network changes the penalty decision."""
     for choice in choice_rows(selection):
         if choice["scope"] != "omit_fit":
             continue

@@ -21,7 +21,7 @@ from .pilot import release_check
 
 
 def audit(final):
-    """Process audit for E05 inventory using split-seeds.json, sessions.csv."""
+    """Reconcile released render sessions, downloaded layouts and their verified file inventory."""
     logs = release_check()
     plan = read_json(REPORT / "split-seeds.json")
     assert plan["config_sha256"] == sha256(CONFIG)
@@ -145,6 +145,8 @@ def audit(final):
         save_csv(REPORT / "inventory.csv", inventory)
     if final:
         assert not remaining and plan["config"]["expected"] == summary["by_split"]
+        # Record the held-out identities separately so later studies can verify membership without
+        # reading the test images.
         sealed = {k: v for k, v in db.items() if v["split"] == "test-v2"}
         assert len(sealed) == 20
         summary["test_manifest_sha256"] = immutable(REPORT / "reserved-manifest.json", sealed)

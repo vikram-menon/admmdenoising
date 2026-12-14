@@ -23,7 +23,7 @@ from .run import key, lock_check, paths, read_case
 
 
 def write_table(path, rows):
-    """Write table for E03 score."""
+    """Replace the destination only after the complete score table has been written."""
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
     fields = list(dict.fromkeys(k for r in rows for k in r))
@@ -35,33 +35,35 @@ def write_table(path, rows):
 
 
 def read_table(path):
-    """Read table for E03 score."""
+    """Stream named columns from a score table."""
     with path.open(encoding="utf-8", newline="") as stream:
         yield from csv.DictReader(stream)
 
 
 class Cache:
+    """Bound memory while repeatedly scoring aliased arrays from the same archive."""
+
     def __init__(self, path):
-        """Initialize Cache with path."""
+        """Open the archive and cache recently decompressed arrays."""
         self.z = np.load(path, allow_pickle=False)
         self.get = lru_cache(maxsize=48)(self.z.__getitem__)
 
     def __getitem__(self, k):
-        """Return getitem for E03 score."""
+        """Retrieve a prediction by its physical archive key."""
         return self.get(k)
 
     def __enter__(self):
-        """Acquire the Cache resources for this context."""
+        """Share the open archive throughout scoring of this case."""
         return self
 
     def __exit__(self, *_):
-        """Release the Cache resources even if processing failed."""
+        """Discard cached arrays before closing the archive."""
         self.get.cache_clear()
         self.z.close()
 
 
 def identities(e):
-    """Return identities for E03 score."""
+    """Keep the observation metadata required for score and provenance joins."""
     return {
         k: e[k]
         for k in (
@@ -79,7 +81,7 @@ def identities(e):
 
 
 def references(e):
-    """Return references for E03 score using require_hash."""
+    """Verify the selected reference files before constructing scoring targets."""
     out = {}
     for name, src in e["references"].items():
         require_hash(Path(src["path"]), src["sha256"])
@@ -90,7 +92,7 @@ def references(e):
 
 
 def independent_checks(cache, rec, evs, plan, case, prev, oracle):
-    """Return hashes, checks for E03 score."""
+    """Reconcile saved aliases, array digests and shared historical controls."""
     hashes = 0
     names = rec["aliases"]
     assert set(cache.z.files) == set(names.values())
@@ -120,7 +122,7 @@ def independent_checks(cache, rec, evs, plan, case, prev, oracle):
 
 
 def strength_values(r):
-    """Return strength values for E03 score."""
+    """Decode solver and conditioning strengths for the active analysis section."""
     w = r["penalty"]
     a = None if w == "direct" else 0 if w == "scalar" else 0.9
     b = {"uniform": 0, "positive": 0.9}.get(r["conditioning"])
@@ -132,7 +134,7 @@ def strength_values(r):
 
 
 def score_one(plan, e, art, section, rec, deploy, cache, evs, prev, bundle, refs):
-    """Return result, summary for E03 score."""
+    """Score one prediction section while keeping oracle and deployable results distinct."""
     oracle = section == "oracle"
     est = plan["estimators"]
     case = e["case"]
@@ -312,7 +314,7 @@ def score_one(plan, e, art, section, rec, deploy, cache, evs, prev, bundle, refs
 
 
 def link_controls(results, rec, case):
-    """Process link controls for E03 score."""
+    """Connect each estimator result to its matched control within the case."""
     wanted = {
         (r["setting"], r["control"], r["map_reference"])
         for r in rec["rows"]
@@ -332,7 +334,7 @@ def link_controls(results, rec, case):
 
 
 def score(art, rep, plan, e, prev, metadata, folder):
-    """Compute evaluation metrics for E03 score."""
+    """Verify the case, score its outputs and publish a resumable receipt."""
     before = perf_counter()
     case, split = e["case"], e["split"]
     oracle = split == "legacy"
@@ -408,7 +410,7 @@ def score(art, rep, plan, e, prev, metadata, folder):
 
 
 def fingerprint():
-    """Return fingerprint for E03 score using sha256."""
+    """Identify scoring dependencies so changed code invalidates cached results."""
     return {
         name: sha256(source_file(name))
         for name in ("e03_score.py", "e03_lock.py", "e03_metrics.py", "e03_pilot.py")
@@ -416,7 +418,7 @@ def fingerprint():
 
 
 def main():
-    """Run the E03 score workflow from the command line."""
+    """Process observations whose required prediction receipts are available."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--follow", action="store_true")
@@ -446,6 +448,8 @@ def main():
                     require_hash(folder / rel, h)
             else:
                 score(art, rep, plan, e, prev, meta, folder)
+            # Where both scorer versions exist, require identical
+            # exported content before declaring the case complete.
             if e["split"] == "development" and (art / "scores" / case / "receipt.json").exists():
                 assert (
                     read_json(art / "scores" / case / "receipt.json")["hashes"]

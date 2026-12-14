@@ -29,12 +29,12 @@ ENV = ("MKL_NUM_THREADS", "OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS")
 
 
 def packages():
-    """Return packages for E14."""
+    """Record the numerical and imaging package versions used for replay."""
     return {k: md.version(k) for k in ("numpy", "scipy", "opencv-python", "Pillow", "torch")}
 
 
 def write_bytes(p, data):
-    """Write bytes for E14."""
+    """Create the parent directory and store the serialized block."""
     p.parent.mkdir(parents=True, exist_ok=True)
     tmp = p.with_name(p.name + ".tmp")
     tmp.write_bytes(data)
@@ -42,14 +42,16 @@ def write_bytes(p, data):
 
 
 def usage(p):
-    """Return usage for E14."""
+    """Measure on-disk usage across all files under this run."""
     return sum(v.stat().st_size for v in p.rglob("*") if v.is_file())
 
 
 def progress(run, stage, n, seconds=0, processed=0, **info):
-    """Return progress for E14 using timedelta, usage."""
+    """Estimate remaining work from processed cases and elapsed time."""
     now = datetime.now(timezone.utc)
     t = (now - datetime.fromisoformat(run["started"])).total_seconds()
+    # The two splits contain 120 cases each. Until the first measured batch, estimate work from the
+    # initial time allowance.
     remaining = (240 - n) * seconds / processed if processed else max(0, 30 * 60 - t)
     finish = now + timedelta(seconds=remaining + 60 * C["verification_reserve_minutes"])
     name = run["run"]
@@ -72,7 +74,7 @@ def progress(run, stage, n, seconds=0, processed=0, **info):
 
 
 def initialize(name, src, started):
-    """Process initialize for E14 using run-sha256.json, run.json."""
+    """Reserve a new run name and record the approved source inventory."""
     folder = BASE / name
     assert not (folder / "run.json").exists() and not (LOCAL / name).exists()
     revision = d.git("rev-parse", "HEAD")
@@ -125,7 +127,7 @@ def initialize(name, src, started):
 
 
 def resume(folder, src):
-    """Return resume for E14 using run.json, run-sha256.json."""
+    """Reject mismatched configuration or source evidence before continuing."""
     p = folder / "run.json"
     d.check(p, d.read(folder / "run-sha256.json")["run.json"])
     job = d.read(p)
@@ -138,13 +140,13 @@ def resume(folder, src):
 
 
 def paths(name, e):
-    """Return paths for E14 using .json.gz, .receipt.json."""
+    """Pair each observation's compressed result with its completion receipt."""
     stem = LOCAL / name / e["split"] / e["case"]
     return stem.with_suffix(".json.gz"), stem.with_suffix(".receipt.json")
 
 
 def read_block(job, e, src):
-    """Read block for E14."""
+    """Validate a saved block against both the run and the archived inputs."""
     archive, receipt = paths(job["run"], e)
     rec = d.read(receipt)
     assert rec["run_sha256"] == d.sha256(BASE / job["run"] / "run.json") and rec["case"] == e
@@ -160,7 +162,7 @@ def read_block(job, e, src):
 
 
 def score(job, src, pilot):
-    """Compute evaluation metrics for E14."""
+    """Score the pilot subset or resume the full set of verified observations."""
     folder = BASE / job["run"]
     selected = [
         e
@@ -236,7 +238,7 @@ def score(job, src, pilot):
 
 
 def main():
-    """Run the E14 workflow from the command line."""
+    """Route run actions through the same source and completion checks."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "action", choices=["init", "pilot", "score", "analyze", "verify", "seal", "check"]

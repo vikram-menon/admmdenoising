@@ -43,16 +43,27 @@ def luminance_statistics(samples, floor):
     """Return per-sample luminance, mean and scaled excess contribution of the brightest ray."""
     lum = samples @ LUMA
     mean = lum.mean(axis=0, dtype=np.float64)
+    # Floor the total light in dark pixels. Equal contributions give a share of 1 / spp, so only
+    # the excess above that baseline counts as dominance.
     share = lum.max(axis=0) / np.maximum(mean * len(lum), floor * len(lum))
     return lum, mean, _scaled_score(np.maximum(share - 1 / len(lum), 0))
 
 
 def sample_scores(samples, normal, depth, albedo, brightness_floor):
-    """Use luminance for a single uncertainty statistic shared across RGB."""
+    """Estimate four bounded uncertainty scores from a single noisy render.
+
+    The sample array has shape (rays, height, width, 3). Averaging its first axis gives the
+    observed RGB image. Each score has one value per pixel.
+
+    Variance measures uncertainty in the mean. Dominance measures how much one bright ray
+    contributes. Pooling borrows variance from nearby compatible surfaces before dividing by
+    brightness. The last score averages the scaled variance and dominance fields.
+    """
     spp = len(samples)
     if spp < 2 or brightness_floor <= 0:
         raise ValueError("At least two samples and a positive brightness floor are required")
     sample_luma, mean, firefly = luminance_statistics(samples, brightness_floor)
+    # Dividing the sample variance by spp estimates uncertainty in the rendered mean.
     variance = sample_luma.var(axis=0, ddof=1, dtype=np.float64) / spp
     pooled_error = np.sqrt(_pool(variance, normal, depth, albedo))
     relative = pooled_error / np.maximum(mean, brightness_floor)
@@ -66,6 +77,7 @@ def penalty_map(score, rho, strength):
         raise ValueError("Expected positive rho and strength in [0, 1)")
     if not np.isfinite(score).all() or np.any(score < 0) or np.any(score > 1):
         raise ValueError("Expected finite scores in [0, 1]")
+    # Subtract the frame mean so a change in spatial contrast leaves the average penalty at rho.
     return np.asarray(rho * (1 + strength * (score - score.mean())), dtype=np.float32)
 
 

@@ -49,7 +49,7 @@ from .maps import Observation, condition
 
 
 def get_reader(split, run):
-    """Return get reader for E12  CPU using Transfer, Development."""
+    """Open the development or gated transfer reader for this split."""
     if split == DEV:
         return Development(run)
     check(split == TEST, split)
@@ -60,7 +60,7 @@ def get_reader(split, run):
 
 
 def setup(split):
-    """Initialize execution resources for E12  CPU."""
+    """Bind each CPU worker to the split, source reader and run digest."""
     global RUN, READER, SPLIT, PIN
     torch.set_num_interop_threads(1)
     torch.set_num_threads(4)
@@ -80,7 +80,7 @@ def setup(split):
 
 @lru_cache(maxsize=3)
 def models(seed):
-    """Return models for E12  CPU using lru_cache, verify."""
+    """Load both conditioning variants for a single paired training seed."""
     tag = f"mixed-{seed}"
     row = RUN["models"][tag + "-spatial"]
     verify(Path(row["checkpoint"]), row["checkpoint_sha256"])
@@ -101,11 +101,11 @@ def models(seed):
 
 @contextmanager
 def network(net, c):
-    """Yield network for E12  CPU using FFDNetDenoiser, HDRTransform."""
+    """Scope the network output hook to one fixed conditioning field."""
     encoded = []
 
     def hook(module, args, output):
-        """Process hook for E12  CPU."""
+        """Retain the most recent encoded tensor for clipping diagnostics."""
         encoded[:] = [output.detach().numpy()]
 
     handle = net.register_forward_hook(hook)
@@ -118,7 +118,7 @@ def network(net, c):
 
 
 def image_check(z):
-    """Return image check for E12  CPU using digest."""
+    """Check prediction dimensions and values before hashing the RGB bytes."""
     check(
         z.shape == (256, 256, 3)
         and z.dtype == np.float32
@@ -131,7 +131,7 @@ def image_check(z):
 
 
 def trace_check(trace, n):
-    """Process trace check for E12  CPU."""
+    """Validate solver steps and the range of per-call diagnostic fractions."""
     check(
         len(trace) == n and [v["step"] for v in trace] == list(range(1, n + 1)), "Incomplete steps"
     )
@@ -161,7 +161,7 @@ def trace_check(trace, n):
 
 
 def check_cache(old, g, k, ch, raw, model, w=None):
-    """Check cache for E12  CPU."""
+    """Check input, model, conditioning and penalty identities before reusing pixels."""
     z, m = old[g, k]
     check(
         m["prediction_sha256"] == image_check(z)
@@ -177,7 +177,7 @@ def check_cache(old, g, k, ch, raw, model, w=None):
 
 
 def compare(label, z, other):
-    """Return label, actual, expected, exact for E12  CPU."""
+    """Report byte equality separately from floating-point replay errors."""
     a, b = image_check(z), image_check(other)
     d = z.astype(float) - other
     err = dict(rgb_rms=float(np.sqrt(np.mean(d * d))), rgb_max=float(np.abs(d).max()))
@@ -232,12 +232,12 @@ def smoke(args):
 
 
 def paths(split, block, e):
-    """Return paths for E12  CPU."""
+    """Resolve the storage folder for one observation and workload block."""
     return WORK / split / block / e["case"]
 
 
 def save_npz(p, arrays):
-    """Save npz for E12  CPU."""
+    """Publish an array bundle and return the stored file digest."""
     if p.exists():
         with np.load(p, allow_pickle=False) as f:
             check(
@@ -253,12 +253,12 @@ def save_npz(p, arrays):
 
 
 def keys(block):
-    """Return keys for E12  CPU."""
+    """Enumerate the expected array names across seeds, groups and map variants."""
     return [f"{s}_{g}_{k}" for s in SEEDS for g in GROUPS for k in BLOCKS[block][g]]
 
 
 def read_job(split, block, e, pin, arrays=True):
-    """Return signed, rec, imgs, maps for E12  CPU."""
+    """Verify the receipt and return case metadata and optional image and map arrays."""
     d = paths(split, block, e)
     signed = read_json(d / "receipt.json")
     verify(d / "record.json", signed["record"])
@@ -298,7 +298,7 @@ def read_job(split, block, e, pin, arrays=True):
 
 
 def compute(args):
-    """Return compute for E12  CPU using linear.npz, maps.npz."""
+    """Compute all paired settings for one case or reuse the validated block."""
     block, idx = args
     check(block in (("A", "B") if SPLIT == DEV else ("C",)), block)
     e = READER.cases[idx]
@@ -345,6 +345,8 @@ def compute(args):
                             model_sha256=model["model_sha256"],
                         )
                         new[key] = z
+                    # Recheck shared inputs after every variant. An in-place mutation could change
+                    # later predictions while leaving the current one apparently valid.
                     check(
                         digest(obs.y) == raw
                         and digest(o) == direct["prediction_sha256"]
@@ -400,7 +402,7 @@ def compute(args):
 
 
 def pilot(pool, split, indices):
-    """Run the small validation pass for E12  CPU."""
+    """Require replay agreement on the designated cases before production work."""
     p = OUT / split / "parity.json"
     if p.exists():
         verify(p, read_json(p.with_suffix(".pin"))["digest"])
@@ -426,7 +428,7 @@ def pilot(pool, split, indices):
 
 
 def execute(pool, split, cases, block, indices, extra):
-    """Execute the selected configurations for E12  CPU."""
+    """Collect one receipt per case and record the completed block."""
     dest = OUT / split / (block + "-block.json")
     prev = read_json(dest) if dest.exists() else None
     jobs = [(block, i) for i in indices + [i for i in range(len(cases)) if i not in indices]]
@@ -481,7 +483,7 @@ def execute(pool, split, cases, block, indices, extra):
 
 
 def main():
-    """Run the E12  CPU workflow from the command line."""
+    """Schedule development or transfer blocks under the appropriate run record."""
     (split,) = sys.argv[1:]
     check(split in (DEV, TEST), split)
     extra = 0

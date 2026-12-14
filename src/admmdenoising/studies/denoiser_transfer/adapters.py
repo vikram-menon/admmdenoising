@@ -15,7 +15,7 @@ class RGBFilter(OIDNFilter):
     """OIDN RT with only a color input. Keep both buffers alive until release."""
 
     def __init__(self, device, shape):
-        """Initialize RGBFilter with device, shape."""
+        """Bind only color and output buffers to isolate the effect of removing OIDN guides."""
         if len(shape) != 3 or shape[2] != 3:
             raise ValueError("Expected H x W x RGB")
         self.oidn = device
@@ -44,8 +44,10 @@ def network(path=None):
     from torch import nn
 
     class Block(nn.Module):
+        """Residual convolution pair at a fixed channel width."""
+
         def __init__(self, n):
-            """Initialize Block with n."""
+            """Match the residual layers expected by the DRUNet checkpoint."""
             super().__init__()
             self.res = nn.Sequential(
                 nn.Conv2d(n, n, 3, padding=1, bias=False),
@@ -54,12 +56,14 @@ def network(path=None):
             )
 
         def forward(self, x):
-            """Evaluate the network for E06 adapters."""
+            """Add the learned correction to the input features."""
             return x + self.res(x)
 
     class ColorUNet(nn.Module):
+        """Color DRUNet with additive skips between matching resolutions."""
+
         def __init__(self):
-            """Initialize ColorUNet."""
+            """Build the encoder, bottleneck and decoder using checkpoint layer names."""
             super().__init__()
             self.m_head = nn.Conv2d(4, 64, 3, padding=1, bias=False)
             for i, n in enumerate((64, 128, 256), 1):
@@ -82,7 +86,7 @@ def network(path=None):
             self.m_tail = nn.Conv2d(64, 3, 3, padding=1, bias=False)
 
         def forward(self, x):
-            """Evaluate the network for E06 adapters."""
+            """Restore detail by adding each encoder feature map at its decoder resolution."""
             a = self.m_head(x)
             b = self.m_down1(a)
             c = self.m_down2(b)
@@ -140,8 +144,10 @@ def drunet(index):
 
 
 class Transformed:
+    """Adapt bounded-domain color denoisers to the linear HDR solver."""
+
     def __init__(self, m, sigma, graph=None):
-        """Initialize Transformed with m, sigma, graph."""
+        """Fix the model, noise level and optional graph for a single observation."""
         self.model, self.sigma, self.graph = m, sigma, graph
         self.encoded = []
 
@@ -152,6 +158,8 @@ class Transformed:
             from .bm3d import color
 
             return color(image, self.sigma)
+        # Three downsampling stages require multiples of eight. Pad the trailing edges and crop
+        # back to the original extent after inference.
         padded = np.pad(image, ((0, (-h) % 8), (0, (-w) % 8), (0, 0)), mode="edge")
         u = np.empty((1, 4, *padded.shape[:2]), dtype="f")
         u[0, :3] = padded.transpose(2, 0, 1)
@@ -170,7 +178,7 @@ class Transformed:
 
     def __call__(self, x):
         # Same HDRTransform used by E05, tensor operations on CPU.
-        """Apply Transformed with its bound parameters."""
+        """Encode linear RGB, retain the filtered network output for diagnostics and decode."""
         import torch
 
         from admmdenoising.models.ffdnet import HDRTransform

@@ -23,8 +23,10 @@ from admmdenoising.studies.rendering_cost.stats import (
 
 
 class Measurements(unittest.TestCase):
+    """Test timing summaries with synthetic scenes and known error rankings."""
+
     def test_image_and_reference(self):
-        """Check that image and reference."""
+        """Cross-check image errors and masks for a fixed reference."""
         x = np.linspace(0.0, 1.0, 24).reshape(2, 4, 3)
         y = x + 0.2
         a = metrics(y, x - 0.1, target(x))
@@ -39,7 +41,9 @@ class Measurements(unittest.TestCase):
             audit_file("outside", 8, 3)
 
     def test_first_reach_differs_from_fastest(self):
-        """Check that first reach differs from fastest."""
+        """Distinguish the lowest qualifying sample count from the fastest qualifying run."""
+        # Deliberately make 64 spp faster than 32 spp so sorting by sample count cannot also solve
+        # the timing comparison.
         pts = [
             dict(key=f"raw@{s}", spp=s, rgb_rmse=e, total_s=t)
             for s, e, t in [(8, 2, 1), (32, 1, 4), (64, 0.8, 3)]
@@ -54,7 +58,7 @@ class Measurements(unittest.TestCase):
         self.assertEqual(frontier(pts), {"raw@8", "raw@64"})
 
     def test_parent_bootstrap(self):
-        """Check that parent bootstrap."""
+        """Resample whole scenes together across both methods."""
         self.assertTrue(
             np.array_equal(draws(10), np.random.default_rng(74007).integers(10, size=(10000, 10)))
         )
@@ -68,7 +72,7 @@ class Measurements(unittest.TestCase):
         self.assertEqual(paired([1.00000001], [1])["ties"], 1)
 
     def test_budgets_and_medians(self):
-        """Check that budgets and medians."""
+        """Use observed times and the specified median reductions in budget comparisons."""
         cases = []
         specs = roster()
         for i, p in enumerate(C["parents"]):
@@ -114,7 +118,7 @@ class Measurements(unittest.TestCase):
             reduce_seeds(cases[:-1])
 
     def test_sign_switches(self):
-        """Check that sign switches."""
+        """Identify paired effects that change direction under another reference."""
         entries = [
             dict(
                 contrast="penalty",

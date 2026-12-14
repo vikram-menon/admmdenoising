@@ -14,7 +14,12 @@ GRIDS = {"dense": GRID, "original": OLD}
 
 
 def choose(values, grid):
-    """Return rho, q, minimum, objectives, ties and related fields for E13 select."""
+    """Select a penalty center from the complete development objective.
+
+    Among settings within tolerance of the minimum, choose the smallest numeric center. The
+    runner-up is the best remaining objective, so its error can be slightly lower than the
+    selected value when the tie rule applies.
+    """
     check(
         set(values) == set(grid)
         and len(grid) == len(values) >= 2
@@ -22,6 +27,7 @@ def choose(values, grid):
         "Incomplete or invalid optimization grid",
     )
     best = min(values.values())
+    # Sort numeric values explicitly because the configuration stores penalty centers as strings.
     ties = sorted((r for r in grid if values[r] - best <= CFG["tie"]), key=float)
     winner = ties[0]
     runner = min((r for r in grid if r != winner), key=lambda r: (values[r], float(r)))
@@ -40,7 +46,7 @@ def choose(values, grid):
 
 
 def verify_exclusion(parents, included, excluded):
-    """Verify exclusion for E13 select."""
+    """Ensure each held-out scene is absent from the corresponding selection set."""
     check(
         len(set(parents)) == len(parents) == 10
         and excluded in parents
@@ -78,7 +84,7 @@ def primary_rows(rows):
 
 
 def selections(rows):
-    """Return selections for E13 select using primary_rows, product."""
+    """Fit the registered grids on full and reduced development sets."""
     rows = primary_rows(rows)
     parents = sorted({r["parent"] for r in rows})
     check(len(parents) == 10, "Incomplete parents")
@@ -89,6 +95,8 @@ def selections(rows):
         values[key] = float(r["q"])
     keys = list(product(SETTINGS, parents, (8, 32), (1, 2, 3), SEEDS))
     check(len(keys) == len(values) == 7200 and values.keys() == set(keys), "Missing grid cell")
+    # Keep settings, parents, sample counts, repeats and training fits on separate axes so an
+    # exclusion removes the entire requested unit.
     q = np.array([values[k] for k in keys]).reshape(40, 10, 2, 3, 3)
     result = dict(
         split=DEV,
@@ -102,7 +110,7 @@ def selections(rows):
     for name, grid in GRIDS.items():
 
         def select(exclude=None, omit=None):
-            """Return included, seeds, cases, observations_per_setting, decisions and related fields for E13 select."""
+            """Recompute the objective using only the included scenes and training fits."""
             keep = [i for i, p in enumerate(parents) if p != exclude]
             fits = [i for i, s in enumerate(SEEDS) if s != omit]
             included = [parents[i] for i in keep]
@@ -134,7 +142,7 @@ def selections(rows):
 
 
 def decisions(selection):
-    """Yield decisions for E13 select."""
+    """Enumerate the full-data, scene-fold and fit-omission decisions."""
     for name, group in selection["grids"].items():
         yield name, "full", "", group["full"]
         for p, v in group["folds"].items():
@@ -243,7 +251,7 @@ def independent(rows, selection):
 
 
 def role_map(decision):
-    """Return role map for E13 select."""
+    """Express each solver role at the designated solver's selected penalty."""
     s, f, p = (decision["decisions"][k]["rho"] for k in ("S", "F", "P"))
     return {
         "O": "O",

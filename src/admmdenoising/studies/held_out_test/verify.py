@@ -37,7 +37,7 @@ from .timing import verify as timing_verify
 
 
 def close(a, b, atol=3e-11):
-    """Process close for E10 verify."""
+    """Require agreement at the precision of the independent score calculation."""
     assert math.isclose(float(a), float(b), rel_tol=1e-11, abs_tol=atol), (a, b)
 
 
@@ -119,7 +119,7 @@ def validate_images(data, out):
 
 def paired_test(v):
     # Independent meet-in-the-middle enumeration. Exactly 1,024 × 1,024 signs.
-    """Return paired test for E10 verify using product."""
+    """Compute the exact two-sided sign test by combining two ten-scene sign sums."""
     signs = np.array(list(product((-1, 1), repeat=10)))
     a = signs @ v[:10]
     b = signs @ v[10:]
@@ -129,7 +129,7 @@ def paired_test(v):
 
 def independent_tables(out):
     # Use dictionaries keyed by ID, ignoring source row order. Average scores and never pixels.
-    """Return parent_scores, summary, paired, independent_intervals, exact for E10 verify."""
+    """Rebuild the paired analysis from individual case scores."""
     by = defaultdict(dict)
     observed = {}
     family = {}
@@ -155,7 +155,7 @@ def independent_tables(out):
         scores[case, g, ref, "all"] = np.average(list(items.values()), axis=0)
 
     def score(case, g, r, s):
-        """Compute evaluation metrics for E10 verify."""
+        """Use the requested training fit or the shared score for an untrained method."""
         return scores[case, g, r, s] if (case, g, r, s) in scores else scores[case, g, r, "all"]
 
     tested = 0
@@ -284,7 +284,7 @@ def independent_tables(out):
 
 
 def timing(out):
-    """Return timing for E10 verify using summary.csv, timings.csv."""
+    """Cross-check reported timing summaries against replay evidence."""
     d = out / "timing"
     check_info = timing_verify(out.name)
     candidates = {(r["parent"], r["key"], r["reference"]): r for r in rows(d / "scenes.csv")}
@@ -293,6 +293,8 @@ def timing(out):
     for (p, k, ref), v in candidates.items():
         ts = [r for r in samples if r["key"] == k and r["parent"] == p]
         assert len(ts) == 9
+        # Each render seed has three timing repetitions. Take the middle time within a seed before
+        # taking the middle of the three seeds.
         for field in TIMES:
             a = sorted(
                 sorted(float(r[field]) for r in ts if int(r["repeat"]) == s)[1] for s in (1, 2, 3)
@@ -320,7 +322,7 @@ def timing(out):
 
 
 def verify(split, offline=False):
-    """Verify the recorded inputs and outputs for E10 verify."""
+    """Verify image, analysis and timing records for the requested split."""
     assert split in (AUDIT, TEST)
     begin = time.perf_counter()
     data = Reader(split)

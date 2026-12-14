@@ -46,7 +46,7 @@ from .sources import (
 
 
 def settings():
-    """Process settings for E11."""
+    """Check numerical and thread settings for repeatable CPU inference."""
     assert all(
         os.environ.get(k) == "1"
         for k in ("MKL_NUM_THREADS", "OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS")
@@ -59,7 +59,7 @@ def settings():
 
 
 def network(seed, fit):
-    """Return network for E11 using verified_pair, model_pair."""
+    """Verify a fit's checkpoint and restore its spatial network in evaluation mode."""
     check(fit["checkpoint"], fit["checkpoint_sha256"])
     obj, info = verified_pair(f"mixed-{seed}")
     assert (info["path"], info["sha256"], info["model"]["spatial"], info["order_sha256"]) == (
@@ -79,7 +79,7 @@ def network(seed, fit):
 
 
 def init(run, lock):
-    """Process init for E11 using settings, network."""
+    """Initialize the worker with the approved lock and exact test case order."""
     global H, V, READER, NETS
     settings()
     H, V = load(run)
@@ -89,7 +89,7 @@ def init(run, lock):
 
 
 def maps(bundle):
-    """Return maps for E11 using perf_counter, digest."""
+    """Build the shared conditioning field and record each penalty's identity."""
     m = Maps(bundle)
     c, cost = m.conditioning("spatial", 15)
     assert c.shape == (256, 256) and c.dtype == np.float32 and np.isfinite(c).all()
@@ -123,7 +123,7 @@ def maps(bundle):
 
 
 def parity(z, other):
-    """Return parity for E11 using validate_rgb, digest."""
+    """Compare a replayed image against the registered pixel tolerances."""
     validate_rgb(z)
     validate_rgb(other)
     d = z.astype(float) - other
@@ -156,13 +156,15 @@ def infer(y, prior, records, mapped, nets, smoke=False):
         o, f1 = key("O", seed), key("F1", seed)
         direct = prior[o]
         first = records[o]["trace"][0]
+        # A cached direct call can start a new trajectory only if the observation, noise field and
+        # fitted network all match.
         assert records[o]["input_digest"] == raw and records[o]["c_sha256"] == ch
         assert records[o]["prediction_sha256"] == digest(direct)
         assert records[o]["model_sha256"] == records[f1]["model_sha256"]
         encoded = []
 
         def hook(module, args, output):
-            """Process hook for E11."""
+            """Retain the network output before decoding for the clipping trace."""
             encoded[:] = [output.detach().numpy()]
 
         with ExitStack() as stack, np.errstate(over="raise", invalid="raise", divide="raise"):
@@ -216,7 +218,7 @@ def infer(y, prior, records, mapped, nets, smoke=False):
 
 
 def score(images, y, refs):
-    """Compute evaluation metrics for E11."""
+    """Measure every arm on the same mean and individual reference images."""
     assert list(refs) == REFS and np.array_equal(refs["mean"], (refs["A"] + refs["B"]) / 2)
     scored = {}
     for ref, t in refs.items():
@@ -232,12 +234,12 @@ def score(images, y, refs):
 
 
 def directory(v, e):
-    """Return directory for E11."""
+    """Locate a case within this run's local prediction tree."""
     return LOCAL / v["run"] / TEST / e["case"]
 
 
 def restore(v, h, e):
-    """Return restore for E11 using receipt.json, record.json."""
+    """Validate the saved case and load its prediction arrays."""
     d = directory(v, e)
     receipt = read(d / "receipt.json")
     assert receipt["lock"] == h
@@ -262,7 +264,7 @@ def restore(v, h, e):
 
 
 def compute(job):
-    """Return receipt, cached, seconds, replay for E11."""
+    """Resume a completed job or infer and score the missing case."""
     i, mode = job
     e = V["cases"][i]
     d = directory(V, e)
@@ -330,7 +332,7 @@ def compute(job):
 
 
 def progress(run, start, n, rate, label):
-    """Return progress for E11 using progress.json."""
+    """Estimate remaining work and record throughput for the current stage."""
     elapsed = time.time() - datetime.fromisoformat(start).timestamp()
     remaining = (1080 - n) / rate if rate else max(0, C["estimated_minutes"][1] - 15 - elapsed / 60)
     eta = datetime.now().astimezone() + timedelta(
@@ -356,7 +358,7 @@ def progress(run, start, n, rate, label):
 
 
 def run_queue(run, start=None):
-    """Run queue for E11."""
+    """Create or resume the case queue and require pilot agreement before scaling."""
     out = path(run)
     t0 = perf_counter()
     if not (out / "run.json").exists():
@@ -448,7 +450,7 @@ def run_queue(run, start=None):
 
 
 def failure(run):
-    """Process failure for E11 using failures.json."""
+    """Record the failure under the affected run for inspection."""
     p = path(run) / "failures.json"
     events = read(p) if p.exists() else []
     events.append(dict(utc=now(), command=sys.orig_argv, traceback=traceback.format_exc()))

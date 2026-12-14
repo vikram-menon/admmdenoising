@@ -41,7 +41,7 @@ BAD = "#b04b20"
 
 
 def export(fig, name):
-    """Return export for E06 figures using .pending.png."""
+    """Save the plot and return its digest for the figure index."""
     path = REPORT / (name + ".png")
     temp = path.with_suffix(".pending.png")
     fig.savefig(temp, dpi=160, bbox_inches="tight", facecolor="white")
@@ -51,7 +51,7 @@ def export(fig, name):
 
 
 def forest(adapters):
-    """Return forest for E06 figures using three-claims.csv."""
+    """Plot interval estimates for the three registered transfer questions."""
     data = {
         r["contrast"]: r
         for r in read(REPORT / "three-claims.csv")
@@ -106,7 +106,7 @@ def forest(adapters):
 
 
 def parent_map(adapters):
-    """Return parent map for E06 figures using by-group.csv.gz."""
+    """Show how paired effects vary by parent scene and adapter."""
     rows = [
         r
         for r in read(REPORT / "by-group.csv.gz")
@@ -165,7 +165,7 @@ def parent_map(adapters):
 
 
 def examples(adapters):
-    """Return examples for E06 figures using paired.csv.gz, examples.csv."""
+    """Find extreme paired cases and display their archived predictions together."""
     records = {m: [] for m in adapters}
     for r in read(REPORT / "paired.csv.gz"):
         if (
@@ -185,6 +185,8 @@ def examples(adapters):
             ("regression", max(rr, key=lambda r: float(r["delta_q"]))),
         ):
             delta = float(r["delta_q"])
+            # An extreme example is meaningful only if it clears the
+            # tie tolerance in the direction named by its label.
             if (label == "improvement" and delta >= -CFG["tie"]) or (
                 label == "regression" and delta <= CFG["tie"]
             ):
@@ -193,7 +195,7 @@ def examples(adapters):
             bundle, targets = load(e)
 
             def get(model, key):
-                """Return get for E06 figures using record.json, arrays.npz."""
+                """Read the selected model output from this case's locked archive."""
                 f = ART / model / "locked" / e["case"]
                 record = read_json(f / "record.json")
                 (row,) = [row for row in record["results"] if row["method"] == labels[key]]
@@ -294,7 +296,7 @@ def examples(adapters):
 
 
 def main():
-    """Run the E06 figures workflow from the command line."""
+    """Render the transfer plots for the models admitted by the verified lock."""
     lock = verify_lock()
     models = [m for m in CFG["representatives"].values() if m in lock["supported"]]
     order = models + [m for m in lock["supported"] if m not in models]

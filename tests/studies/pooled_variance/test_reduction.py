@@ -11,13 +11,15 @@ from admmdenoising.studies.pooled_variance.report import balanced
 
 
 class E05Reduction(unittest.TestCase):
+    """Check complete trajectory reductions and missing-region handling."""
+
     def test_grid_trajectory_key_and_coverage(self):
-        """Check that grid trajectory key and coverage."""
+        """Keep each trajectory's identity and both case scores through the grid reduction."""
         configs = grid()
         entries = [dict(case=str(i), split="dev-v2") for i in range(2)]
 
         def synthetic(folder, meta, *args, **kwargs):
-            """Return wall_s, results for test e05 reduction."""
+            """Return two known error levels without running inference or reading render bundles."""
             folder.mkdir(parents=True)
             (folder / "receipt.json").write_bytes(b"{}")
             q = 0.5 if meta["entry"]["case"] == "0" else 0.25
@@ -45,10 +47,12 @@ class E05Reduction(unittest.TestCase):
             self.assertEqual(row["mean_q"], 0.375)
 
     def test_missing_regions_balance_by_parent_and_spp(self):
-        """Check that missing regions balance by parent and spp."""
+        """Preserve equal scene weight when a region is absent at one budget."""
         rows = [
             dict(parent=p, spp=s, r=x)
             for p, s, x in [("a", 8, 2), ("a", 8, 4), ("a", 32, 1), ("b", 8, None), ("b", 32, 6)]
         ]
+        # Scene a averages to two after balancing budgets. Scene b contributes six because its only
+        # defined region is at 32 spp.
         self.assertEqual(balanced(rows, "r"), 4)
         self.assertIsNone(balanced([rows[3]], "r"))

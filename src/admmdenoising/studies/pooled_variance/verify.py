@@ -21,7 +21,7 @@ from .pilot import release_check
 
 
 def tables(base, registry):
-    """Return cases, score_rows, hdr_rows, paired_rows, grand_means and related fields for E05 verify."""
+    """Verify table coverage and figure records against the method registry."""
     coverage = read_json(base / "coverage.json")
     for name in ("coverage.json", "figures.json"):
         for filename, h in read_json(base / name)["hashes"].items():
@@ -119,7 +119,7 @@ def tables(base, registry):
 
 
 def record(stage, entry, schedule, receipts):
-    """Return record for E05 verify using receipt.json."""
+    """Check an individual case archive against its schedule and receipt."""
     folder = ART / stage / entry["case"]
     assert sha256(folder / "receipt.json") == receipts["records"][entry["case"]]
     expected = dict(
@@ -140,7 +140,7 @@ def record(stage, entry, schedule, receipts):
 
 
 def schedule(stage, lock):
-    """Return plan, receipts for E05 verify."""
+    """Validate a stage's environment and its link to the selection lock."""
     path = REPORT / (stage + "-plan.json")
     plan = read_json(path)
     receipts = read_json(REPORT / (stage + "-receipts.json"))
@@ -157,7 +157,7 @@ def schedule(stage, lock):
 
 
 def verify_grid(lock):
-    """Verify grid for E05 verify."""
+    """Reconstruct grid extensions and selections from development cases."""
     registry = read_json(REPORT / "selection.json")["registry"]
     finalists = {m["method"] for m in registry["methods"]}
     matched = {}
@@ -260,7 +260,7 @@ def verify_grid(lock):
 
 
 def check_maps(registry, lock, matched):
-    """Return maximum_replay_delta_q, full_prediction_archives_bytes for E05 verify."""
+    """Check matched penalty maps and the replay of archived predictions."""
     recs = {
         p["id"]: p
         for p in read_json(REPORT / "split-seeds.json")["parents"]
@@ -328,7 +328,7 @@ def check_maps(registry, lock, matched):
 
 
 def main():
-    """Run the E05 verify workflow from the command line."""
+    """Verify the complete run against its frozen selection and execution environment."""
     release_check()
     lock = read_json(REPORT / "lock.json")
     assert lock["selection"] == sha256(REPORT / "selection.json")
@@ -342,6 +342,8 @@ def main():
     assert (
         sha256(ROOT / "dataset.json") == read_json(REPORT / "audit-inputs.json")["dataset_sha256"]
     )
+    # Rebuild the scene identity checks from the original
+    # split plan, independently of the method results.
     assert canonical(parents(read_json(REPORT / "split-seeds.json"))) == canonical(
         read_json(REPORT / "parent-checks.json")
     )

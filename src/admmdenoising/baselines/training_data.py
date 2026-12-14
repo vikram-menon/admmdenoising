@@ -16,7 +16,7 @@ from .development import make_scores
 
 
 def prepare(data_root, output, settings_path, training_path, checkpoint, threads):
-    """Prepare input records for training data."""
+    """Cache raw and intermediate training inputs with their shared targets and noise maps."""
     torch.set_num_threads(threads)
     settings = read_json(settings_path)
     training = read_json(training_path)
@@ -81,10 +81,12 @@ def prepare(data_root, output, settings_path, training_path, checkpoint, threads
             bundle = case.observation()
             raw = bundle["beauty"]
             weight = penalty_map(make_scores(bundle, config)[kind], rho, strength)
+            # Index zero always denotes the original observation,
+            # independent of the selected steps.
             inputs = {0: raw}
 
             def capture(step, value):
-                """Process capture for training data."""
+                """Retain only the requested intermediate inputs."""
                 if step in steps:
                     inputs[step] = value
 
@@ -117,7 +119,7 @@ def prepare(data_root, output, settings_path, training_path, checkpoint, threads
 
 
 def main():
-    """Run the training data workflow from the command line."""
+    """Build the pilot training corpus from the selected settings and pretrained weights."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, default=Path("data/renders"))
     parser.add_argument("--output", type=Path, default=Path("artifacts/training/corpus"))

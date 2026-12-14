@@ -25,8 +25,15 @@ class ColorFFDNet(nn.Module):
         self.model = nn.Sequential(*layers)
 
     def forward(self, image, sigma):
-        """Pack 2 by 2 blocks, append pooled noise, then unpack and crop the predicted RGB."""
+        """Pack the image and noise field for the pretrained color network.
+
+        Each two-by-two RGB block becomes twelve channels at half resolution. Append the noise
+        level as channel thirteen. A spatial noise field is averaged over each block while a
+        scalar is broadcast over all blocks. Restore the original height and width after the
+        convolutions.
+        """
         height, width = image.shape[-2:]
+        # Pad only the bottom and right to complete odd blocks without moving the pixel origin.
         pad = (0, width % 2, 0, height % 2)
         packed = F.pixel_unshuffle(F.pad(image, pad, mode="replicate"), 2)
         # FFDNet takes one noise value per 2 x 2 block of the original image.
@@ -53,6 +60,8 @@ def load_pretrained(checkpoint, device):
 
 @dataclass(frozen=True)
 class HDRTransform:
+    """Set the compression scale and clipping point shared by training and inference."""
+
     knee: float
     white: float
 
@@ -80,6 +89,8 @@ def spatial_sigma(penalty, rho, sigma):
 
 
 class FFDNetDenoiser:
+    """Adapt a fixed network and noise field to the solver's single-image callback."""
+
     def __init__(self, model, transform, sigma):
         """Bind a trained network to a fixed radiance transform and noise field."""
         self.model = model

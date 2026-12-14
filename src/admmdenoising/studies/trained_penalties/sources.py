@@ -43,23 +43,23 @@ SOURCES = [CONFIG, source_file("e11_sources.py"), source_file("e11.py")]
 
 
 def path(run):
-    """Return path for E11 sources."""
+    """Validate the timestamped run ID before deriving its output folder."""
     if not re.fullmatch(r"e11-\d{8}-\d{6}", run):
         raise ValueError(run)
     return BASE / run
 
 
 def hash_bytes(b):
-    """Return hash bytes for E11 sources."""
+    """Hash the original bytes of a source record."""
     return hashlib.sha256(b).hexdigest()
 
 
 def rules():
-    """Return rules for E11 sources using hash_bytes, section."""
+    """Capture the protocol passages controlling this follow-up."""
     s = ROADMAP.read_text(encoding="utf8")
 
     def section(start, end):
-        """Return section for E11 sources using hash_bytes."""
+        """Hash one bounded passage independently of unrelated roadmap changes."""
         a = s.index(f'<a id="{start}"></a>')
         b = s.index(end, a)
         return hash_bytes(s[a:b].strip().encode())
@@ -127,7 +127,7 @@ def history():
 
 
 def cases():
-    """Return cases for E11 sources using inventory.csv."""
+    """Reconcile the render inventory with the previously evaluated cases."""
     check(V5 / "inventory.csv", C["inventory"])
     inventory = {v["id"]: v for v in rows(V5 / "inventory.csv")}
     all_cases = old.metadata()  # verifies manifests, distinct geometry and 22,960 disjoint seeds
@@ -152,7 +152,7 @@ def cases():
 
 
 def models():
-    """Return models for E11 sources using model-registry.json, checkpoint-index.json."""
+    """Identify the mixed-training checkpoints for each matched seed."""
     reg = read(E09_RECORDS / "model-registry.json")
     check(E09_RECORDS / "checkpoint-index.json", reg["checkpoint_index"])
     fits = {}
@@ -177,7 +177,7 @@ def models():
 
 
 def registry(fits):
-    """Assemble the method registry for E11 sources."""
+    """Link new comparison roles to the previously registered physical methods."""
     methods = read(old.REP / "method-registry.json")
     assert methods == read(old.PLAN)["methods"]
     out = {}
@@ -224,19 +224,21 @@ def registry(fits):
 
 
 def key(arm, seed):
-    """Return key for E11 sources."""
+    """Include the fit in the array name only for trained methods."""
     return f"{seed}-{arm}" if seed else arm
 
 
 def validate_rgb(z, trained=True):
-    """Validate rgb for E11 sources."""
+    """Check linear frame shape, dtype and any trained-output range restrictions."""
     assert z.dtype == np.float32 and z.shape == (256, 256, 3) and np.isfinite(z).all()
+    # Only the trained model uses the bounded HDR transform. Raw and native guided outputs can
+    # legitimately exceed its white point.
     if trained:
         assert z.min() >= 0 and z.max() <= 4.00001
 
 
 def validate_trace(trace):
-    """Validate trace for E11 sources."""
+    """Require eight ordered updates and valid fractions for all clipping diagnostics."""
     assert [r["step"] for r in trace] == list(range(1, 9))
     for r in trace:
         assert all(0 <= r[f] <= 1 for f in ("negative", "above_white", "clipped"))
@@ -255,7 +257,7 @@ def validate_trace(trace):
 
 
 def ledger(entries, methods):
-    """Return ledger for E11 sources using per-case.csv.gz, linear.npz."""
+    """Index historical score rows and reconcile their method summaries."""
     index = {e["case"]: {} for e in entries}
     by = {e["case"]: e for e in entries}
     aliases = {v: k for k, v in OLD.items()}
@@ -291,7 +293,7 @@ def ledger(entries, methods):
 
 
 def sources(entries, methods, index):
-    """Return sources for E11 sources using receipt.json, -complete.json."""
+    """Check the source receipts and prediction records for every reused observation."""
     specs = {}
     for stage in sorted(set(STAGES.values())):
         complete = read(T / (stage + "-complete.json"))
@@ -370,7 +372,7 @@ def originals(manifest, e, bundle, conditioning, fire1):
 
 
 def freeze(run, start):
-    """Return freeze for E11 sources using run.json, run-sha256.json."""
+    """Freeze the protocol, models and archived inputs under a new run ID."""
     out = path(run)
     assert not (out / "run.json").exists()
     assert (C["rho"], C["step"], SEEDS, REFS) == (0.5, 8, [62026, 62027, 62028], ["mean", "A", "B"])
@@ -427,7 +429,7 @@ def freeze(run, start):
 
 
 def load(run):
-    """Load the requested data for E11 sources."""
+    """Reject configuration or protocol drift before returning the verified manifest."""
     out = path(run)
     h = check(out / "run.json", read(out / "run-sha256.json")["run.json"])
     v = read(out / "run.json")

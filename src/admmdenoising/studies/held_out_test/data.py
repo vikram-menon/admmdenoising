@@ -56,7 +56,7 @@ LIMIT = datetime.fromisoformat(C["compute_end_utc"]).timestamp()
 
 
 def state():
-    """Return utc, remaining_work_s, free_bytes for E10 data."""
+    """Report time and disk capacity left for evaluation."""
     return dict(
         utc=now(), remaining_work_s=LIMIT - time.time(), free_bytes=shutil.disk_usage(".").free
     )
@@ -74,7 +74,7 @@ def checked(hashes):
 
 
 def digest(x):
-    """Compute a content fingerprint for E10 data."""
+    """Hash array contents in contiguous order regardless of the original view."""
     return hashlib.sha256(np.ascontiguousarray(x).view(np.uint8)).hexdigest()
 
 
@@ -84,7 +84,7 @@ def hashes(paths):
 
 
 def write(p, obj, replace=False):
-    """Write the output record for E10 data."""
+    """Persist a JSON record under the requested replacement policy and return its digest."""
     p.parent.mkdir(parents=True, exist_ok=True)
     b = (
         json.dumps(obj, indent=2, sort_keys=True, allow_nan=False, ensure_ascii=False) + "\n"
@@ -105,7 +105,7 @@ def rows(p):
 
 
 def table(p, values):
-    """Assemble the comparison table for E10 data."""
+    """Write a nonempty table using the first record's schema."""
     values = list(values)
     assert values, p
     p.parent.mkdir(parents=True, exist_ok=True)
@@ -354,8 +354,10 @@ class Reader:
     """The split and exact case dictionary are fixed at construction. Validate bytes before decompression."""
 
     def __init__(self, split):
-        """Initialize Reader with split."""
+        """Bind a unique case index to one split and require the test lock when applicable."""
         assert split in (AUDIT, TEST, DEV)
+        # Check the lock at the reader boundary so even a caller
+        # that bypasses the CLI must supply a frozen test plan.
         self.lock = locked() if split == TEST else None
         self.split = split
         self.cases = [e for e in run()["cases"] if e["split"] == split]

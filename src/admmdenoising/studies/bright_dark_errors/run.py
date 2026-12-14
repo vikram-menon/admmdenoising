@@ -61,7 +61,7 @@ THREADS = ("MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS")
 
 @lru_cache(None)
 def receipts(model):
-    """Return receipts for E08 using audit-receipts.json, -locked.json."""
+    """Find the receipt set for a reused E05 prediction or locked E06 model."""
     if model == "E05":
         data = read_json(V5 / "audit-receipts.json")
         return data["plan_sha256"], data["records"]
@@ -137,7 +137,7 @@ def read_archive(entry, targets, model, methods):
 
 
 def predictions(entry, methods, bundle, targets, maps, index):
-    """Return images, provenance, records for E08."""
+    """Resolve aliases and check the provenance of each image before scoring."""
     case = entry["case"]
     raw = digest(bundle["beauty"])
     stamp = {k: digest(t) for k, t in targets.items()}
@@ -157,6 +157,8 @@ def predictions(entry, methods, bundle, targets, maps, index):
                 if m["conditioning"] == "spatial"
                 else None
             )
+            # Rebuild the solver penalty (W) and check it separately from the denoiser's noise
+            # input (C). Equal conditioning alone does not identify a trajectory.
             w = maps.weight(m["solver"], m["rho"], m["alpha"]) if m["rho"] is not None else None
             check(row["c_sha256"] == (digest(c) if c is not None else None), (case, arm, "C"))
             check(row["w_sha256"] == (digest(w) if w is not None else None), (case, arm, "W"))
@@ -205,7 +207,7 @@ def predictions(entry, methods, bundle, targets, maps, index):
 
 
 def score_case(e, run, index):
-    """Score case for E08."""
+    """Score all archived arms against the same references and record stage runtimes."""
     t0 = perf_counter()
     bundle, targets = load(e, run["scenes"])
     maps = Maps(bundle)
@@ -245,7 +247,7 @@ def score_case(e, run, index):
 
 
 def checked_case(entry, plan_hash):
-    """Return result, receipt for E08."""
+    """Require a matching plan and intact result before skipping an existing case."""
     guard(entry)
     path = ART / entry["case"]
     receipt = read_json(path / "receipt.json")
@@ -262,7 +264,7 @@ def checked_case(entry, plan_hash):
 
 
 def save_case(entry, result, times, plan_hash):
-    """Save case for E08."""
+    """Write case outputs before the receipt that marks them complete."""
     folder = ART / entry["case"]
     h = immutable(folder / "scores.json", result)
     receipt = dict(case=entry["case"], plan=plan_hash, sha256=h, utc=utc().isoformat(), **times)
@@ -271,7 +273,7 @@ def save_case(entry, result, times, plan_hash):
 
 
 def clock_info(run):
-    """Return utc, elapsed_s, remaining_s, disk_free, peak_bytes for E08."""
+    """Report elapsed and remaining time, available disk space and peak memory."""
     elapsed = (utc() - datetime.fromisoformat(run["start_utc"])).total_seconds()
     return dict(
         utc=utc().isoformat(),
@@ -283,7 +285,7 @@ def clock_info(run):
 
 
 def budget(run, estimate=0):
-    """Return budget for E08 using clock_info."""
+    """Reserve time for final checks before starting another batch."""
     now = clock_info(run)
     check(now["disk_free"] > 1024**3, "Free space below 1 GiB")
     check(now["remaining_s"] > run["closeout_reserve"] + estimate, "Stop scaling for closeout")
@@ -291,7 +293,7 @@ def budget(run, estimate=0):
 
 
 def launch(mode):
-    """Process launch for E08 using pilot.json, resume.json."""
+    """Resume verified cases and run the pilot or full audit within the resource budget."""
     cv2.setNumThreads(1)
     run = read_plan()
     budget(run)
@@ -367,7 +369,7 @@ def launch(mode):
 
 
 def main():
-    """Run the E08 workflow from the command line."""
+    """Dispatch planning and scoring as separate stages of the archive analysis."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=["plan", "pilot", "score"])
     parser.add_argument("--start-utc", type=datetime.fromisoformat)

@@ -47,31 +47,31 @@ ROADMAP = Path("report/EXPERIMENT_ROADMAP.md")
 
 
 def check(value, message):
-    """Enforce the required invariant for E08 archive."""
+    """Raise a validation error with the offending record or path."""
     if not value:
         raise ValueError(message)
 
 
 def verify(path, expected):
-    """Verify the recorded inputs and outputs for E08 archive."""
+    """Require a matching file digest before accepting an archived input."""
     check(sha256(path) == expected, f"SHA-256 mismatch {path}")
     return expected
 
 
 def read_rows(path):
-    """Read rows for E08 archive."""
+    """Stream named fields from a plain or compressed measurement table."""
     op = gzip.open if path.suffix == ".gz" else open
     with op(path, "rt", encoding="utf-8-sig", newline="") as stream:
         yield from csv.DictReader(stream)
 
 
 def utc():
-    """Return utc for E08 archive."""
+    """Use an aware UTC timestamp for elapsed-time checks across restarts."""
     return datetime.now(timezone.utc)
 
 
 def guard(entry):
-    """Process guard for E08 archive."""
+    """Reject observations outside the declared audit grid or with inconsistent keys."""
     if entry["split"] != SPLIT or CFG["split"] != SPLIT:
         raise ValueError("Only E08 audit observations are permitted")
     parent, s, r = entry["parent"], entry["spp"], entry["repeat"]
@@ -89,7 +89,7 @@ def guard(entry):
 
 
 def sources():
-    """Return sources for E08 archive using audit-receipts.json, closeout.json."""
+    """Check the upstream run records and collect digests for the audit inputs."""
     check(
         __debug__ and POLICY == CFG["metrics"] and list(REFS) == CFG["references"],
         "Scoring policy mismatch or assertions disabled",
@@ -164,7 +164,7 @@ def sources():
 
 
 def registry():
-    """Assemble the method registry for E08 archive."""
+    """Resolve selected methods and their aliases to archived prediction identifiers."""
     selection = read_json(V6 / "selected-by-k.json")
     reg = read_json(V6 / "method-registry.json")
     physical = {m["method"]: m for m in reg["methods"]}
@@ -207,7 +207,7 @@ def registry():
 
 
 def cases():
-    """Return cases for E08 archive using cases.json, audit-plan.json."""
+    """Match audit observations to their planned scenes, sample counts and repeats."""
     entries = read_json(V6 / "cases.json")[SPLIT]
     check(
         entries
@@ -234,7 +234,8 @@ def cases():
 
 
 def scene_inventory(entries):
-    """Return scene inventory for E08 archive using manifest.json, checksums.csv."""
+    """Link each scene manifest to the verified render file checksums."""
+    # Restrict the checksum lookup to the audit split before resolving any image paths.
     hashes = {r["path"]: r for r in read_rows(V5 / "checksums.csv") if r["split"] == SPLIT}
     scenes, seeds = {}, set()
     for e in entries:
@@ -280,7 +281,7 @@ def scene_inventory(entries):
 
 
 def load(entry, scenes):
-    """Load the requested data for E08 archive."""
+    """Read the noisy bundle and references for the validated scene and repeat."""
     guard(entry)
     p = entry["parent"]
     scene = scenes[p]
@@ -295,7 +296,7 @@ def load(entry, scenes):
 
 
 def ledger(entries, methods):
-    """Return ledger for E08 archive using per-case.csv.gz, arrays.npz."""
+    """Index the E06 score ledger by observation and physical prediction."""
     cases_by_id = {e["case"]: e for e in entries}
     chosen = {m["method"]: m for m in methods}
     index = {}
@@ -324,7 +325,7 @@ def ledger(entries, methods):
 
 
 def environment():
-    """Return environment for E08 archive."""
+    """Capture software versions needed to interpret the archived calculations."""
     return {
         p: md.version(p)
         for p in ["numpy", "scipy", "opencv-python", "scikit-image", "pillow", "psutil", "torch"]
@@ -332,7 +333,7 @@ def environment():
 
 
 def plan(start):
-    """Build the execution plan for E08 archive."""
+    """Bind inputs, methods and runtime limits to a reproducible scoring plan."""
     check(start.tzinfo is not None and 0 <= (utc() - start).total_seconds() < 6000, "Start time")
     check(not RUN.exists(), "Manifest already exists. Use the resume command.")
     hashes = sources()
@@ -398,7 +399,7 @@ def plan(start):
 
 
 def read_plan():
-    """Read plan for E08 archive."""
+    """Verify the saved plan and its method assignments before resuming."""
     verify(RUN, read_json(REPORT / "plan-sha256.json")["run.json"])
     data = read_json(RUN)
     check(

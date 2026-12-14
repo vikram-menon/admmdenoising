@@ -40,6 +40,8 @@ CONDITIONING = {
 
 @dataclass(frozen=True)
 class Trajectory:
+    """Describe a solver path whose requested step counts can share one execution."""
+
     model: str
     sigma_255: int | None
     solver: str
@@ -48,19 +50,19 @@ class Trajectory:
 
     @property
     def group(self):
-        """Return group for E02."""
+        """Group jobs that use the same model and noise level."""
         return f"{self.model}-s{self.sigma_255 or 'none'}"
 
     @property
     def key(self):
-        """Return key for E02."""
+        """Distinguish solver and penalty variants within a conditioning group."""
         if self.rho is None:
             return f"{self.group}-{self.solver}"
         return f"{self.group}-{self.solver}-r{self.rho:g}-a{self.alpha:g}"
 
 
 def grid(config):
-    """Yield grid for E02 using Trajectory."""
+    """Enumerate direct and iterative settings in the development sweep."""
     for model in CONDITIONING:
         if model == "frozen":
             sigmas = config["frozen_sigmas"]
@@ -76,14 +78,14 @@ def grid(config):
 
 
 def paths(run_id):
-    """Return paths for E02."""
+    """Resolve validated run IDs to prediction and report directories."""
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}", run_id):
         raise ValueError("Invalid run ID")
     return Path("artifacts/training/followups/E02") / run_id, Path("report/followups/E02") / run_id
 
 
 def grid_jobs(config):
-    """Return grid jobs for E02 using asdict."""
+    """Attach requested scoring steps to the trajectories in the grid."""
     return [
         {
             "trajectory": asdict(job),
@@ -99,7 +101,7 @@ def trajectory(raw, denoise, job, steps, penalty, encoded=None, white=None):
     snapshots, trace = {}, []
 
     def counted(value):
-        """Return counted for E02 using perf_counter, denoise."""
+        """Time each denoiser call and retain requested prefixes and first-call diagnostics."""
         before = perf_counter()
         result = denoise(value)
         seconds = perf_counter() - before
@@ -119,6 +121,8 @@ def trajectory(raw, denoise, job, steps, penalty, encoded=None, white=None):
                 else float(np.count_nonzero((encoded[0] < 0) | (encoded[0] > 1)) / encoded[0].size),
             }
         )
+        # Step one is the direct comparison for every budget. Copy requested images before
+        # subsequent calls can reuse their output buffers.
         if step in steps or step == 1:
             snapshots[step] = result.copy()
         return result
@@ -127,6 +131,8 @@ def trajectory(raw, denoise, job, steps, penalty, encoded=None, white=None):
     with np.errstate(over="raise", invalid="raise", divide="raise"):
         if job.solver == "blend":
             snapshots[1] = confidence_blend(raw, counted(raw), penalty)
+        # Repeated denoising feeds the last output straight back to the model. This control omits
+        # the ADMM data and dual updates.
         elif job.solver in ("single", "repeat"):
             value = raw
             for _ in range(max(steps)):
@@ -139,14 +145,14 @@ def trajectory(raw, denoise, job, steps, penalty, encoded=None, white=None):
 
 
 def penalty_for(job, score):
-    """Return penalty for for E02."""
+    """Build the penalty associated with this trajectory and sample score."""
     if job.alpha:
         return penalty_map(score, job.rho, job.alpha)
     return job.rho
 
 
 def saved_record(folder, provenance):
-    """Return saved record for E02 using record.json, receipt.json."""
+    """Accept cached results only when provenance and scheduled methods match."""
     path = folder / "record.json"
     receipt = folder / "receipt.json"
     if not receipt.exists():
@@ -175,7 +181,7 @@ def run_group(
     settings,
     tolerances,
 ):
-    """Run group for E02."""
+    """Run one conditioning group and save the requested images and diagnostics."""
     jobs = provenance["jobs"]
     group = Trajectory(**jobs[0]["trajectory"])
     raw = bundle["beauty"]
@@ -185,7 +191,7 @@ def run_group(
     images, results, checks = {}, {}, []
 
     def hook(_model, _args, output):
-        """Process hook for E02."""
+        """Retain the encoded output before conversion back to linear radiance."""
         encoded[:] = [output.detach().numpy()]
 
     with ExitStack() as stack:
@@ -306,7 +312,7 @@ def run_group(
 
 
 def smoke_jobs(config, jobs):
-    """Return smoke jobs for E02."""
+    """Request saved pixels at each smoke-test checkpoint for replay."""
     jobs = [
         request
         for request in jobs
@@ -319,7 +325,7 @@ def smoke_jobs(config, jobs):
 
 
 def execute(args):
-    """Execute the selected configurations for E02."""
+    """Prepare the backend and resume scheduled case groups under the run manifest."""
     artifact, report = paths(args.run_id)
     config = read_json(args.config)
     e01_config = read_json(Path(config["e01_config"]))
@@ -486,7 +492,7 @@ def execute(args):
 
 
 def main():
-    """Run the E02 workflow from the command line."""
+    """Parse the run stage, backend and configuration for the iteration sweep."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run-id", required=True)
     parser.add_argument(

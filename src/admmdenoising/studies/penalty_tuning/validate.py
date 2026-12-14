@@ -38,7 +38,7 @@ from .select import independent
 
 
 def illustration_checks(folder, split, methods):
-    """Return figures, crops, case_ranks_verified for E13 validate."""
+    """Check figure identities and independently recover the example rankings."""
     manifest = read_json(folder / "figures.json")
     verify_files(manifest["files"])
     verify(source_file("e13_figures.py"), manifest["source"])
@@ -85,7 +85,7 @@ def illustration_checks(folder, split, methods):
 
 
 def development(folder, files):
-    """Return development for E13 validate using selection.json, grid.csv."""
+    """Verify development decisions and replay their assigned comparisons."""
     selection = read_json(folder / "selection.json")
     replay = independent(read_rows(folder / "per-case.csv.gz"), selection)
     check(
@@ -120,7 +120,7 @@ def development(folder, files):
 
 
 def transfer_checks(folder, coverage):
-    """Return lock, first_access, unique_transfer_rows, cache for E13 validate."""
+    """Match each transfer row to its split-specific source estimates."""
     from .lock import gate
 
     gate()
@@ -179,7 +179,7 @@ def transfer_checks(folder, coverage):
 
 
 def validate(split):
-    """Check the input contract for E13 validate."""
+    """Check split coverage, solver traces, numerical replay and figure records."""
     check(split in (DEV, TEST), split)
     run = checked_run()
     if split == TEST:
@@ -241,6 +241,8 @@ def validate(split):
     )
     block_order = ["archive"] + ORDER if split == DEV else ["fixed"]
     block_times = [read_json(folder / (b + "-block.json")) for b in block_order]
+    # The timestamps provide an independent check that
+    # measurements followed the prescribed block order.
     check([r["utc"] for r in block_times] == sorted(r["utc"] for r in block_times), "Out of order")
     files = hashes(
         [p for p in folder.rglob("*") if p.is_file() and p.name != "verification.json"]

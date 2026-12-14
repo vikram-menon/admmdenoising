@@ -72,7 +72,7 @@ TOL = read(P("configs/protocols/rendering_cost.json"))["tolerances"]
 
 
 def stage_of(m):
-    """Return stage of for E10 infer."""
+    """Assign a method to its execution stage by backend and call count."""
     if m["model"] == "optix":
         return "optix"
     if "model_sha256" in m:
@@ -85,12 +85,12 @@ def stage_of(m):
 
 
 def methods(stage):
-    """Return methods for E10 infer using stage_of."""
+    """Select the registered configurations owned by a stage."""
     return [m for m in read(REG) if stage_of(m) == stage]
 
 
 def engine(stage, stack, spec):
-    """Return models, dev for E10 infer."""
+    """Open the models and device resources needed for a single inference stage."""
     b = read(V6 / "run.json")["backend"]
     assert dxgi_names() == b["gpu"]["dxgi"]
     models = {}
@@ -110,6 +110,8 @@ def engine(stage, stack, spec):
                 obj["provenance"]["training_seed"] == seed
                 and obj["provenance"]["distribution"] == m["distribution"]
             )
+            # Each checkpoint contains two conditioning arms. Check the chosen state's digest as
+            # well as the enclosing checkpoint.
             weights = obj["state"]["model"][m["conditioning"]]
             assert tree_hash(weights) == m["model_sha256"]
             net = ColorFFDNet()
@@ -172,7 +174,7 @@ def predict(resources, bundle, spec):
 
 
 def save(path, images):
-    """Write the requested output for E10 infer."""
+    """Check the staged array bundle before publishing it."""
     tmp = path.with_suffix(".pending.npz")
     np.savez(tmp, **images)
     if path.exists():
@@ -186,7 +188,7 @@ def save(path, images):
 
 
 def accept(root, e, stage, plan_hash):
-    """Return arrays, path for E10 infer."""
+    """Validate a case receipt and return its arrays, metadata and source path."""
     folder = root / stage / e["case"]
     r = read(folder / "receipt.json")
     assert r["stage"] == stage and r["case"] == e and r["plan"] == plan_hash
@@ -202,7 +204,7 @@ def accept(root, e, stage, plan_hash):
 
 
 def cell(root, e, stage, plan_hash, data, resources, spec):
-    """Return cell for E10 infer using receipt.json, linear.npz."""
+    """Reuse an accepted observation or infer and save all its assigned methods."""
     folder = root / stage / e["case"]
     file = folder / "receipt.json"
     if not file.exists():
@@ -232,7 +234,7 @@ def cell(root, e, stage, plan_hash, data, resources, spec):
 
 
 def main(split, stage, action="run"):
-    """Run the E10 infer workflow from the command line."""
+    """Run or validate one split and stage, enforcing its prerequisites."""
     assert stage in STAGES and split in (AUDIT, TEST)
     assert time.time() < LIMIT
     data = Reader(split)

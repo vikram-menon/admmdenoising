@@ -1,1 +1,1 @@
-"""Bright and dark errors (paper Section 8)."""
+"""Track how denoising removes, introduces or reverses bright and dark errors in Section 8."""

@@ -41,7 +41,7 @@ PRED = ART / "development"
 
 
 def plan():
-    """Build the execution plan for E09 eval."""
+    """Record the CPU evaluation environment and source dependencies."""
     return stage(
         "inference",
         [
@@ -72,7 +72,7 @@ def plan():
 
 
 def model_pair(obj):
-    """Return model pair for E09 eval using ColorFFDNet."""
+    """Restore the uniform and spatial networks from one training export."""
     out = {}
     for arm in ARMS:
         net = ColorFFDNet()
@@ -101,12 +101,13 @@ def predict(bundle, models):
     images, details, scalar = {}, {}, {}
     for arm, net in models.items():
         times = time.perf_counter()
+        # Expand the uniform level for hashing so both arms have a digest over the same pixel grid.
         pattern = np.full((256, 256), c[arm], dtype="f") if arm == "uniform" else c[arm]
         ch = digest(pattern)
         enc = []
 
         def hook(module, args, output):
-            """Process hook for E09 eval."""
+            """Capture the encoded network output before the HDR adapter decodes it."""
             enc[:] = [output.detach().numpy()]
 
         with ExitStack() as stack, np.errstate(over="raise", invalid="raise", divide="raise"):
@@ -166,7 +167,7 @@ def predict(bundle, models):
 
 
 def read_case(tag, e, plan_hash, ckpt, arrays=False):
-    """Return rec, data, receipt for E09 eval."""
+    """Check receipt and checkpoint identity before accepting a cached prediction."""
     d = PRED / tag / e["case"]
     receipt = read_json(d / "receipt.json")
     check(
@@ -205,7 +206,7 @@ def read_case(tag, e, plan_hash, ckpt, arrays=False):
 
 
 def compute_case(tag, models, ckpt, e, plan_hash):
-    """Compute case for E09 eval."""
+    """Generate missing case outputs and validate them through the same resume path."""
     d = PRED / tag / e["case"]
     if not (d / "receipt.json").exists():
         t0 = time.perf_counter()
@@ -251,7 +252,7 @@ def compute_case(tag, models, ckpt, e, plan_hash):
 
 
 def process(tag, dev, hash_plan):
-    """Process process for E09 eval using receipt.json, evaluation-pilot.json."""
+    """Evaluate a model pair on development cases and retain pilot timing evidence."""
     d = PRED / tag
     obj, info = verified_pair(tag)
     models = model_pair(obj)
@@ -287,7 +288,7 @@ def process(tag, dev, hash_plan):
 
 
 def main(action):
-    """Run the E09 eval workflow from the command line."""
+    """Process available model exports or wait for them in streaming mode."""
     torch.set_num_threads(CFG["local_threads"])
     torch.use_deterministic_algorithms(True)
     cv2.setNumThreads(1)

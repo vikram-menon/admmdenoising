@@ -29,18 +29,18 @@ from .stats import FIELDS, METHODS, METRICS, SEEDS, TOTALS, comparisons
 
 
 def near(x, y, why="numeric discrepancy"):
-    """Process near for E09 verify."""
+    """Reject a replayed score outside the floating-point tolerance."""
     if not np.isclose(float(x), float(y), atol=2e-12, rtol=2e-12):
         raise ValueError((why, x, y))
 
 
 def rows(name):
-    """Return rows for E09 verify using read_rows."""
+    """Stream a named table from the training report."""
     return read_rows(REPORT / name)
 
 
 def exported():
-    """Return exported for E09 verify using scalar-identity.csv, analysis.json."""
+    """Check analysis digests and the plans behind each stage."""
     info = read_json(REPORT / "analysis.json")
     for k, v in info["records"].items():
         verify(REPORT / k, v["sha256"])
@@ -86,7 +86,7 @@ def exported():
 
 
 def audit_inputs():
-    """Return audit inputs for E09 verify using corpus.json, manifest.json."""
+    """Validate training and development source files and their saved arrays."""
     from .data import CORPUS, ROOT
 
     records = entries("train-v2") + entries("dev-v2")
@@ -116,7 +116,7 @@ def audit_inputs():
 
 
 def verify_long():
-    """Verify long for E09 verify."""
+    """Reconcile detailed artifact measurements with the per-case score ledger."""
     scores = {}
     hashes = {}
     n = 0
@@ -188,7 +188,7 @@ def verify_long():
 
 def verify_effects(scores):
     # Independent indexing. Use choice and direct gather of sampled parent scores.
-    """Return summaries, effects, aggregate_groups, resampled_intervals, interactions and related fields for E09 verify."""
+    """Reconstruct the paired quality and regional effects from exported scores."""
     dev = entries("dev-v2")
     by_parent = defaultdict(list)
     for e in dev:
@@ -291,6 +291,8 @@ def verify_effects(scores):
         a, b, x, y = [z[:, 0] for z in v]
         near(r["G_mixed_minus_raw_pp"], 100 * (b.mean() / a.mean() - y.mean() / x.mean()))
         if s == "mean":
+            # Reuse the same scene indices for both training groups and take the difference of
+            # gains inside each draw.
             pp = 100 * (b[picks].sum(1) / a[picks].sum(1) - y[picks].sum(1) / x[picks].sum(1))
             lo, hi = np.quantile(pp, [0.025, 0.975])
             near(r["pp_lo"], lo)
@@ -342,7 +344,7 @@ def verify_effects(scores):
 
 
 def main():
-    """Run the E09 verify workflow from the command line."""
+    """Record independent coverage and numerical checks for the completed analysis."""
     info = exported()
     checked, arrays = audit_inputs()
     scores = verify_long()

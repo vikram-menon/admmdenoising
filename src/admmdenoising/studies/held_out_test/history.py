@@ -22,11 +22,13 @@ from .data import (
 
 
 def audit():
-    """Process audit for E10 history using split-history.json, grid-cases.csv.gz."""
+    """Reconcile previously exposed scene IDs with the declared development, audit and test sets."""
     index = {e["parent"]: e["split"] for e in run()["cases"]}
     expected = {s: {p for p, t in index.items() if t == s} for s in (DEV, AUDIT, TEST)}
     cpu = V7.parent / "cpu_rendering_cost"
     extra = E09_RECORDS.parent / "e09s-20261212"
+    # Check exposure by parent across earlier studies. A new render seed does not turn a previously
+    # used scene into an unseen scene.
     files = [(v / "grid-cases.csv.gz", {DEV}) for v in (V5, V6)]
     files.extend((v / "per-case.csv.gz", {DEV, AUDIT}) for v in (V5, V6))
     files.extend(

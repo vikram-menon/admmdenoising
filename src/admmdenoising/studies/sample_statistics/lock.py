@@ -13,7 +13,7 @@ from .run import frozen, key, paths, read_case
 
 
 def price(rec, row):
-    """Return price for E03 lock."""
+    """Charge the setup, map and solver time used by an individual method."""
     stats = rec["conditioning"][row["group"]]
     shared = rec["score_times"]["historical"]
     needs_c = row["conditioning"] not in ("guides", "uniform")
@@ -37,7 +37,7 @@ def price(rec, row):
 
 
 def balanced(rows, metric):
-    """Return balanced for E03 lock."""
+    """Average repeat scores inside each scene and sample budget."""
     scene = defaultdict(lambda: defaultdict(list))
     for r in rows:
         scene[r["layout"]][r["spp"]].append(r[metric])
@@ -48,7 +48,7 @@ def balanced(rows, metric):
 
 
 def ranking(names, stats):
-    """Return ranking for E03 lock."""
+    """Order candidates with the declared numerical tie rule."""
     remaining = set(names)
     order = []
     while remaining:
@@ -61,12 +61,14 @@ def ranking(names, stats):
 
 
 def choices(stats, est):
-    """Return sparse_rank, rank, winner, measurements, split_controls for E03 lock."""
+    """Choose the estimator and strength settings to carry into replay."""
     groups = {}
     for direction in ("centered", "one-sided"):
         groups[direction] = ranking(
             [f"sparse-{direction}-{p}" for p in est["sparse_percent"]], stats
         )
+    # Only the best threshold from each sparse family competes
+    # with the native estimators in the final ranking.
     candidates = [*est["native"], *(v[0] for v in groups.values())]
     ranked = ranking(candidates, stats)
     return dict(
@@ -79,7 +81,7 @@ def choices(stats, est):
 
 
 def select(run):
-    """Select among the candidate configurations for E03 lock."""
+    """Use development observations to seal the decisions before legacy scoring."""
     art, rep = paths(run)
     h, eh = sha256(rep / "run.json"), sha256(rep / "estimators/manifest.json")
     plan = read_json(rep / "run.json")

@@ -53,7 +53,7 @@ DIRECT = ("oidn-direct", "spatial-direct")
 
 
 def scopes(rows):
-    """Yield scopes for E04 report using grouped."""
+    """Yield the overall evaluation and its reporting subgroups."""
     yield "all", "all", 0, rows
     for (scene,), group in grouped(rows, "parent_scene").items():
         yield "parent", scene, 0, group
@@ -64,7 +64,7 @@ def scopes(rows):
 
 
 def reduce_scores(rows, sel):
-    """Return summary, timing for E04 report."""
+    """Combine balanced error summaries and timing records for selected methods."""
     summary, timing = [], []
     for (split, ref, method), group in grouped(rows, "split", "reference", "method").items():
         meta = group[0]
@@ -179,15 +179,17 @@ def contrasts(rows, sel):
 
 
 def direction(delta, tol):
-    """Return direction for E04 report."""
+    """Map changes inside the tolerance to a tie."""
     return int(delta > tol) - int(delta < -tol)
 
 
 def pair_cases(rows, contrasts):
-    """Yield pair cases for E04 report using grouped."""
+    """Match candidates to controls on observation, split and scoring reference."""
     for (split, ref, case), block in grouped(rows, "split", "reference", "case").items():
         by_name = {r["method"]: r for r in block}
         for candidate, baseline in contrasts:
+            # The eight-group diagnostic lacks a paired 8 spp run, so
+            # it contributes only at the higher budget.
             if block[0]["spp"] == 8 and candidate.endswith("-fixed-8"):
                 continue
             a, b = by_name[candidate], by_name[baseline]
@@ -226,7 +228,7 @@ def pair_cases(rows, contrasts):
 
 
 def summarize_pairs(pairs, tol):
-    """Summarize pairs for E04 report."""
+    """Check expected pair counts before computing aggregate differences."""
     for (split, ref, a, b), block in grouped(
         pairs, "split", "reference", "candidate", "baseline"
     ).items():
@@ -270,7 +272,7 @@ def summarize_pairs(pairs, tol):
 
 
 def sensitivity(gains, tol):
-    """Yield sensitivity for E04 report using grouped, direction."""
+    """Check whether switching between reference A, B and their mean reverses a gain."""
     for keys, g in grouped(
         gains, "split", "candidate", "baseline", "scope", "parent", "spp"
     ).items():
@@ -288,7 +290,7 @@ def sensitivity(gains, tol):
 
 
 def report_run(run):
-    """Process report run for E04 report using analysis.json, run.json."""
+    """Build the comparison tables and fingerprint the completed exports."""
     artifact, report = paths(run)
     plan, sel = (read_json(report / name) for name in ("run.json", "selection.json"))
     rows, checks = score(plan, artifact, report)

@@ -12,19 +12,19 @@ from .cpu_verify import rows
 
 
 def f(x, n=4):
-    """Return f for E07 CPU tables."""
+    """Format a measurement at fixed precision or mark it unavailable."""
     if x in (None, ""):
         return "—"
     return f"{float(x):.{n}f}"
 
 
 def s(x, n=2):
-    """Return s for E07 CPU tables."""
+    """Show a signed difference while retaining missing values."""
     return f"{float(x):+.{n}f}" if x not in (None, "") else "—"
 
 
 def effect(r, percent=False):
-    """Return effect for E07 CPU tables."""
+    """Display an available paired estimate and its interval in the requested units."""
     if not r:
         return "Unavailable"
     if percent:
@@ -34,7 +34,7 @@ def effect(r, percent=False):
 
 
 def table(header, body):
-    """Assemble the comparison table for E07 CPU tables."""
+    """Assemble a Markdown table from the supplied headers and data rows."""
     return "\n".join(
         "| " + " | ".join(map(str, r)) + " |"
         for r in [header, ["---"] + ["---:"] * (len(header) - 1), *body]
@@ -42,7 +42,7 @@ def table(header, body):
 
 
 def main():
-    """Run the E07 CPU tables workflow from the command line."""
+    """Render the measured frontier, matched-budget and sample-cost summaries."""
     report = [
         "# E07-CPU · Complete comparison tables",
         "[Interpretation](RESULTS.md) · [Reproduction](REPRODUCE.md) · [Machine-readable evidence](coverage.json)",
@@ -63,6 +63,8 @@ def main():
         "FFD denotes frozen FFDNet. Inference includes streaming statistics and preprocessing. Component medians are reduced independently. "
         "[Parent measurements](quality.csv) · [Summary and intervals](summary.csv) · [Counts](configuration-coverage.csv)"
     )
+    # Use the overall mean-reference frontier here. A method may still be efficient on a particular
+    # scene even if it is absent from this set.
     front = {
         r["key"]
         for r in rows("frontier")

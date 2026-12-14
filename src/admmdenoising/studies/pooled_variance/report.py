@@ -65,23 +65,23 @@ KEYS = ("split", "family", "parent", "spp", "repeat", "case", "integrator", "unr
 
 
 def avg(v):
-    """Return avg for E05 report."""
+    """Average available measurements and leave an empty group undefined."""
     a = [x for x in v if x is not None]
     return sum(a) / len(a) if a else None
 
 
 def delta(a, b):
-    """Return delta for E05 report."""
+    """Subtract paired scores only when both observations are defined."""
     return None if a is None or b is None else a - b
 
 
 def win(v):
-    """Return win for E05 report."""
+    """Classify candidate-minus-baseline error with a tolerance for ties."""
     return "NA" if v is None else "win" if v < -CFG["tie"] else "loss" if v > CFG["tie"] else "tie"
 
 
 def scopes(e):
-    """Yield scopes for E05 report."""
+    """Yield reporting groups and sample budgets containing this case."""
     for scope in LOCS:
         for s in (0, e["spp"]):
             yield scope, "all" if scope == "all" else e[scope], s
@@ -89,7 +89,7 @@ def scopes(e):
 
 def balanced(rows, key):
     # Explicit nesting matters for regions with no eligible pixels.
-    """Return balanced for E05 report."""
+    """Average within scenes before giving each parent equal influence."""
     groups = defaultdict(list)
     for r in rows:
         groups[r["parent"], r["spp"]].append(r[key])
@@ -100,11 +100,12 @@ def balanced(rows, key):
 
 
 def ci(duos):
-    """Return low, high for E05 report."""
+    """Bootstrap paired scene means for absolute differences and relative gains."""
     if len(duos) < 2:
         return None, None, None, None
     a = np.array(duos)
     rng = np.random.default_rng(CFG["bootstrap"]["seed"])
+    # Sample entire candidate-baseline pairs so both sides see exactly the same scenes.
     scores = a[rng.integers(len(a), size=(CFG["bootstrap"]["draws"], len(a)))].mean(1)
     low, high = np.quantile(scores[:, 0] - scores[:, 1], [0.025, 0.975])
     ok = scores[:, 1] != 0
@@ -117,15 +118,17 @@ def ci(duos):
 
 
 class Tables:
+    """Stream several report tables while tracking their column order and completion."""
+
     def __init__(self, out, stack):
-        """Initialize Tables with out, stack."""
+        """Register the output folder and shared lifetime of the table streams."""
         self.out = out
         self.stack = stack
         self.writers = {}
         self.count = Counter()
 
     def emit(self, file, row):
-        """Process emit for E05 report."""
+        """Initialize each writer from its first row and append matching records."""
         if file not in self.writers:
             stream = self.stack.enter_context(
                 (self.out / (file + ".pending")).open("w", encoding="utf-8", newline="")
@@ -137,13 +140,13 @@ class Tables:
         self.count[file] += 1
 
     def finish(self):
-        """Finalize the recorded outputs for E05 report."""
+        """Finalize the tables after all rows have been emitted."""
         for file in self.writers:
             (self.out / (file + ".pending")).replace(self.out / (file + ".csv"))
 
 
 def pairs(group, registry, ref, case):
-    """Yield pairs for E05 report using delta."""
+    """Match physical method scores through registry aliases for one case and reference."""
     for label, (a, b) in registry["pairs"].items():
         cand = group[a]
         shuffled = isinstance(b, list)
@@ -208,7 +211,7 @@ def pairs(group, registry, ref, case):
 
 
 def reduce_pairs(groups, tables, signs):
-    """Process reduce pairs for E05 report using Counter, balanced."""
+    """Reduce paired differences with and without unresolved reference cases."""
     for (split, ref, label, scope, unit, spp), rows in groups.items():
         header = dict(split=split, reference=ref, contrast=label, scope=scope, unit=unit, spp=spp)
         for qa in ["all", "resolved"] if scope == "all" else ["all"]:
@@ -270,7 +273,7 @@ def reduce_pairs(groups, tables, signs):
 
 
 def summaries(rows, tables):
-    """Process summaries for E05 report using balanced."""
+    """Write method summaries for each split, group, budget and scoring target."""
     for (split, ref, method, scope, unit, spp), group in rows.items():
         base = dict(
             split=split,
@@ -284,7 +287,7 @@ def summaries(rows, tables):
         )
 
         def mean(key):
-            """Return mean for E05 report using balanced."""
+            """Return a group mean only when every row supplies the metric."""
             if all(r[key] is not None for r in group):
                 return avg(r[key] for r in group)
             return balanced(group, key)
@@ -301,7 +304,7 @@ def summaries(rows, tables):
 
 
 def report(stages, registry, out):
-    """Process report for E05 report using split-seeds.json, method-registry.json."""
+    """Validate stage schedules and build the method, contrast and diagnostic tables."""
     release_check()
     out.mkdir(exist_ok=True, parents=True)
     plan = read_json(REPORT / "split-seeds.json")

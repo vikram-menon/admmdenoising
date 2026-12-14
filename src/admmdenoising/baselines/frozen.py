@@ -18,7 +18,7 @@ from .development import make_scores, measure, rank, run_phase, timed
 
 
 def compare_case(bundle, hdr, model, oidn, settings):
-    """Return results, images for frozen."""
+    """Score FFDNet and guided OIDN on one shared observation and retain their linear outputs."""
     selection = settings["ffdnet"]
     config = selection["fixed"]
     raw = bundle["beauty"]
@@ -31,14 +31,14 @@ def compare_case(bundle, hdr, model, oidn, settings):
     results, images = {}, {"raw": raw}
 
     def one_pass(name, denoise, setup_seconds=0):
-        """Return one pass for frozen."""
+        """Save the direct baseline and return its runtime for the blend comparison."""
         image, seconds = timed(lambda: denoise(raw))
         results[name] = measure(hdr, image, setup_seconds + seconds)
         images[name] = image
         return seconds
 
     def iterate(name, denoise, weight, setup_seconds=0):
-        """Process iterate for frozen."""
+        """Store the final ADMM image, residual history and cost including map or filter setup."""
         solution, seconds = timed(lambda: solve(raw, weight, denoise, iterations))
         results[name] = measure(hdr, solution.image, setup_seconds + seconds, solution.history)
         images[name] = solution.image
@@ -51,6 +51,7 @@ def compare_case(bundle, hdr, model, oidn, settings):
         weight, map_seconds = timed(lambda: penalty_map(scores[kind], rho, strength))
         images[f"weight-{kind}"] = weight
         iterate(f"ffdnet-{kind}", cnn, weight, stat_seconds + map_seconds)
+        # Only the winning map gets conditioning, placement and single-blend controls.
         if kind == best_map:
             spatial, spatial_seconds = timed(
                 lambda: FFDNetDenoiser(model, transform, spatial_sigma(weight, rho, sigma))
@@ -82,7 +83,7 @@ def compare_case(bundle, hdr, model, oidn, settings):
 
 
 def main():
-    """Run the frozen workflow from the command line."""
+    """Calibrate OIDN or evaluate the fixed methods on the requested pilot cases."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, default=Path("data/renders"))
     parser.add_argument("--output", type=Path, required=True)
@@ -141,7 +142,7 @@ def main():
             candidates = {f"{rho:g}": rho for rho in config["scalar_penalties"]}
 
             def calibrate(case, bundle, hdr):
-                """Return calibrate for frozen."""
+                """Sweep scalar OIDN penalties with one guide pair per calibration frame."""
                 raw = bundle["beauty"]
                 results = {}
                 native_filter, setup = timed(

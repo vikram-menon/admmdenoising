@@ -12,7 +12,7 @@ from .scenes import layouts
 
 
 def layout_folder(root, layout):
-    """Return layout folder for validate dataset."""
+    """Resolve the storage directory for one pilot layout."""
     split = "held_out" if layout["split"] == "heldout" else layout["split"]
     return root / split / layout["id"]
 
@@ -28,7 +28,7 @@ def rmse(value):
 
 
 def check_layout(folder):
-    """Return inputs, references, seen, manifest for validate dataset."""
+    """Validate hashes, distinct seeds and channel arrays before returning both render streams."""
     manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
     settings = manifest["settings"]
     size = settings["resolution"]
@@ -96,7 +96,7 @@ def check_layout(folder):
 
 
 def pilot_metrics(inputs, references):
-    """Return pass, reference_ok, reference_luminance_rmse, dim_reference_rmse, bright_pixel_stability and related fields for validate dataset."""
+    """Test reference agreement and distinguish isolated bright samples from stable highlights."""
     a, b = (luminance(entry["beauty"]) for entry in references)
     target = (a + b) / 2
     scale = float(np.quantile(target, 0.99))
@@ -112,6 +112,8 @@ def pilot_metrics(inputs, references):
         samples = luminance(entry["samples"])
         share = samples.max(axis=0) / np.maximum(samples.sum(axis=0), 1e-12)
         error = observation - target
+        # Demand an excess well above the disagreement between references. A real highlight can
+        # also have one unusually bright sample.
         candidates = (
             (share >= 0.55)
             & (error > np.maximum(0.20 * scale, target))
@@ -170,7 +172,7 @@ def pilot_metrics(inputs, references):
 
 
 def pilot_figure(path, inputs, references, metrics):
-    """Process pilot figure for validate dataset."""
+    """Show the pilot and both references at one exposure with matched detail crops."""
     rows = [
         ("Raw pilot", inputs[0]["beauty"]),
         ("Reference A", references[0]["beauty"]),
@@ -229,7 +231,7 @@ def reference_agreement(inputs, references):
 
 
 def main():
-    """Run the validate dataset workflow from the command line."""
+    """Validate the rendered layouts and report reference agreement and pilot diagnostics."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("--pilot", action="store_true")

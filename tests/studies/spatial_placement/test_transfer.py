@@ -22,6 +22,8 @@ class ConditioningContract(unittest.TestCase):
 
     def test_scalar_receipt_and_broadcast(self):
         """Reconstruct the hash of a full-resolution constant conditioning field."""
+        # The original receipt has no scalar array hash. The transfer adapter must reproduce the
+        # digest of the field broadcast over all pixels.
         expected = digest(np.full((256, 256), 15 / 255, dtype=np.float32))
         self.assertEqual(conditioning_hash(self.item, self.rows, "uniform", "O"), expected)
 
@@ -48,9 +50,11 @@ class ConditioningContract(unittest.TestCase):
     "Historical integration requires original source hashes and the full E10 prediction tree",
 )
 class ConditioningProvenance(unittest.TestCase):
+    """Test conditioning checks against an actual locked training prediction."""
+
     @classmethod
     def setUpClass(cls):
-        """Process setUpClass for test e12 transfer."""
+        """Load one approved case and its paired direct predictions from the archive."""
         gate()
         source = Transfer(checked_run())
         e = source.cases[0]
@@ -69,7 +73,7 @@ class ConditioningProvenance(unittest.TestCase):
             }
 
     def validate(self, g, doc):
-        """Check the input contract for test e12 transfer."""
+        """Pass a candidate receipt through the production transfer reader."""
         key = self.case, self.seed, g, "O"
         return self.reader.source(
             self.entry,
@@ -82,27 +86,27 @@ class ConditioningProvenance(unittest.TestCase):
         )[1]
 
     def test_scalar_receipt_and_broadcast(self):
-        """Check that scalar receipt and broadcast."""
+        """Recover the full-frame constant noise digest from the original scalar receipt."""
         self.assertIsNone(self.doc["predictions"]["mixed-62026-uniform/single"]["c_sha256"])
         meta = self.validate("uniform", self.doc)
         self.assertEqual(meta["c_sha256"], digest(np.full((256, 256), 15 / 255, dtype=np.float32)))
 
     def test_missing_spatial_hash_refused(self):
-        """Check that missing spatial hash refused."""
+        """Require a digest for a spatially varying field even when the image exists."""
         doc = deepcopy(self.doc)
         doc["predictions"]["mixed-62026-spatial/single"]["c_sha256"] = None
         with self.assertRaisesRegex(ValueError, "Missing spatial C"):
             self.validate("spatial", doc)
 
     def test_sigma_change_refused(self):
-        """Check that sigma change refused."""
+        """Reject a receipt whose noise scale differs from the registered setting."""
         doc = deepcopy(self.doc)
         doc["predictions"]["mixed-62026-uniform/single"]["sigma_255"] = 10
         with self.assertRaisesRegex(ValueError, "Uniform scalar provenance"):
             self.validate("uniform", doc)
 
     def test_wrong_scalar_representation_refused(self):
-        """Check that wrong scalar representation refused."""
+        """Refuse a spatial digest in the scalar-only archive field."""
         doc = deepcopy(self.doc)
         doc["predictions"]["mixed-62026-uniform/single"]["c_sha256"] = "f" * 64
         with self.assertRaisesRegex(ValueError, "Uniform scalar provenance"):

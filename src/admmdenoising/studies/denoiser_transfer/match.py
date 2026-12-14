@@ -35,12 +35,12 @@ STAGES = REPORT / "stages"
 
 
 def ready(models):
-    """Return ready for E06 match using -selection.json."""
+    """Load the completed development decisions for the requested models."""
     return {m: read_json(STAGES / f"{m}-selection.json") for m in models}
 
 
 def match(m, n=1):
-    """Process match for E06 match using subset, ready."""
+    """Build matched runs from the selected settings, including OIDN guide controls."""
     selected = [] if m == "none" else ([m, "oidn"] if m == "oidn-rgb" else [m])
     registry = subset(ready(selected), m)
     with backend(m) as (state, _):
@@ -48,7 +48,7 @@ def match(m, n=1):
 
 
 def rows_for(model, stage, arrays=False):
-    """Yield rows for for E06 match."""
+    """Yield validated case records and their folders for one execution stage."""
     root = STAGES / f"{model}-{stage}"
     manifest = read_json(root.with_suffix(".json"))
     path = root.with_name(root.name + "-plan.json")
@@ -73,7 +73,7 @@ def rows_for(model, stage, arrays=False):
 
 
 def gzip_rows(path, rows):
-    """Process gzip rows for E06 match."""
+    """Publish a compressed table only after all rows have been written."""
     pending = path.with_suffix(".pending")
     with (
         pending.open("wb") as out,
@@ -90,7 +90,7 @@ def gzip_rows(path, rows):
 
 
 def grid_inputs(models, checks):
-    """Yield grid inputs for E06 match using rows_for."""
+    """Gather development grid results and check which stages are complete."""
     for m in models:
         for stage in ("direct", "grid", "boundary"):
             if not (STAGES / f"{m}-{stage}.json").exists():
@@ -117,7 +117,7 @@ def grid_inputs(models, checks):
 
 
 def access(m):
-    """Return method, model, calls, D_guides, W_guides and related fields for E06 match."""
+    """Record which guides or samples enter denoising, weighting and preprocessing."""
     s = m["solver"]
     guided = m["model"] == "oidn" or (
         m["model"] == "optix"
@@ -145,7 +145,7 @@ def access(m):
 
 
 def support(optix, models, registry):
-    """Process support for E06 match using plan.json, support.csv."""
+    """Distinguish unsupported hardware from methods eligible for comparison."""
     status = "supported" if optix["supported"] else optix["reason"]
     inventory = capabilities(status)
     plan = read_json(REPORT / "plan.json")
@@ -195,7 +195,7 @@ def support(optix, models, registry):
 
 
 def lock():
-    """Freeze the selected settings for E06 match."""
+    """Freeze verified development choices and device support before audit inference."""
     if (REPORT / "lock-sha256.json").exists():
         verify_lock()
         return
@@ -209,6 +209,7 @@ def lock():
     for m in models:
         direct = summarize(m, "direct")
         base = summarize(m, "grid")
+        # Recompute which grid edges warranted expansion before trusting the recorded winners.
         triggers = extend(base)
         assert triggers == read_json(STAGES / f"{m}-extend.json")
         extra = summarize(m, "boundary") if triggers else []

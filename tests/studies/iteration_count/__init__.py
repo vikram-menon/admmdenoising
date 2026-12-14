@@ -1,1 +1,1 @@
-"""Tests for iteration count (paper Section 5.1)."""
+"""Test iteration budgets, matched direct controls and development selection rules."""

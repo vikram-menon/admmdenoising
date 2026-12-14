@@ -120,7 +120,7 @@ RENDER_RULES = {
 
 
 def clock_state():
-    """Return utc, elapsed_s, free_gib, available_gib for E07 CPU plan."""
+    """Report the remaining acquisition and closeout time from the shared clock."""
     stamp = datetime.now(timezone.utc)
     fields = {
         k: (datetime.fromisoformat(C[k + "_utc"]) - stamp).total_seconds()
@@ -136,7 +136,7 @@ def clock_state():
 
 
 def load_original():
-    """Load original for E07 CPU plan."""
+    """Read the original design and execution records for the CPU comparison."""
     require(ORIGINAL / "closeout.json", ORIG_LEDGER)
     require(ORIGINAL / "execution-plan.json", ORIG_PLAN)
     old = read_json(ORIGINAL / "execution-plan.json")
@@ -147,7 +147,7 @@ def load_original():
 
 
 def registry():
-    """Assemble the method registry for E07 CPU plan."""
+    """Translate historical method settings into the permitted CPU workload tiers."""
     require(E06 / "lock.json", "d16cdbc2aa11792799d7758ee161c33e3a59691ce2b1482310c06f1e8892150b")
     require(
         E06 / "method-registry.json", read_json(E06 / "lock.json")["hashes"]["method-registry.json"]
@@ -188,7 +188,7 @@ def registry():
 
 
 def keys_for(methods, level):
-    """Return keys for for E07 CPU plan."""
+    """List methods admitted up to the requested workload level."""
     return sorted(k for k, m in methods.items() if m["tier"] <= level)
 
 
@@ -198,8 +198,10 @@ def design_draws():
     draws = {}
 
     def add(label, spp, mode):
-        """Append an entry for E07 CPU plan."""
+        """Reserve a distinct seed range for the named acquisition."""
         nonlocal cursor
+        # The stack exposes individual rays for statistics. Native controls ask the renderer to
+        # average a batch under each seed.
         count = spp if mode == "stack" else max(1, spp // C["native_batch"])
         assert label not in draws and spp % count == 0
         draws[label] = list(range(cursor, cursor + count))
@@ -221,7 +223,7 @@ def design_draws():
 
 
 def schedule(methods):
-    """Order the pending jobs for E07 CPU plan."""
+    """Generate a repeatable sequence of scene and render-seed blocks."""
     rng = np.random.default_rng(C["seed"])
     # Cost pilots cover these first two parents. Include them early to limit extrapolation.
     first = rng.permutation(C["pilot_cost"]).tolist()
@@ -235,12 +237,12 @@ def schedule(methods):
 
 
 def check_files():
-    """Check files for E07 CPU plan."""
+    """Validate source files, original records and the render dataset plan."""
     old, spec, run = load_original()
     disk = {}
 
     def keep(path, expected=None):
-        """Process keep for E07 CPU plan using require, sha256."""
+        """Store the checked file digest under its portable path."""
         disk[path.as_posix()] = require(path, expected) if expected else sha256(path)
 
     for file in (
@@ -320,7 +322,7 @@ def check_files():
 
 
 def verify_design():
-    """Verify design for E07 CPU plan."""
+    """Require the current method registry and configuration to match the design."""
     record = read_json(RUN)
     require(DESIGN, record["design_sha256"])
     for path, h in record["inputs"].items():
@@ -332,7 +334,7 @@ def verify_design():
 
 
 def prepare():
-    """Prepare input records for E07 CPU plan."""
+    """Create or validate the local CPU design without running inference."""
     assert __debug__ and C["threads"] == 8 and C["resolution"] == 256
     if RUN.exists():
         verify_design()

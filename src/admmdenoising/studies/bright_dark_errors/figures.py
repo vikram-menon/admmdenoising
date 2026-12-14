@@ -39,7 +39,7 @@ Y0, STEP = 162, 350
 
 
 def font(size, bold=False):
-    """Return font for E08 figures using findfont, FontProperties."""
+    """Resolve a scalable font for reproducible panel labels."""
     name = "segoeuib.ttf" if bold else "segoeui.ttf"
     path = Path("C:/Windows/Fonts") / name
     if not path.exists():
@@ -50,16 +50,17 @@ def font(size, bold=False):
 
 
 def text(draw, xy, value, size=20, bold=False, fill=INK, anchor="lt"):
-    """Process text for E08 figures."""
+    """Place a label at the requested anchor using the shared panel typography."""
     draw.text(xy, value, fill=fill, font=font(size, bold), anchor=anchor)
 
 
 def select(model, weight, effects):
-    """Select among the candidate configurations for E08 figures."""
+    """Choose fixed guided examples or rank scenes by weighted minus scalar error."""
     a, b = model + "/" + weight, model + "/scalar"
     parents = {
         r["group"]: float(r["q"]) for r in effects if r["candidate"] == a and r["baseline"] == b
     }
+    # Scene ID breaks exact ties so the chosen illustrations survive a change in row order.
     ordered = sorted(parents, key=lambda p: (parents[p], p))
     check(len(ordered) == 20, "Ranking parents")
     ranks = {p: i + 1 for i, p in enumerate(ordered)}
@@ -75,7 +76,7 @@ def select(model, weight, effects):
 
 
 def images(run, e, model, weight, rows):
-    """Return images for E08 figures using arrays.npz."""
+    """Load aligned predictions, observations and targets for the chosen case."""
     bundle, refs = load(e, run["scenes"])
     a = {"raw": bundle["beauty"]}
     path = ROOT6 / model / "locked" / e["case"] / "arrays.npz"
@@ -91,7 +92,7 @@ def images(run, e, model, weight, rows):
 
 
 def row_image(canvas, i, info, arrays, model, weight, entry, scene):
-    """Return row image for E08 figures using crop_box, digest."""
+    """Draw a matched crop row and record its source coordinates and pixel digests."""
     label, parent, rank, dq = info
     x, y, x0, y0, delta = crop_box(arrays["scalar"], arrays[weight], arrays["reference"], SIZE)
     ytop = Y0 + i * STEP
@@ -154,7 +155,7 @@ def row_image(canvas, i, info, arrays, model, weight, entry, scene):
 
 
 def main():
-    """Run the E08 figures workflow from the command line."""
+    """Build the comparison panels and save the case selection behind each row."""
     run = read_plan()
     effects = [
         r

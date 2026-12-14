@@ -36,12 +36,12 @@ CAP = 0.05
 
 @lru_cache(None)
 def font(n, bold=False):
-    """Return font for E11 figures using lru_cache."""
+    """Load the registered regular or bold font at the requested pixel size."""
     return ImageFont.truetype(str(FONTS[int(bold)]), n)
 
 
 def label(d, xy, text, size=22, fill=INK, bold=False, anchor="lm"):
-    """Process label for E11 figures."""
+    """Position a label with the panel's shared typography."""
     d.text(xy, text, fill=fill, font=font(size, bold), anchor=anchor)
 
 
@@ -55,6 +55,8 @@ def select(deltas):
         ("Worst", len(ordered) - 1),
     ):
         avg, case = ordered[i]
+        # Choose the fit closest to the case's average effect so one unusually successful seed
+        # cannot determine the example.
         s = min(SEEDS, key=lambda k: (abs(deltas[case][k] - avg), k))
         yield dict(
             rank=rank,
@@ -67,7 +69,7 @@ def select(deltas):
 
 
 def scene_plot(scene):
-    """Return scene plot for E11 figures using label."""
+    """Draw per-scene changes and retain the numeric coordinates behind the chart."""
     im = Image.new("RGB", (1640, 1270), PAPER)
     d = ImageDraw.Draw(im)
     label(d, (48, 55), "Where does the pooled loop reduce error?", 40, bold=True)
@@ -115,7 +117,7 @@ def scene_plot(scene):
         hi = max(1, int(np.ceil(max(diffs) / tick)))
 
         def pos(x):
-            """Return pos for E11 figures."""
+            """Map a measured effect onto the plot's horizontal scale."""
             return left + round(442 * (x / tick - lo) / (hi - lo))
 
         label(d, (left, 181), title, 26, bold=True)
@@ -148,12 +150,12 @@ def scene_plot(scene):
 
 
 def show(x):
-    """Return show for E11 figures using display_rgb."""
+    """Convert linear RGB to an eight-bit display image."""
     return Image.fromarray(np.rint(display_rgb(x) * 255).astype("uint8"))
 
 
 def heat(error):
-    """Return heat for E11 figures."""
+    """Map reconstruction error to the panel's fixed color scale."""
     a = np.clip(error / CAP, 0, 1)
     palette = np.array(
         [[10, 21, 38], [54, 52, 111], [162, 59, 104], [241, 111, 50], [255, 236, 151]]
@@ -163,7 +165,7 @@ def heat(error):
 
 
 def archive(r):
-    """Return archive for E11 figures using digest."""
+    """Recover an archived prediction from its recorded file and array key."""
     p = Path(r["prediction"])
     check(p, r["archive_sha256"])
     with np.load(p, allow_pickle=False) as f:
@@ -173,7 +175,7 @@ def archive(r):
 
 
 def crops(contrast, chosen, reader, lookup):
-    """Return crops for E11 figures using label, crop_box."""
+    """Render identical regions across each selected contrast and record crop details."""
     im = Image.new("RGB", (1440, 1460), PAPER)
     d = ImageDraw.Draw(im)
     name = "scalar ADMM" if contrast == "P-S" else "one pass"
@@ -252,7 +254,7 @@ def crops(contrast, chosen, reader, lookup):
 
 
 def generate(run, verify=False):
-    """Return generate for E11 figures using per-case.csv.gz, parents.png."""
+    """Build or verify the scene plot, matched crops and figure manifest."""
     h, v = load(run)
     out = path(run)
     reader = Reader(TEST)

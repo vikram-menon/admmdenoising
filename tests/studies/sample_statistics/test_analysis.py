@@ -16,14 +16,16 @@ from admmdenoising.studies.sample_statistics.oracle import oracle_maps
 
 
 class E03AnalysisTests(unittest.TestCase):
+    """Check which estimators can enter selection and how their controls are scored."""
+
     def setUp(self):
-        """Process setUp for test e03 analysis."""
+        """Load the protocol and estimator definitions shared by the synthetic comparisons."""
         self.cfg = read_json(Path("configs/protocols/sample_statistics.json"))
         self.est = read_json(Path(self.cfg["estimator_config"]))
         self.plan = dict(config=self.cfg, estimators=self.est)
 
     def test_matched_pairs_and_oracle_namespace(self):
-        """Check that matched pairs and oracle namespace."""
+        """Require reference-derived map sources to appear only in oracle comparisons."""
         selected = {sid: {"winner": "w0.5-c0.25", "alpha_w": 0.5} for sid in self.est["settings"]}
         for split in ("development", "legacy"):
             groups = defaultdict(dict)
@@ -47,7 +49,7 @@ class E03AnalysisTests(unittest.TestCase):
                     self.assertTrue(set(contrasts(section, method)) <= set(table))
 
     def test_cross_reference_scores_and_rank_histograms(self):
-        """Check that cross reference scores and rank histograms."""
+        """Check cross-reference scoring and exact donor histograms for rank controls."""
         y = np.arange(12, dtype=np.float32).reshape(3, 4, 1) * np.ones((1, 1, 3), np.float32)
         d = np.ones_like(y) * 2
         fire = penalty_map(scale(y[..., 0].astype(float)), 0.75, 0.9)
@@ -64,9 +66,11 @@ class E03AnalysisTests(unittest.TestCase):
         np.testing.assert_equal(y, target)
 
     def test_eligibility_and_numerical_tie_rule(self):
-        """Check that eligibility and numerical tie rule."""
+        """Exclude ineligible methods before applying the numerical tie rule."""
         names = {job[2] for job in design(self.plan, "development") if job[0] == "estimators"}
         stats = {n: dict(q=0.3, seconds=0.2, calls=3) for n in names}
+        # Give ineligible controls better scores than any selectable estimator. Only an explicit
+        # eligibility check can keep them out of the ranking.
         for n in (
             "direct",
             "split-advantage",

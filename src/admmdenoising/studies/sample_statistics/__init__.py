@@ -1,1 +1,1 @@
-"""Sample statistics (paper Section 5.1)."""
+"""Compare ray statistics, matched controls and reference-assisted penalty maps in Section 5.1."""

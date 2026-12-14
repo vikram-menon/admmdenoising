@@ -14,7 +14,7 @@ from admmdenoising.studies.penalty_tuning.stats import METRICS, Grid, bootstrap,
 
 
 def rows(split, methods):
-    """Yield rows for test e13 analysis."""
+    """Generate balanced observations with a known pooled advantage and fit-dependent counts."""
     n = 10 if split == DEV else 20
     for p, spp, rep, s, ref, k in product(range(n), (8, 32), (1, 2, 3), SEEDS, REFS, methods):
         parent = f"p{p:02d}"
@@ -45,14 +45,16 @@ def rows(split, methods):
 
 
 class Analysis(unittest.TestCase):
+    """Exercise the contrast registry and scene reductions using synthetic scores."""
+
     def test_bootstrap_pairing(self):
-        """Check that bootstrap pairing."""
+        """Compare weighted scene resampling against explicit paired draws."""
         a = np.arange(10, dtype=float)
         idx = np.random.default_rng(74013).choice(10, (10000, 10))
         np.testing.assert_allclose(bootstrap(10) @ a, a[idx].mean(1), rtol=1e-13)
 
     def test_assignment_deduplication(self):
-        """Check that assignment deduplication."""
+        """Merge aliases with identical per-scene choices and preserve identity contrasts."""
         grid = Grid(DEV, SETTINGS, rows(DEV, SETTINGS))
         sel = selections(rows(DEV, SETTINGS))
         contrasts = Contrasts(DEV, grid.parents, selection=sel)
@@ -63,7 +65,7 @@ class Analysis(unittest.TestCase):
         self.assertEqual(sel["grids"]["dense"]["full"]["decisions"]["S"]["rho"], "0.03125")
 
     def test_transfer_balanced_counts(self):
-        """Check that transfer balanced counts."""
+        """Keep test cases balanced when reducing fit scores and event counts."""
         for r in ("0.4", "0.5"):
             spec = plan_roles("0.4", r)
             g = Grid(TEST, spec["settings"], rows(TEST, spec["settings"]))
@@ -81,8 +83,9 @@ class Analysis(unittest.TestCase):
             self.assertEqual(len({v["parent"] for v in parents}), 20)
 
     def test_balanced_seed_omission(self):
-        """Check that balanced seed omission."""
+        """Refit the optimum after excluding a training seed from every scene."""
         data = list(rows(DEV, SETTINGS))
+        # Give one fit a unique preference so the optimum must change when that fit is removed.
         for r in data:
             if r["training_seed"] == 62027 and r["arm"] == "P@0.25":
                 r["q"] = 0.1
@@ -92,7 +95,7 @@ class Analysis(unittest.TestCase):
         self.assertEqual(d["omissions"]["62027"]["observations_per_setting"], 120)
 
     def test_lower_median_and_fit_ties(self):
-        """Check that lower median and fit ties."""
+        """Select the lower median case and lowest-numbered equally close fit."""
         z = {
             (str(p), s, k): {"q": 1.0 + (p if k == "P" else 0)}
             for p, s, k in product(range(6), SEEDS, "PS")

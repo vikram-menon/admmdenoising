@@ -61,7 +61,7 @@ SOLVER = {"single": "O", "scalar": "S", "firefly": "F", "pooled": "P"}
 
 
 def documentation():
-    """Return documentation for E12 dev using closeout.json."""
+    """Verify the protocol passages inherited from the training supplement."""
     expected = read_json(SUP / "closeout.json")["documentation"]["sections"]
     verified = {}
     for name, h in expected.items():
@@ -93,7 +93,7 @@ def documentation():
 
 
 def membership(rows, split):
-    """Return membership for E12 dev using inventory.csv, manifest.json."""
+    """Check scene, repeat and sampling coverage for the declared split."""
     check(split in ROLES and len(rows) == CFG["expected"][split]["cases"], split)
     verify(V5 / "inventory.csv", CFG["inventory"])
     inventory = {r["id"]: r for r in read_rows(V5 / "inventory.csv") if r["split"] == split}
@@ -144,7 +144,7 @@ def membership(rows, split):
 
 
 def audit_sources():
-    """Return rows, models for E12 dev."""
+    """Authenticate the earlier development evidence used for cached controls."""
     seal = verify(SUP / "closeout.json", CFG["E09s"])
     files = read_json(SUP / "closeout.json")["hashes"]
     check(len(files) == 115, "E09s seal")
@@ -224,7 +224,7 @@ def audit_sources():
 
 
 def plan():
-    """Build the execution plan for E12 dev."""
+    """Record the development inventory and split-specific roles before execution."""
     stats = progress("E12 initialization")
     check_roles(ROLES[TEST], comparisons(TEST))
     rows, models, provenance = audit_sources()
@@ -275,8 +275,10 @@ def plan():
 
 
 class Development:
+    """Provide verified training-study controls for development observations."""
+
     def __init__(self, run):
-        """Initialize Development with run."""
+        """Index direct and half-penalty predictions by the development case keys."""
         self.cases = run["entries"]
         self.models = run["models"]
         self.assets = read_json(SUP / "preflight.json")["cases"]
@@ -301,14 +303,14 @@ class Development:
         )
 
     def load(self, e):
-        """Load the requested data for E12 dev."""
+        """Load only observations on this run's development list."""
         check(e in self.cases and e["split"] == DEV, "Dev allowlist")
         b = load(e, DEV)
         check(digest(b["beauty"]) == self.assets[e["case"]]["raw"], e["case"])
         return b
 
     def targets(self, e):
-        """Return targets for E12 dev using targets, digest."""
+        """Read independent scoring references for a permitted development entry."""
         check(e in self.cases and e["split"] == DEV, "Dev references")
         t = targets(e, DEV)
         check(
@@ -318,7 +320,7 @@ class Development:
         return t
 
     def cached(self, e, seed, parity=False):
-        """Return cached for E12 dev using receipt.json, predictions.npz."""
+        """Check prior receipts and recover predictions for one paired training seed."""
         from admmdenoising.studies.intermediate_training.sweep_cpu import directory, read_job
 
         check(e in self.cases and seed in SEEDS, "Dev cache allowlist")
@@ -331,6 +333,8 @@ class Development:
         dest = directory(e, tag, 0.5, False)
         signed = verify(dest / "receipt.json", self.block["receipts"][case + "/" + tag])
         _, rec, loops = read_job(e, tag, 0.5, False, self.block["plan"])
+        # Direct calls and iterative outputs come from different archives. Pair them only when they
+        # share the checkpoint and all scoring targets.
         t = self.assets[case]["references"]
         check(
             orig["target_sha256"] == rec["target_sha256"] == t

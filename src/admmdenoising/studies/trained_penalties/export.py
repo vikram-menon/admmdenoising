@@ -46,7 +46,7 @@ from .sources import (
 
 
 def equal(x, y):
-    """Return equal for E11 export."""
+    """Compare archived and exported field representations."""
     if x is None:
         return y in (None, "")
     if isinstance(x, (bool, int)):
@@ -96,7 +96,7 @@ def independent(y, z, t):
 
 
 def init(run):
-    """Process init for E11 export."""
+    """Bind the verification worker to the recorded test case order."""
     global H, V, READER
     cv2.setNumThreads(1)
     H, V = load(run)
@@ -105,7 +105,7 @@ def init(run):
 
 
 def audit(i):
-    """Return meta, largest for E11 export."""
+    """Reopen one case and assess the saved scores against the independent calculation."""
     e = V["cases"][i]
     rec, images = restore(V, H, e)
     b = READER.load(e)
@@ -169,7 +169,7 @@ def audit(i):
 
 
 def pilot_checks(v, h, prod):
-    """Return checks, exact, max_abs, max_rms for E11 export."""
+    """Verify pilot replay evidence and its relationship to production work."""
     p = path(v["run"]) / "pilot.json"
     check(p, prod["pilot"])
     a = read(p)
@@ -197,7 +197,7 @@ def pilot_checks(v, h, prod):
 
 
 def export_rows(v, e, meta, scores, targets, old_rows):
-    """Export rows for E11 export."""
+    """Flatten a case into linked prediction, reuse and iteration records."""
     per_case, reuse, traces = [], [], []
     for arm in C["expected_images"]:
         for s in SEEDS if C["expected_images"][arm] == 360 else [None]:
@@ -263,14 +263,14 @@ class Tables:
     """Atomic CSV export, or compare the same stream cell by cell on offline replay."""
 
     def __init__(self, out, verify):
-        """Initialize Tables with out, verify."""
+        """Track the destination, open files and whether to compare or write rows."""
         self.out, self.verify = out, verify
         self.stack = ExitStack()
         self.files = {}
         self.counts = Counter()
 
     def add(self, name, data):
-        """Append an entry for E11 export."""
+        """Stream records into a new table or check them against the published rows."""
         p = self.out / name
         if name not in self.files:
             fields = list(dict.fromkeys(k for r in data for k in r))
@@ -298,18 +298,20 @@ class Tables:
         self.counts[name] += len(data)
 
     def finish(self):
-        """Finalize the recorded outputs for E11 export."""
+        """Close the table streams and complete the export or comparison."""
         self.stack.close()
         for name, (_, f) in self.files.items():
             p = self.out / name
             if self.verify:
+                # Reading exactly the expected rows would miss a stale suffix from a previous
+                # export. Require end of file as well.
                 assert next(f, None) is None
             else:
                 p.with_suffix(p.suffix + ".tmp").replace(p)
 
 
 def export(run, verify=False):
-    """Return export for E11 export using production.json, receipt.json."""
+    """Audit case archives and assemble or verify the full evidence tables."""
     start = time.perf_counter()
     h, v = load(run)
     out = path(run)

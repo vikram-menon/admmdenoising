@@ -21,8 +21,10 @@ from admmdenoising.studies.rendering_cost.worker import Stats, diagnostics, solv
 
 
 class TimingContracts(unittest.TestCase):
+    """Verify timing-worker behavior independently of remote hardware."""
+
     def test_matrix_and_order(self):
-        """Check that matrix and order."""
+        """Require the complete method matrix and repeatable interleaving."""
         m = roster()
         self.assertEqual(len(m), 35)
         self.assertEqual(sum(v["solver"] == "single" for v in m.values()), 12)
@@ -43,7 +45,7 @@ class TimingContracts(unittest.TestCase):
         self.assertTrue(all(len(b["jobs"]) == 117 for b in blocks[:10]))
 
     def test_seeds_and_guard(self):
-        """Check that seeds and guard."""
+        """Check acquisition seed assignments and reject unauthorized scene requests."""
         rec = audit_recipe(read_json(E05 / "split-seeds.json"))
         draws = draw_plan(rec)
         fixed = corrected_draws(draws)
@@ -60,7 +62,7 @@ class TimingContracts(unittest.TestCase):
             draw_plan({"forbidden": {"split": "test-v2"}})
 
     def test_streaming(self):
-        """Check that streaming."""
+        """Match streaming sample statistics to full-stack maps at fixed conditioning."""
         rng = np.random.default_rng(74007)
         for s in (8, 32):
             rgb = rng.uniform(size=(s, 24, 32, 3)).astype("f")
@@ -77,6 +79,8 @@ class TimingContracts(unittest.TestCase):
             for a in rgb:
                 st.add(a)
             self.assertTrue(np.array_equal(st.total / s, rgb.mean(0, dtype=float)))
+            # Use the full sample stack as an independent reference
+            # for the worker's streaming moments.
             full = sample_scores(rgb, **guides, brightness_floor=0.01)
             maps = st.maps(guides)
             np.testing.assert_allclose(maps["firefly"], full["firefly"], rtol=0, atol=2e-6)
@@ -89,11 +93,11 @@ class TimingContracts(unittest.TestCase):
             self.assertGreater(w.min(), 0)
 
     def test_solver_and_calls(self):
-        """Check that solver and calls."""
+        """Count every scheduled call even when the denoiser input stays constant."""
         y = np.random.default_rng(7).uniform(size=(16, 16, 3)).astype("f")
 
         def D(v):
-            """Return D for test e07."""
+            """Use an affine response to distinguish repeated calls from repeated inputs."""
             return 0.78 * v + 0.02
 
         for rho in (1, 0.75, 0.125):

@@ -17,7 +17,7 @@ from admmdenoising.studies.rendering_cost import worker as w
 
 
 def scene(rec, guided):
-    """Return scene for E10 worker using build, sha256."""
+    """Build the requested guided or color-only scene after checking asset digests."""
     for part in rec.get("parts", []):
         assert sha256(Path(part["file"])) == part["hash"]
     spec = build(w.mi, rec, ".")
@@ -43,7 +43,7 @@ def scene(rec, guided):
 
 
 def quality(start, doc, hw, plan):
-    """Process quality for E10 worker using Optix, denoise."""
+    """Run quality inference on staged observations without access to targets."""
     records = []
     images = {}
     for item in doc["items"][start : start + 20]:
@@ -92,7 +92,7 @@ def quality(start, doc, hw, plan):
 
 
 def benchmark(block, doc, hw, plan):
-    """Process benchmark for E10 worker using scene."""
+    """Execute the interleaved timing schedule for a single parent scene."""
     pid = block["parent"]
     name = block["id"]
     methods = plan["methods"]
@@ -105,7 +105,7 @@ def benchmark(block, doc, hw, plan):
     cold = time.perf_counter() - tick
 
     def call(k, r):
-        """Return call for E10 worker."""
+        """Measure one scheduled configuration within the worker deadline."""
         assert time.time() < plan["cutoff"]
         m = methods[k]
         ids = plan["seeds"][pid][str(m["spp"]) + "-" + str(r)][m["mode"]]
@@ -125,6 +125,8 @@ def benchmark(block, doc, hw, plan):
             w.progress(block=name, measuring=order, key=key)
         info, values, traces = call(key, r)
         row = dict(key=key, render_repeat=r, rep=rep, order=order, trace=traces, **info)
+        # Retain pixels from the first timing repetition for each independent render. Later
+        # repetitions check stability against those pixels.
         if rep == 1:
             assert (key, r) not in seen
             seen[key, r] = row
@@ -170,7 +172,7 @@ def benchmark(block, doc, hw, plan):
 
 
 def main():
-    """Run the E10 worker workflow from the command line."""
+    """Validate the supplied design and lock before starting remote work."""
     assert __debug__
     doc = read_json(Path("upload-index.json"))
     plan = read_json(Path("design.json"))

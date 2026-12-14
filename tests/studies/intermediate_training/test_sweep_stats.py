@@ -21,14 +21,16 @@ from admmdenoising.studies.pooled_variance.maps import Maps
 
 
 class SupplementTests(unittest.TestCase):
+    """Exercise the development grid independently of the original numerical results."""
+
     def test_reference_free(self):
-        """Check that reference free."""
+        """Keep scoring references out of the CPU inference interface."""
         self.assertEqual(
             list(inspect.signature(infer).parameters), ["y", "nets", "firsts", "maps", "shuffled"]
         )
 
     def test_folds_and_nested_exclusion(self):
-        """Check that folds and nested exclusion."""
+        """Exclude both the outer omission and the current withheld scene before fitting."""
         g = Grid.__new__(Grid)
         g.parents = list("abcdefghij")
         g.centers = [0.125, 0.5, 0.75]
@@ -59,7 +61,7 @@ class SupplementTests(unittest.TestCase):
             self.assertNotIn("62026", row["training_seeds"])
 
     def test_ratio_of_means_and_interaction(self):
-        """Check that ratio of means and interaction."""
+        """Compute gain from group means and compare the two loop benefits."""
         v = np.array([[0.8, 0.08], [0.6, 0.06], [1.0, 0.4], [0.5, 0.1]])
         np.testing.assert_allclose(effects(v), [0.3, 0.28, 25.0, 50.0])
         np.testing.assert_allclose(effects(v), value(v))
@@ -69,12 +71,14 @@ class SupplementTests(unittest.TestCase):
         np.testing.assert_allclose(boot(x), np.quantile(expected, [0.025, 0.975], axis=0))
 
     def test_balance_and_counts(self):
-        """Check that balance and counts."""
+        """Preserve equal scene weights and count distinct observations."""
         x = np.ones((3, 10, 2, 3, len(FIELDS)))
         x[:, :, 1] *= 3
         for i in range(3):
             x[i, ..., FIELDS.index("new_pos")] = i
         x[..., FIELDS.index("eligible_new_pos")] = 5
+        # The three fits predict the same 60 observations. Their mean count is one event per frame,
+        # giving a total of 60.
         y = x.mean(0)
         z = metrics(mean_spp(y, "both").mean(0) * scale(60))
         self.assertEqual(z["q"], 2)
@@ -83,7 +87,7 @@ class SupplementTests(unittest.TestCase):
         self.assertEqual(mean_spp(y, "32")[0, 0], 3)
 
     def test_no_unit_in_optimization(self):
-        """Check that no unit in optimization."""
+        """Keep the unit-penalty historical control outside the optimization grid."""
         self.assertEqual(CENTERS, [0.125, 0.75, 0.5])
         self.assertEqual(len(roster(CENTERS, False)), 380)
         self.assertEqual(len(roster(CENTERS, True)), 383)
@@ -91,7 +95,7 @@ class SupplementTests(unittest.TestCase):
         self.assertFalse(any("oldP" in str(c.terms) for c in roster(CENTERS, True)))
 
     def test_shuffling_holds_c_and_histogram(self):
-        """Check that shuffling holds c and histogram."""
+        """Move penalties without changing their histogram or the denoiser noise field."""
         rng = np.random.default_rng(10)
         samples = rng.random((8, 16, 24, 3), dtype=np.float32)
         maps = Maps({"samples": samples}, need_pool=False)
@@ -104,7 +108,7 @@ class SupplementTests(unittest.TestCase):
             self.assertFalse(np.array_equal(z, w))
 
     def test_artifact_oppositions(self):
-        """Check that artifact oppositions."""
+        """Flag artifact changes that oppose an apparent error improvement."""
         v = np.ones((2, len(FIELDS)))
         for k in ("q", "persistent_pos", "psnr_db"):
             v[1, FIELDS.index(k)] = 0.75

@@ -33,7 +33,7 @@ RECEIPTS = OUT / "receipts"
 
 
 def check_plan():
-    """Return key, plan for E07 blocks."""
+    """Require the active session to match the locked timing plan."""
     key = require(LOCK, read_json(OUT / "execution-plan-sha256.json")["sha256"])
     plan = read_json(LOCK)
     require(SPEC, plan["design_sha256"])
@@ -44,7 +44,7 @@ def check_plan():
 
 
 def verify(path, block):
-    """Return outputs, timed, arrays, pairs, duration and related fields for E07 blocks."""
+    """Check a returned measurement block against its scene and planned trials."""
     key, plan, spec = check_plan()
     data, images = unpack(path)
     assert data["name"] == block["id"] and data["parent"] == block["parent"]
@@ -128,7 +128,7 @@ def verify(path, block):
 
 
 def record(t, block, item):
-    """Process record for E07 blocks using retrieve, verify."""
+    """Bind an accepted block to its local export and completion receipt."""
     id = block["id"]
     tick = time.monotonic()
     assert item["file"] == id + ".npz"
@@ -158,7 +158,7 @@ def record(t, block, item):
 
 
 def forecast(plan, spec):
-    """Return forecast for E07 blocks using checkpoint, write_json."""
+    """Estimate remaining measurement work from completed blocks."""
     rates = {}
     done = {}
     for p in RECEIPTS.glob("*.json"):
@@ -187,7 +187,7 @@ def forecast(plan, spec):
 
 
 def operate(t, action):
-    """Process operate for E07 blocks using check_plan, read_json."""
+    """Dispatch the next eligible priority group and verify returned exports."""
     key, plan, spec = check_plan()
     all_blocks = spec["blocks"]
     wanted = action.removeprefix("run-")
@@ -203,6 +203,8 @@ def operate(t, action):
         todo = [
             b
             for b in all_blocks
+            # A receipt marks the complete block as accepted. Partial
+            # exports must not advance the queue.
             if b["stage"] == stage and not (RECEIPTS / (b["id"] + ".json")).exists()
         ]
         if not todo:

@@ -9,7 +9,7 @@ from admmdenoising.core.weights import LUMA
 
 
 def save_csv(path, rows):
-    """Save csv for E05 metrics."""
+    """Write score records under a common column schema."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".pending")
@@ -24,12 +24,14 @@ def save_csv(path, rows):
 
 
 def rms(a):
-    """Return rms for E05 metrics."""
+    """Return RMS for a populated region and leave empty regions undefined."""
     return float(np.sqrt(np.mean(np.square(a, dtype=float)))) if a.size else None
 
 
 def hdr(y, t):
-    """Return stats, masks for E05 metrics."""
+    """Identify high-radiance regions in the observation and target."""
+    # The HDR transform clips channels individually. A single saturated channel matters even if
+    # luminance remains below the white point.
     raw = y.max(-1) > 4
     target = t.max(-1) > 4
     lum = t @ LUMA
@@ -54,7 +56,7 @@ def hdr(y, t):
 
 
 def hdr_errors(delta, masks):
-    """Return hdr errors for E05 metrics."""
+    """Measure prediction error within each fixed HDR mask."""
     sq = np.square(delta).mean(-1)
     return {
         k + "_rgb_rmse": float(np.sqrt(sq[v].mean())) if v.any() else None for k, v in masks.items()
@@ -62,7 +64,7 @@ def hdr_errors(delta, masks):
 
 
 def observation(bundle, targets):
-    """Yield observation for E05 metrics using shadows."""
+    """Prepare shared scoring masks and reference data for one noisy observation."""
     from admmdenoising.studies.sample_statistics.metrics import shadows
 
     depth = bundle["depth"]
@@ -121,7 +123,7 @@ def observation(bundle, targets):
 
 
 def measure(ev, image, changed=None):
-    """Measure the selected case for E05 metrics."""
+    """Compute linear, regional and HDR errors with optional preprocessing changes."""
     delta = image - ev["t"]
     err = delta @ LUMA
     rgb = rms(delta)

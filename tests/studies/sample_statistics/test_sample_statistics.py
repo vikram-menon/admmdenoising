@@ -30,13 +30,15 @@ from admmdenoising.studies.sample_statistics.run import read_case, write_case
 
 
 class E03Tests(unittest.TestCase):
+    """Test per-pixel estimators and their integration with solver continuation."""
+
     def setUp(self):
-        """Process setUp for test e03."""
+        """Prepare reproducible sample arrays and experiment settings."""
         self.cfg = read_json(Path("configs/protocols/sample_estimators.json"))
         self.rng = np.random.default_rng(74003)
 
     def test_exact_matrix(self):
-        """Check that exact matrix."""
+        """Check the exact number and membership of scheduled comparison cells."""
         plan = {
             "config": read_json(Path("configs/protocols/sample_statistics.json")),
             "estimators": self.cfg,
@@ -52,7 +54,7 @@ class E03Tests(unittest.TestCase):
             self.assertEqual(sum(j[5] == k + 2 for j in part), 2)
 
     def test_concentration_identity_and_limits(self):
-        """Check that concentration identity and limits."""
+        """Verify concentration identities for uniform and highly uneven contributions."""
         l = np.array(
             [[10, 10, 0, 0, 0, 0, 0, 0], [10, 2, 2, 2, 1, 1, 1, 1], [1] * 8, [1] + [0] * 7, [0] * 8]
         ).T
@@ -65,7 +67,7 @@ class E03Tests(unittest.TestCase):
         np.testing.assert_equal(scale(np.zeros(4)), np.zeros(4))
 
     def test_geometry_hole_edge_and_border(self):
-        """Check that geometry hole edge and border."""
+        """Prevent incompatible geometry and image borders from supplying false neighbors."""
         m = np.ones((7, 7))
         m[3, 3] = 0
         n = np.zeros((*m.shape, 3))
@@ -81,7 +83,7 @@ class E03Tests(unittest.TestCase):
         self.assertEqual(deficit(m, n, z, a)[1][3, 3], 0)
 
     def test_ties_histograms_and_zero_support(self):
-        """Check that ties histograms and zero support."""
+        """Check ranked placement under ties and maps with no positive support."""
         f = np.array([[0, 0, 0, 0.5], [0, 0.5, 0.5, 0.5]])
         self.assertFalse(sparse(f, 0.1)[0].any())
         hist = penalty_map(f, 0.75, 0.9)
@@ -99,7 +101,7 @@ class E03Tests(unittest.TestCase):
                 np.testing.assert_equal(w, weights["scalar"][0])
 
     def test_signed_then_clip_swap_and_isolation(self):
-        """Check that signed then clip swap and isolation."""
+        """Combine signed gains before clipping and isolate the two sample halves."""
         a = np.zeros((2, 2, 3))
         b = a + 1
         u, v, pos = split_gains(a, b, b, a + 2)
@@ -109,7 +111,7 @@ class E03Tests(unittest.TestCase):
         samples = self.rng.random((8, 2, 2, 3), dtype=np.float32)
 
         def half(stack):
-            """Return half for test e03."""
+            """Denoise only the supplied sample subset using the mocked RGB filter."""
             return predict_half(stack, "oidn", None, None, None, None)
 
         from unittest.mock import patch
@@ -117,12 +119,14 @@ class E03Tests(unittest.TestCase):
         with patch("admmdenoising.studies.sample_statistics.maps.RGBFilter") as adapter:
             adapter.return_value.__enter__.return_value.side_effect = lambda x: x * 0.7
             _, d = half(samples[i])
+            # Perturb only the opposite half. Its rays must have no
+            # influence on the first half's prediction.
             samples[j] *= 10
             np.testing.assert_equal(d, half(samples[i])[1])
             np.testing.assert_equal(adapter.call_args.args, (None, (2, 2, 3)))
 
     def test_reuse_fixed_c_and_call_counts(self):
-        """Check that reuse fixed c and call counts."""
+        """Use one first call for several prefixes while holding conditioning fixed."""
         y = self.rng.random((6, 6, 3), dtype=np.float32)
         f = self.rng.random((6, 6))
         c, _ = condition(f, "positive", 15)
@@ -131,7 +135,7 @@ class E03Tests(unittest.TestCase):
             seen = []
 
             def denoise(v):
-                """Apply the configured denoiser for test e03."""
+                """Record each noise-field digest and return a conditioning-dependent prediction."""
                 seen.append(digest(c))
                 return v * 0.8 + c[..., None]
 
@@ -146,7 +150,7 @@ class E03Tests(unittest.TestCase):
             self.assertAlmostEqual(condition(f, name, 15)[1]["packed_mean"], 15 / 255, 7)
 
     def test_reference_exclusion_and_resume_validation(self):
-        """Check that reference exclusion and resume validation."""
+        """Keep references out of inference and reject inconsistent cached case metadata."""
         for fn in (low_spp, response, estimator_weights, predict_half):
             self.assertFalse(
                 {"reference", "target", "references"}.intersection(inspect.signature(fn).parameters)

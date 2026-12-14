@@ -75,6 +75,7 @@ def check_locked_results():
         p[name] = float(np.mean(np.abs(sums) >= abs(sums[0])))
         assert p[name] == tests.at[name, "p_exact"]
     assert tests.at["e", "status"] == "deferred" and tests.at["e", "p_for_holm"] == 1
+    # Keep the deferred endpoint in the six-test family when applying Holm's correction.
     secondary = pd.Series({**p, "e": 1.0}).drop("primary").sort_values()
     adjusted = (secondary * np.arange(6, 0, -1)).cummax().clip(upper=1).drop("e")
     np.testing.assert_allclose(adjusted, tests.loc[adjusted.index, "p_holm"], rtol=0, atol=1e-14)
@@ -190,6 +191,8 @@ def check_rendering_error(assets):
                 refs.append(z["beauty"].astype(float))
         a, b = refs
         t = (a + b) / 2
+        # For independent references, the difference and sum have equal variance. Halving the sum
+        # divides its variance by four.
         ref_noise = np.mean((a - b) ** 2) / 4
         for (spp, group), repeats in rows.groupby(["spp", "group"]):
             assert sorted(repeats["repeat"]) == [1, 2, 3]
@@ -207,6 +210,8 @@ def check_rendering_error(assets):
             x = np.stack(images)
             xbar = x.mean(axis=0)
             v = x.var(axis=0, ddof=1).mean()
+            # The mean of three independent predictions still contributes one third of their
+            # variance. Cross-products of distinct repeats below provide a separate check.
             bias2 = np.mean((xbar - a) * (xbar - b)) - v / 3
             cross = np.mean(
                 [

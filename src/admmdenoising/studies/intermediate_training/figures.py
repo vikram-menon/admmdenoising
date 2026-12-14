@@ -53,7 +53,7 @@ plt.rcParams.update(
 
 
 def finish(fig, name):
-    """Finalize the recorded outputs for E09 figures."""
+    """Save the figure and return its dimensions and digest."""
     out = REPORT / (name + ".png")
     tmp = ART / (name + "-plot.png")
     fig.savefig(tmp, dpi=150, metadata={"Software": "E09 paired analysis"})
@@ -69,7 +69,7 @@ def finish(fig, name):
 
 
 def raw_plot():
-    """Return raw plot for E09 figures using raw-only-parents.csv, receipt.json."""
+    """Compare paired seeds under the raw-only training condition."""
     dev = entries("dev-v2")
     names = sorted({e["parent"] for e in dev})
     z = []
@@ -182,7 +182,7 @@ def raw_plot():
 
 
 def loops_plot():
-    """Return loops plot for E09 figures using effects.csv, artifact-effects.csv."""
+    """Show how iteration changes error within each trained model."""
     effects = {
         r["contrast"]: r
         for r in read_rows(REPORT / "effects.csv")
@@ -276,7 +276,7 @@ def loops_plot():
 
 
 def training_plot():
-    """Return training plot for E09 figures using losses.csv.gz."""
+    """Plot per-update training losses from the recorded optimization traces."""
     values = {}
     for r in read_rows(REPORT / "losses.csv.gz"):
         k = r["distribution"], r["conditioning"], int(r["training_seed"])
@@ -295,6 +295,8 @@ def training_plot():
     fig.text(0.052, 0.83, "Encoded L1 loss during the 1,000 fixed updates", weight="bold", size=19)
     for ax, d, title in zip(axes, CFG["distributions"], ["Raw-only", "Mixed inputs"]):
         for arm, col in zip(CFG["arms"], [INK, BURNT]):
+            # Average consecutive blocks of 50 updates within each
+            # seed before comparing training curves.
             ys = np.array([values[d, arm, s] for s in CFG["seeds"]]).reshape(3, 20, 50).mean(2)
             x = np.arange(50, 1001, 50)
             ax.fill_between(x, ys.min(0), ys.max(0), color=col, alpha=0.105, lw=0)

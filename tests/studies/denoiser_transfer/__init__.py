@@ -1,1 +1,1 @@
-"""Tests for denoiser transfer (paper Section 5.2)."""
+"""Check matched denoiser controls, device isolation and transfer statistics."""

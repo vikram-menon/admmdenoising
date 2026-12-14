@@ -42,7 +42,7 @@ FAMILIES = {
 
 
 def compare_heatmap(rows):
-    """Compare heatmap for E05 digest."""
+    """Compare audit family effects at each fixed iteration and sampling budget."""
     blocks = [(m, k, s) for m in MODES for k in (2, 8) for s in (8, 32)]
     rows = {
         (v["unit"], v["contrast"], int(v["spp"])): v
@@ -127,9 +127,11 @@ def compare_heatmap(rows):
 
 
 def main():
-    """Run the E05 digest workflow from the command line."""
+    """Condense the verified registry and score tables into readable comparisons."""
     OUT.mkdir(exist_ok=True)
     registry = read_json(REPORT / "method-registry.json")
+    # Use the registry frozen at selection time so the audit
+    # summary cannot silently substitute another method.
     assert registry == read_json(REPORT / "selection.json")["registry"]
     aliases = registry["aliases"]
     means = {}
@@ -203,7 +205,7 @@ def main():
         assert len(rows) == 3
 
         def mean(k):
-            """Return mean for E05 digest."""
+            """Average one reported field within the current group."""
             return float(np.mean([float(v[k]) for v in rows]))
 
         point = dict(
@@ -225,7 +227,7 @@ def main():
     for (split, spp, label), rows in groups.items():
 
         def rank(field):
-            """Return rank for E05 digest using spearmanr."""
+            """Measure rank association between a scene diagnostic and the paired error change."""
             x = [r[field] for r in rows]
             if len(set(x)) < 2:
                 return None

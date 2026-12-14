@@ -1,1 +1,1 @@
-"""Tests for separate penalty tuning (paper Section 7.4)."""
+"""Check separate penalty selection, fold isolation and the exact transfer workload."""

@@ -23,7 +23,7 @@ from .score import read_table
 
 
 def links(paths):
-    """Return links for E03 verify."""
+    """Check local report links and Markdown section anchors."""
     checked = 0
     for file in paths:
         content = file.read_text(encoding="utf-8")
@@ -43,7 +43,7 @@ def links(paths):
 
 
 def check_estimator_controls(rep, plan):
-    """Check estimator controls for E03 verify."""
+    """Validate split-sample evidence and matched estimator controls."""
     est = rep / "estimators"
     checks = Counter()
     for r in read_table(est / "split-checks.csv"):
@@ -84,7 +84,7 @@ def check_estimator_controls(rep, plan):
 
 def alias_check(art, audit):
     # The original scorer and one stand-alone legacy audit are optional on a fresh run.
-    """Return alias check for E03 verify using receipt.json."""
+    """Check shared score receipts against the original archived evidence."""
     count = 0
     for case in audit["score_receipts"]:
         for source in ("scores", "legacy-audit"):
@@ -129,7 +129,7 @@ def overlap(rep):
 
 
 def summary_check(root):
-    """Return overall_summary_checks, unique_traces_in_file, max_clip, max_negative_input, max_above_white for E03 verify."""
+    """Recompute summary measurements from the individual observation rows."""
     grouped = defaultdict(list)
     for r in read_table(root / "per-case.csv"):
         assert (
@@ -183,7 +183,7 @@ def summary_check(root):
 
 
 def main():
-    """Run the E03 verify workflow from the command line."""
+    """Audit cross-section identities, documentation and final evidence digests."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run-id", required=True)
     args = parser.parse_args()
@@ -207,6 +207,8 @@ def main():
         require_hash(p, entry["sha256"])
         with Image.open(p) as image:
             image.verify()
+    # An unfinished scoring job could leave a mixture of old
+    # and new receipts, even if all expected files exist.
     assert not (art / "running.lock").exists() and len(audit["score_receipts"]) == 30
     for case, digest in audit["score_receipts"].items():
         require_hash(art / "scores-v2" / case / "receipt.json", digest)

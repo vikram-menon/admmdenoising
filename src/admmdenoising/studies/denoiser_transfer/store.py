@@ -33,7 +33,7 @@ from .plan import (
 
 @lru_cache(None)
 def previous(stage):
-    """Return data, by_key for E06 store."""
+    """Verify the earlier stage receipts and their link to the E05 lock."""
     data = read_json(PREV / (stage + "-receipts.json"))
     plan = PREV / (stage + "-plan.json")
     require(plan, data["plan_sha256"])
@@ -118,7 +118,7 @@ def saved(e, bundle, maps, pending, model, stages):
 
 
 def output_rows(e, bundle, maps, methods, resources, model, stage):
-    """Process output rows for E06 store using saved, predict."""
+    """Reuse verified outputs first and compute only the missing methods."""
     pending = {m["method"]: m for m in methods}
     assert len(pending) == len(methods)
     sources = []
@@ -126,6 +126,8 @@ def output_rows(e, bundle, maps, methods, resources, model, stage):
         sources = ["direct", "grid", "boundary"]
         sources = [s for s in sources if (REPORT / "stages" / f"{model}-{s}.json").exists()]
     sources.append("audit" if e["split"] == AUDIT else "development")
+    # Each accepted cache hit removes a method from pending. The remaining entries require a fresh
+    # prediction on this observation.
     yield from saved(e, bundle, maps, pending, model, sources)
     # All E05-only controls (including repeats and blends) must have pilot parity.
     legacy = [m for m in pending.values() if m["solver"] in ("repeat", "blend")]
@@ -140,7 +142,7 @@ def output_rows(e, bundle, maps, methods, resources, model, stage):
 
 
 def score(ev, image, changed):
-    """Compute evaluation metrics for E06 store."""
+    """Combine image errors and preprocessing diagnostics for the case ledger."""
     metrics, hdr = measure(ev, image, changed)
     return {
         **{
@@ -178,7 +180,7 @@ def score(ev, image, changed):
 
 
 def process(resources, model, stage, methods, e, plan_hash):
-    """Return process for E06 store using receipt.json."""
+    """Resume a valid case or publish predictions, scores and a final receipt."""
     if e["split"] == AUDIT:
         verify_lock()
     folder = ART / model / stage / e["case"]

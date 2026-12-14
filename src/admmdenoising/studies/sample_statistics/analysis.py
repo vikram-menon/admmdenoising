@@ -12,14 +12,14 @@ class CsvSink:
     """Stream large result sets to an atomic target."""
 
     def __init__(self, path):
-        """Initialize CsvSink with path."""
+        """Prepare a temporary output stream for this result table."""
         self.path = path
         self.temp = path.with_suffix(".tmp")
         self.out = self.temp.open("w", encoding="utf-8", newline="")
         self.count = 0
 
     def add(self, row):
-        """Append an entry for E03 analysis."""
+        """Use the first record to establish column order and count appended cases."""
         if not self.count:
             self.writer = csv.DictWriter(self.out, list(row), lineterminator="\n")
             self.writer.writeheader()
@@ -27,7 +27,7 @@ class CsvSink:
         self.count += 1
 
     def finish(self):
-        """Finalize the recorded outputs for E03 analysis."""
+        """Publish the completed CSV and report its row count."""
         self.out.close()
         self.temp.replace(self.path)
         return self.count
@@ -63,18 +63,18 @@ REGIONAL = (
 
 
 def take(row, *columns):
-    """Return take for E03 analysis."""
+    """Select the columns required for a comparison record."""
     return {k: row[k] for k in columns}
 
 
 def sign(delta):
-    """Return sign for E03 analysis."""
+    """Classify an error change with a small tolerance for ties."""
     return (delta > 1e-7) - (delta < -1e-7)
 
 
 def mean_by_case(rows, metric):
     # Only called on complete balanced strata. A nested mean also handles an empty regional mask.
-    """Return mean by case for E03 analysis using fmean."""
+    """Average observations within sample budgets and parent scenes."""
     strata = defaultdict(lambda: defaultdict(list))
     for r in rows:
         if r[metric] not in ("", None):
@@ -83,7 +83,7 @@ def mean_by_case(rows, metric):
 
 
 def make_groups(rows):
-    """Make groups for E03 analysis."""
+    """Group aligned observations by the reporting variables."""
     groups = defaultdict(list)
     for r in rows:
         for key in (
@@ -97,7 +97,7 @@ def make_groups(rows):
 
 
 def shuffles(table, section):
-    """Return shuffles for E03 analysis using fmean."""
+    """Combine repeated shuffle controls without treating them as new scenes."""
     if section == "strength":
         return {}
     batches = defaultdict(list)
@@ -168,7 +168,7 @@ def contrasts(section, name):
 
 
 def load_blocks(root):
-    """Load blocks for E03 analysis."""
+    """Index per-case results by comparison group and method."""
     blocks = defaultdict(lambda: defaultdict(dict))
     for r in read_table(root / "per-case.csv"):
         assert r["status"] == "ok" and r["zero_raw_error"] == "False"
@@ -182,7 +182,7 @@ def load_blocks(root):
 
 def gains(pairs):
     # Full Cartesian coverage is verified before using the equal-weight reduction.
-    """Return gains for E03 analysis using fmean."""
+    """Calculate paired changes and relative gains over the supplied observations."""
     a = [r[0] for r in pairs]
     b = [r[1] for r in pairs]
     delta = [u["q"] - v["q"] for u, v in pairs]
@@ -211,7 +211,7 @@ def gains(pairs):
 
 
 def pair_case(meta, a, b):
-    """Return case, layout, spp, raw_rgb_rmse, q and related fields for E03 analysis."""
+    """Retain the candidate and baseline fields needed to audit one comparison."""
     return {
         **meta,
         "case": a["case"],
@@ -227,7 +227,7 @@ def pair_case(meta, a, b):
 
 
 def analysis(root, selections):
-    """Return analysis for E03 analysis using reference-sensitivity.csv, strength-grid.csv."""
+    """Reduce complete observation blocks and report matched estimator effects."""
     blocks = load_blocks(root)
     sinks = {
         k: CsvSink(root / (k + ".csv")) for k in ("paired", "gains", "summary", "shuffle-range")
@@ -240,6 +240,8 @@ def analysis(root, selections):
         for table in by_case.values():
             batches = shuffles(table, section)
         names = sorted(table)
+        # Require the same columns for every case before comparing estimators. A failure on one
+        # hard frame must not change a method's evaluation set.
         assert all(sorted(t) == names for t in by_case.values())
         info = dict(section=section, split=split, setting=sid, reference=ref)
         for name in names:
@@ -319,10 +321,12 @@ def analysis(root, selections):
                     w, c = name.split("-")
 
                     def at(m):
-                        """Return at for E03 analysis using fmean."""
+                        """Average this method's relative error over the selected cases."""
                         return fmean(by_case[row["case"]][m]["q"] for row in sub)
 
                     local = at("w0-" + c)
+                    # Subtract both single-factor effects and restore the shared baseline. The
+                    # remainder measures how weighting and conditioning interact.
                     inter = summary["q"] - local - at(w + "-c0") + at("w0-c0")
                     end = at("w0.9-" + c) - local
                     report = {**summary, "interaction": inter, "delta_q_w09_minus_w0": end}

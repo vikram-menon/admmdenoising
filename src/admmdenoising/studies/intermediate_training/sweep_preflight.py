@@ -34,7 +34,7 @@ from .sweep_design import CONFIG, ID, OUT, PLAN, REFS, REPORT, SEEDS, WORK, budg
 
 
 def settings():
-    """Process settings for E09s preflight."""
+    """Configure the local runtime before comparing it with the recorded environment."""
     torch.use_deterministic_algorithms(True)
     torch.set_num_threads(PLAN["threads"])
     import cv2
@@ -45,14 +45,14 @@ def settings():
 
 
 def archived(tag, e, ledgers):
-    """Return archived for E09s preflight using receipt.json."""
+    """Load the original prediction arrays with their plan and checkpoint identities."""
     rec = ledgers[tag]
     verify(PRED / tag / e["case"] / "receipt.json", rec["receipts"][e["case"]])
     return read_case(tag, e, rec["inference"], rec["checkpoint"], arrays=True)[:2]
 
 
 def check_history():
-    """Return raw_spatial_gain, raw_spatial_gain_without, mixed_spatial_once, mixed_spatial_firefly, percent_change and related fields for E09s preflight."""
+    """Reconstruct the original development comparisons as a preflight check."""
     rows = list(read_rows(original("artifact-metrics.csv.gz")))
     check(
         len(rows) == 6480
@@ -63,7 +63,7 @@ def check_history():
     fields = ["q", "rgb_rmse", "dim_rmse", "new_pos", "psnr_db", "ssim"]
 
     def stats(name, seeds=SEEDS):
-        """Return stats for E09s preflight."""
+        """Reduce the requested method over the specified training seeds."""
         sub = [
             r
             for r in rows
@@ -71,6 +71,8 @@ def check_history():
         ]
         check(len(sub) == 60 * len(seeds) and all(r["split"] == "dev-v2" for r in sub), name)
         return {
+            # Each frame contributes one count after averaging across fits. Restore the total over
+            # 60 frames for new errors only.
             k: float(np.mean([float(r[k]) for r in sub])) * (60 if k == "new_pos" else 1)
             for k in fields
         }
@@ -78,11 +80,11 @@ def check_history():
     mixed = [stats("mixed-spatial/" + m) for m in ("single", "firefly")]
 
     def gain(x, y):
-        """Return gain for E09s preflight."""
+        """Calculate normalized error reduction relative to the first result."""
         return 100 * (1 - y["q"] / x["q"])
 
     def direct(seeds):
-        """Return direct for E09s preflight using stats."""
+        """Compare the raw-only direct models for the same seeds."""
         return gain(*(stats("raw-only-" + a + "/single", seeds) for a in ARMS))
 
     g = gain(*mixed)
@@ -118,7 +120,7 @@ def check_history():
 
 
 def main():
-    """Run the E09s preflight workflow from the command line."""
+    """Verify the inherited corpus, code and predictions before authorizing the sweep."""
     settings()
     check(__debug__ and torch.version.cuda is None, "Use the original CPU PyTorch environment")
     check(

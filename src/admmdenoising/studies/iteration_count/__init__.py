@@ -1,1 +1,1 @@
-"""Iteration count (paper Section 5.1)."""
+"""Compare iteration budgets and select shorter solver trajectories on pilot scenes."""

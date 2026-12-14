@@ -39,7 +39,7 @@ SCORE_FIELDS = (
 
 
 def case_fields(run, entry):
-    """Return run, dataset_sha256 for E02 report."""
+    """Copy case and scene identifiers into each evaluation record."""
     keys = (
         "split",
         "case",
@@ -59,7 +59,7 @@ def case_fields(run, entry):
 
 
 def reference_images(entry):
-    """Return reference images for E02 report."""
+    """Load both independent references and form their pixelwise mean."""
     images = []
     for name in ("A", "B"):
         with np.load(entry["references"][name]["path"], allow_pickle=False) as bundle:
@@ -69,7 +69,7 @@ def reference_images(entry):
 
 
 def reference_fields(entry, ref):
-    """Return reference, reference_sha256 for E02 report."""
+    """Identify which reference files contributed to this score."""
     return {
         "reference": ref,
         "reference_sha256": (
@@ -81,7 +81,7 @@ def reference_fields(entry, ref):
 
 
 def audit_smoke(artifact, report, run):
-    """Return exact_replay_images, invariant_checks, prefix_checks, exact_prefix_checks for E02 report."""
+    """Compare the initial smoke test with its separately saved replay."""
     first = list(collect(artifact, report, run, "smoke"))
     second = list(collect(artifact, report, run, "smoke-replay"))
     n_images = 0
@@ -117,7 +117,7 @@ def audit_smoke(artifact, report, run):
 
 
 def audit_backend(artifact, report, run, cpu_id):
-    """Process audit backend for E02 report using backend-parity.json, record.json."""
+    """Check matching CPU and accelerator predictions against the parity criteria."""
     cpu, cpu_report = paths(cpu_id)
     verification = audit_smoke(artifact, report, run)
     differences, q_differences, image_differences = [], [], []
@@ -160,7 +160,7 @@ def audit_backend(artifact, report, run, cpu_id):
 
 
 def read_stage(artifact, report, run, stage, scores, traces, missing, audit):
-    """Read stage for E02 report."""
+    """Audit scheduled jobs and collect metrics, traces, missing cases and cost totals."""
     coverage = Counter({"expected": 0, "successful": 0, "failed": 0, "unstarted": 0})
     cost = Counter()
     for entry, folder, requests, record in collect(artifact, report, run, stage):
@@ -292,7 +292,7 @@ def read_stage(artifact, report, run, stage, scores, traces, missing, audit):
 
 
 def check_historical(run, scores):
-    """Return score_checks, max_abs_rmse_difference for E02 report."""
+    """Compare overlapping observations with the earlier checkpoint study."""
     old = read_csv(Path(run["e02_config"]["e01_report"]) / "per-case.csv")
     count, max_difference = 0, 0.0
     for row in old:
@@ -321,7 +321,7 @@ def check_historical(run, scores):
 
 
 def summarize_pairs(rows, tie):
-    """Summarize pairs for E02 report."""
+    """Summarize valid paired differences and count near-ties."""
     valid = [r for r in rows if r["delta_q"] is not None]
     summary = {
         "n": len(rows),
@@ -331,6 +331,8 @@ def summarize_pairs(rows, tie):
     outcomes = Counter(direction(row["delta_q"], tie) for row in valid)
     summary.update({"wins": outcomes["win"], "ties": outcomes["tie"], "losses": outcomes["loss"]})
     for field in SCORE_FIELDS:
+        # The normalized error is undefined for a perfect raw input. That case can still contribute
+        # absolute error and timing measurements.
         common = valid if field == "q" else rows
         a, b = (average(common, f"{name}_{field}") for name in ("candidate", "baseline"))
         summary.update(
@@ -347,6 +349,8 @@ def summarize_pairs(rows, tie):
             average([r for r in valid if r["parent_scene"] == parent], "delta_q")
             for parent in parents
         ]
+        # The pilot has few independent scenes, so enumerate every ordered bootstrap sample of
+        # scenes, including repeated choices.
         boot = [mean(sample) for sample in product(parent_deltas, repeat=len(parents))]
         lo, hi = np.quantile(boot, [0.025, 0.975])
         worst = max(valid, key=lambda r: r["delta_q"])
@@ -364,7 +368,7 @@ def summarize_pairs(rows, tie):
 
 
 def paired_tables(run, scores, selection):
-    """Return pairs, summaries for E02 report."""
+    """Match selected trajectories and controls within the same case and reference."""
     pairs, summaries = [], []
     tie = run["config"]["paired_tie_atol"]
     for contrast in selection["contrasts"]:
@@ -421,7 +425,7 @@ def paired_tables(run, scores, selection):
 
 
 def curve_table(run, scores, traces, selection):
-    """Return curve table for E02 report using scopes, average."""
+    """Join error measurements to the timing trace at each recorded step."""
     trace_index = {(r["stage"], r["case"], r["method"], r["step"]): r for r in traces}
     coverage = defaultdict(list)
     for entry in run["cases"]:
@@ -465,7 +469,7 @@ def curve_table(run, scores, traces, selection):
 
 
 def iteration_table(paired, selection):
-    """Return iteration table for E02 report."""
+    """Compare the best iterative and short-budget choices with one call."""
     labels = ("best_iterative", "best_including_one_pass", "short_including_one_pass")
     index = {
         (r["lane"], r["contrast"], r["split"], r["reference"]): r
@@ -509,7 +513,7 @@ def iteration_table(paired, selection):
 
 
 def reference_changes(summary, tie):
-    """Return reference changes for E02 report using direction."""
+    """Flag conclusions whose direction changes with the scoring target."""
     prefix = ("lane", "contrast", "split", "group", "group_value")
     groups = defaultdict(dict)
     for r in summary:
@@ -531,7 +535,7 @@ def reference_changes(summary, tie):
 
 
 def figures(report, curves, iteration):
-    """Export the comparison figures for E02 report."""
+    """Plot quality and runtime across recorded iteration budgets."""
     images = []
     models = list(CONDITIONING)
     root = report / "figures"
@@ -670,7 +674,7 @@ def figures(report, curves, iteration):
 
 
 def main():
-    """Run the E02 report workflow from the command line."""
+    """Audit available stages and regenerate the iteration study outputs."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run-id", required=True)
     parser.add_argument(

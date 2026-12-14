@@ -44,7 +44,7 @@ from .transfer import H, R, prepare
 
 
 def textfile(path, body):
-    """Process textfile for E12 finish."""
+    """Write normalized report text with a final newline."""
     data = (body.strip() + "\n").encode("utf8")
     if not path.exists():
         path.write_bytes(data)
@@ -52,7 +52,7 @@ def textfile(path, body):
 
 
 def check_archive_scores():
-    """Return compared, max_difference for E12 finish."""
+    """Match reused predictions to historical scores and track maximum deviations."""
     fields = (
         "q",
         "rgb_rmse",
@@ -73,7 +73,7 @@ def check_archive_scores():
     )
 
     def index(r):
-        """Return index for E12 finish."""
+        """Distinguish case, fit, conditioning, physical array and scoring reference."""
         return r["case"], r["training_seed"], r["conditioning"], r["array"], r["reference"]
 
     wanted = {
@@ -118,7 +118,7 @@ def check_archive_scores():
 
 
 def check_transfer():
-    """Check transfer for E12 finish."""
+    """Match transferred contrasts across splits without combining their estimates."""
     index = {}
     for split in (DEV, TEST):
         index[split] = {
@@ -136,6 +136,8 @@ def check_transfer():
             check(all(v[m[len(prefix) :]] == z for m, z in r.items() if m.startswith(prefix)), k)
         for metric in ("q", "e"):
             a, b = (float(index[s][k][metric + "_delta"]) for s in (DEV, TEST))
+            # Track exact sign flips separately from reversals large enough to exceed the tie
+            # tolerance on both splits.
             check(
                 r[metric + "_sign_change"] == str(np.sign(a) != np.sign(b))
                 and r[metric + "_direction_change"]
@@ -147,7 +149,7 @@ def check_transfer():
 
 
 def figures():
-    """Export the comparison figures for E12 finish."""
+    """Reconcile both figure manifests with the referenced files."""
     entries = {}
     lines = [
         "# E12 figures",
@@ -183,12 +185,12 @@ def figures():
 
 
 def fmt(v, d=2, signed=False):
-    """Return fmt for E12 finish."""
+    """Format a report value with optional direction and fixed precision."""
     return format(float(v), ("+" if signed else "") + "." + str(d) + "f")
 
 
 def ci(r, k, d=2):
-    """Return ci for E12 finish."""
+    """Render the requested effect and its paired interval."""
     return (
         fmt(r[k], d, True)
         + " ["
@@ -200,7 +202,7 @@ def ci(r, k, d=2):
 
 
 def details():
-    """Process details for E12 finish using TABLES.md, effects.csv."""
+    """Collect regional outcomes and per-scene breakdowns for the detailed report."""
     lines = [
         "# E12 paired estimates",
         "",
@@ -333,7 +335,7 @@ def details():
 
 
 def finalize():
-    """Process finalize for E12 finish using verification.json, coverage.json."""
+    """Require accepted split evidence and archive agreement before recording completion."""
     digest = gate()
     run = checked_run()
     prepare(run)

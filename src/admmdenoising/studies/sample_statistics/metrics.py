@@ -23,7 +23,7 @@ def shadows(bundle, targets):
 
 
 def region(e, mask):
-    """Return n, bias, rmse, positive, positive_mean and related fields for E03 metrics."""
+    """Measure signed and squared luminance errors or return empty-region markers."""
     a = e[mask]
     if not a.size:
         return dict(n=0, bias=None, rmse=None, positive=None, positive_mean=None, bright=None)
@@ -38,8 +38,10 @@ def region(e, mask):
 
 
 class Scoring:
+    """Reuse one target's error masks across all estimator variants."""
+
     def __init__(self, target, bundle, fixed, shadow, zero):
-        """Initialize Scoring with target, bundle, fixed, shadow, zero."""
+        """Cache raw residuals, thresholds and scoring regions for the current target."""
         self.metric = m = HDRMetrics(target, bundle["samples"], fixed)
         self.raw = bundle["beauty"].astype(float)
         self.raw_error = (self.raw - target) @ LUMA
@@ -68,7 +70,7 @@ class Scoring:
         )
 
     def measure(self, image, extras):
-        """Return result, extra, new, lost for E03 metrics."""
+        """Compute global and regional errors and optionally retain pixel-level changes."""
         m = self.metric
         diff = image.astype(float) - m.reference
         e = diff @ LUMA
@@ -137,7 +139,7 @@ def subgroups(cache, record, evaluators, case, est):
                 meta = dict(case=case, setting=sid, reference=ref, control=name)
 
                 def stats(mask):
-                    """Return n, raw_rgb_rmse, direct_rgb_rmse, rgb_rmse, bias and related fields for E03 metrics."""
+                    """Count eligible pixels and summarize their errors."""
                     n = int(mask.sum())
                     return dict(
                         n=n,
@@ -165,7 +167,7 @@ def subgroups(cache, record, evaluators, case, est):
 
 
 def normalized_ranks(x):
-    """Return normalized ranks for E03 metrics using rankdata."""
+    """Center and normalize tied ranks, leaving a constant field undefined."""
     v = rankdata(x.ravel(), method="average")
     v -= v.mean()
     norm = np.sqrt(np.sum(v * v))
@@ -173,12 +175,14 @@ def normalized_ranks(x):
 
 
 def correlation(a, b):
-    """Return correlation for E03 metrics."""
+    """Compute the rank correlation as a dot product of normalized rank vectors."""
     return float(np.sum(a * b)) if a is not None and b is not None else None
 
 
 def top(x, perm):
-    """Return top for E03 metrics."""
+    """Select the highest tenth of pixels using the supplied order to break ties."""
+    # A stable sort preserves the seeded permutation within ties, avoiding a preference for pixels
+    # near the top of the image.
     order = perm[np.argsort(-x.ravel()[perm], kind="stable")]
     mask = np.zeros(x.size, bool)
     mask[order[: int(np.ceil(x.size * 0.1))]] = True
@@ -186,7 +190,7 @@ def top(x, perm):
 
 
 def description(x, prefix):
-    """Return description for E03 metrics."""
+    """Describe a map's distribution under a unique column prefix."""
     q = np.quantile(x, [0, 0.5, 0.9, 1])
     return {
         prefix + k: float(v)

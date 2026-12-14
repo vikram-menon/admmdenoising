@@ -17,11 +17,11 @@ from .pilot import display, page, release_check
 
 
 def figures(out):
-    """Export the comparison figures for E05 figures."""
+    """Reproduce method comparisons and matched image examples from the score exports."""
     release_check()
 
     def read(file):
-        """Read the input record for E05 figures."""
+        """Read the primary mean-reference rows for a named result table."""
         with (out / (file + ".csv")).open(encoding="utf-8", newline="") as stream:
             for r in csv.DictReader(stream):
                 if r["reference"] == "mean":
@@ -126,6 +126,7 @@ def figures(out):
                     and r["spp"] == ("8", "32")[i % 2]
                     and r["contrast"] == "pool/fixed/k" + ("2", "8")[i // 2] + "/pooled-scalar"
                 ]
+                # Collapse the three repeats to one plotted point per scene and sample budget.
                 assert len(subset) == 3
                 q = np.mean([float(r["delta_q"]) for r in subset])
                 dom = np.mean([float(r["dominance"]) for r in subset])
@@ -170,7 +171,7 @@ def figures(out):
             bundle, t = read_inputs(p, int(row["spp"]), int(row["repeat"]), db[p["id"]])
 
             def array(key):
-                """Process array for E05 figures."""
+                """Load one archived prediction using the case and method lookup."""
                 path, name = paths[row["case"], key]
                 with np.load(path, allow_pickle=False) as z:
                     return z[name]

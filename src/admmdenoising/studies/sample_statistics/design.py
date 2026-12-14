@@ -7,12 +7,12 @@ from admmdenoising.models.ffdnet import spatial_sigma
 
 
 def strength_name(w, c):
-    """Return strength name for E03 design."""
+    """Encode the solver and conditioning strengths separately in the grid label."""
     return f"w{w:g}-c{c:g}"
 
 
 def condition_name(c):
-    """Return condition name for E03 design."""
+    """Name a uniform, default positive or custom conditioning strength."""
     return "uniform" if not c else "positive" if c == 0.9 else f"c{c:g}"
 
 
@@ -97,7 +97,7 @@ def design(plan, split, chosen=None):
 
 
 def condition(fire, name, sigma):
-    """Return condition for E03 design using penalty_map, spatial_sigma."""
+    """Build the denoiser noise input and report its scale and clipping statistics."""
     if name == "guides":
         return None, {}
     base = sigma / 255
@@ -117,6 +117,8 @@ def condition(fire, name, sigma):
             permuted = shuffle_map(c, int(name.split("-")[-1]))
             assert np.array_equal(np.sort(permuted, axis=None), np.sort(c, axis=None))
             c = permuted
+    # FFDNet packs each two-by-two RGB block into channels. Record the effective noise level at
+    # that coarser resolution as well.
     packed = c.reshape(c.shape[0] // 2, 2, c.shape[1] // 2, 2).mean((1, 3))
     stats = dict(
         full_mean=float(c.mean(dtype=float)),

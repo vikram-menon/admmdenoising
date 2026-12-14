@@ -63,6 +63,8 @@ def train(assets, seeds, updates, device, out):
                 model = initialize().train()
                 optimizer = torch.optim.Adam(model.parameters(), lr=1e-4)
                 for step in range(updates):
+                    # Derive each batch from the seed and update. The raw-only arm ignores the
+                    # variant but still sees the same frames in the same order.
                     batch = [(frames(i), v) for i, v in draw(seed, step)]
                     x = tensor(
                         [images[v if group == "mixed" else 0] for (images, _, _), v in batch]

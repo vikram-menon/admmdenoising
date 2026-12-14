@@ -19,7 +19,7 @@ from admmdenoising.studies.penalty_tuning.select import (
 
 
 def fixture():
-    """Yield fixture for test e13."""
+    """Build a complete development grid whose individual rows can be perturbed."""
     for a, p, n, i, s in product(SETTINGS, range(10), (8, 32), (1, 2, 3), SEEDS):
         r = a[2:]
         q = 1.0 if a == "O" else (float(r) - 0.3) ** 2 + (0.2 if p else 0)
@@ -42,8 +42,10 @@ def fixture():
 
 
 class SelectionTests(unittest.TestCase):
+    """Exercise the optimization grid, eligibility checks and exclusion rules."""
+
     def test_grid(self):
-        """Check that grid."""
+        """Require the registered original and dense sets of penalty centers."""
         self.assertEqual(
             GRID, "0.03125 0.0625 0.125 0.2 0.25 0.3 0.35 0.4 0.45 0.5 0.55 0.6 0.75".split()
         )
@@ -52,7 +54,7 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(CFG["bootstrap_seed"], 74013)
 
     def test_numeric_ties_and_tolerance(self):
-        """Check that numeric ties and tolerance."""
+        """Break near-ties in numeric penalty order within the declared tolerance."""
         values = {"10": 0.1, "2": 0.10000009, "1": 0.10000011}
         r = choose(values, list(values))
         self.assertEqual(r["rho"], "2")
@@ -60,30 +62,32 @@ class SelectionTests(unittest.TestCase):
         self.assertFalse(r["lower"] or r["upper"])
 
     def test_missing_center(self):
-        """Check that missing center."""
+        """Reject an incomplete penalty grid before ranking."""
         with self.assertRaises(ValueError):
             choose({"0.5": 0.4}, GRID)
         with self.assertRaises(ValueError):
             selections(list(fixture())[:-1])
 
     def test_foreign_even_when_reference_would_be_ignored(self):
-        """Check that foreign even when reference would be ignored."""
+        """Reject a foreign split even in rows outside the selection reference."""
         rows = list(fixture())
         for split in ("test-v2", "audit-v2"):
             with self.assertRaises(ValueError):
                 selections(rows + [dict(rows[0], split=split, reference="B")])
 
     def test_duplicate_case(self):
-        """Check that duplicate case."""
+        """Prevent duplicate observations from changing a setting's weight."""
         rows = list(fixture())
         with self.assertRaises(ValueError):
             selections(rows + [rows[0]])
 
     def test_full_exclusion(self):
-        """Check that full exclusion."""
+        """Remove all observations of the withheld scene before refitting."""
         rows = list(fixture())
         result = selections(rows)
         self.assertEqual(independent(rows, result)["decisions"], 84)
+        # Give p0 enough influence to change the full-data winner. Its own leave-out fold must
+        # still produce exactly the previous decision.
         for r in rows:
             if r["parent"] == "p0" and r["rho"] != "0.75":
                 r["q"] = 1e4
@@ -101,8 +105,10 @@ class SelectionTests(unittest.TestCase):
 
 
 class TransferTests(unittest.TestCase):
+    """Check the transfer allowlist and reuse of historical controls."""
+
     def test_cache_cases(self):
-        """Check that cache cases."""
+        """Distinguish cache hits from settings requiring fresh predictions."""
         for s, p, n in [
             ("0.5", "0.5", 0),
             ("0.5", "0.4", 360),
@@ -116,14 +122,14 @@ class TransferTests(unittest.TestCase):
             self.assertEqual(plan["expected"]["without_E11"]["new"], 720 if s == p else 1080)
 
     def test_partial_cache_only_requested_identities(self):
-        """Check that partial cache only requested identities."""
+        """Reuse only requested settings when the cache is incomplete."""
         self.assertEqual(
             cache(["O", "S@0.5", "P@0.5"], {"P@0.5", "O", "F@0.5"})["compute"], ["S@0.5"]
         )
         self.assertEqual(cache(["O", "S@0.45", "P@0.45"], {"S@0.45", "P@0.45"})["new"], 720)
 
     def test_equal_alias(self):
-        """Check that equal alias."""
+        """Collapse roles that resolve to the same penalty setting."""
         for x in GRID:
             plan = plan_roles(x, x)
             self.assertEqual(plan["roles"]["P(S)"], plan["roles"]["P(P)"])
@@ -133,7 +139,7 @@ class TransferTests(unittest.TestCase):
             self.assertIsNone(identity["unique"])
 
     def test_unlisted_job(self):
-        """Check that unlisted job."""
+        """Reject a prediction request outside the frozen role list."""
         for bad in ("0.50", "0.333", "1", "0.8"):
             with self.assertRaises(ValueError):
                 plan_roles("0.5", bad)
@@ -144,14 +150,14 @@ class TransferTests(unittest.TestCase):
                 independently_check(plan, "0.4", "0.5")
 
     def test_reject_unsanctioned_pair(self):
-        """Check that reject unsanctioned pair."""
+        """Disallow a comparison that was never authorized for transfer."""
         spec = plan_roles("0.4", "0.5")
         spec["jobs"][3]["arm"] = "F@0.4"
         with self.assertRaises(ValueError):
             independently_check(spec, "0.4", "0.5")
 
     def test_premature_or_modified_freeze(self):
-        """Check that premature or modified freeze."""
+        """Fail before test access if the lock is absent or altered."""
         with tempfile.TemporaryDirectory() as d:
             p = Path(d) / "transfer-lock.json"
             with self.assertRaises(ValueError):

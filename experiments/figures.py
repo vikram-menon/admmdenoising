@@ -142,6 +142,7 @@ def hero():
             opt = z["optix-snone-single-cguides-k1"]
         top = 13 + 99 * j
         box = row.left, row.top
+        # Reuse the same reference coordinates for all methods in this row.
         area = np.s_[row.top : row.top + 64, row.left : row.left + 64]
         panel(fig, 0, top, 69, display(t), box)
         label(fig, 34.5, top + 75.3, "Crop RMSE", 7.9, INK, "center", "bold")
@@ -327,6 +328,8 @@ def placement():
         b, t = load_case(row.case)
         a = sample_scores(b["samples"], b["normal"], b["depth"], b["albedo"], 0.01)
         w = penalty_map(a["pooled-relative"], 0.5, 0.9)
+        # A circular shift moves the high penalties away from their original pixels while
+        # preserving every weight, including those that cross an edge.
         moved = np.roll(w, (64, 64), axis=(0, 1))
         assert np.array_equal(np.sort(w.ravel()), np.sort(moved.ravel()))
         hashes = set(ledger[ledger.case == row.case].w_sha256)

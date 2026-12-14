@@ -62,6 +62,8 @@ def build(destination):
                 else ZIP_STORED,
                 compresslevel=1,
             )
+        # Checking individual hashes cannot reveal omitted
+        # renders. Require coverage before writing the manifest.
         if expected.keys() - records.keys():
             raise ValueError("Missing E05 files")
         bundle.writestr("manifest.json", json.dumps(records, indent=2))

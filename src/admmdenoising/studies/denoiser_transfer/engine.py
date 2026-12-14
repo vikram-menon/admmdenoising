@@ -96,6 +96,9 @@ def execute(resources, bundle, methods, maps=None):
                         if model == "none":
                             outputs = [(0, x, [])]
                         else:
+                            # Reuse the direct prediction only for the original
+                            # observation. A preprocessing arm changes the first
+                            # input even with the same noise setting.
                             if x is y and direct is None:
                                 direct = forward(denoise, y, encoded)
                             d, first = direct if x is y else forward(denoise, x, encoded)

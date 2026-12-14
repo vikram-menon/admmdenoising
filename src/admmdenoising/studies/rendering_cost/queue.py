@@ -28,7 +28,7 @@ ENV = dict(
 
 
 def launch(t, kind, params):
-    """Process launch for E07 queue using read_json, write_json."""
+    """Launch an isolated task on the verified active session."""
     session = read_json(t.LOG)
     assert t.active() == session["endpoint"] and checkpoint()["work_seconds"] > 0
     for rel, h in session["source"]["files"].items():
@@ -68,7 +68,7 @@ print('E07_RESULT',json.dumps(dict(pid=e07_process.pid)))
 
 
 def status(t, tail=1200):
-    """Return status for E07 queue."""
+    """Read remote progress and the requested tail of its worker log."""
     return t.remote_json(f"""
 from pathlib import Path
 os.chdir({t.HOME!r})
@@ -82,7 +82,7 @@ print("E07_RESULT",json.dumps(dict(exit=code,record=load_if(Path('progress.json'
 
 
 def retrieve(t, item):
-    """Return retrieve for E07 queue using .pending.npz."""
+    """Reassemble a named measurement archive and verify it before acceptance."""
     from concurrent.futures import ThreadPoolExecutor
 
     f = item["file"]
@@ -99,6 +99,7 @@ def retrieve(t, item):
         require(pending, item["sha256"])
     except Exception:
         size = 10 * 1024 * 1024
+        # Round up so the final transfer includes any partial chunk.
         n = (item["bytes"] + size - 1) // size
         t.remote_json(f"""
 with open({remote!r},'rb') as src:
@@ -108,7 +109,7 @@ print('E07_RESULT',json.dumps(True))
 """)
 
         def get(i):
-            """Return get for E07 queue."""
+            """Retrieve one numbered part into the local artifact folder."""
             p = ART / (f + ".part" + str(i))
             t.call("download", remote + str(i), p)
             return p
@@ -123,7 +124,7 @@ print('E07_RESULT',json.dumps(True))
 
 
 def dispatch(t, action):
-    """Process dispatch for E07 queue using pilot-receipt.json."""
+    """Route pilot, monitoring and batch actions to the current session."""
     if action == "pilot":
         launch(t, "pilot", {})
         return

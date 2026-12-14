@@ -22,7 +22,7 @@ from .tables import table
 
 
 def save(path, rows):
-    """Write the requested output for E09s export."""
+    """Write the supplied records under the supplementary export path."""
     path = path.resolve()
     check(any(path.is_relative_to(p.resolve()) for p in (WORK, OUT)), path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -30,7 +30,7 @@ def save(path, rows):
 
 
 def controls():
-    """Return controls for E09s export using artifact-metrics.csv.gz, controls.csv.gz."""
+    """Index the original one-call scores used to check the sweep."""
     file = original("artifact-metrics.csv.gz")
     rows = list(read_rows(file))
     check(
@@ -46,7 +46,7 @@ def controls():
 
 
 def independent(images, raw, refs, rows, errors):
-    """Process independent for E09s export using error, encode."""
+    """Recalculate errors directly from pixels and track discrepancies by metric."""
     raw = raw.astype(float)
     for name, t in refs.items():
         y = np.sum(t * LUMA, axis=-1)
@@ -83,7 +83,7 @@ def independent(images, raw, refs, rows, errors):
 
 
 def save_block(label, lock, dev, old):
-    """Save block for E09s export."""
+    """Reopen a completed penalty block and publish rescored cases and traces."""
     cpu = time.process_time()
     start = time.perf_counter()
     block_path = OUT / (label + "-block.json")
@@ -135,6 +135,8 @@ def save_block(label, lock, dev, old):
             )
             for a in ARMS
         }
+        # The spatial digest detects movement. The sorted digest should stay unchanged when a
+        # control merely permutes the same weights.
         h = {k: (digest(v), digest(np.sort(v, axis=None))) for k, v in w.items()}
         for tag in taglist:
             d = directory(e, tag, rho, shuffled)
@@ -252,7 +254,7 @@ def save_block(label, lock, dev, old):
 
 
 def main(args):
-    """Run the E09s export workflow from the command line."""
+    """Export named blocks or follow newly completed work in streaming mode."""
     settings()
     lock, dev = stage()
     old = controls()

@@ -18,7 +18,7 @@ from .maps import estimator_weights, low_spp, response, verify
 
 
 def digest(array):
-    """Compute a content fingerprint for E03 engine."""
+    """Identify arrays by contiguous pixel bytes so identical outputs can share storage."""
     return sha256(np.ascontiguousarray(array).view(np.uint8)).hexdigest()
 
 
@@ -38,8 +38,16 @@ def forward(denoise, image, encoded):
 
 
 def continuation(raw, d, first, w, steps, denoise, encoded=None):
-    """Match solver.solve with the algebraic identity x1=y, avoiding a second call."""
+    """Continue ADMM from the first direct prediction and yield requested later steps.
+
+    The caller supplies the raw observation, the first output d, its diagnostics and one fixed
+    spatial penalty w. The first call must use the same denoiser and conditioning as the
+    remaining steps. Each yield contains the step, linear prediction and trace through that
+    step.
+    """
     start = perf_counter()
+    # The shared first prediction d already completes step one. Reconstruct the scaled dual y - d
+    # so every branch can resume at step two.
     x, z, u = raw, d, raw - d
     weight = w[..., None]
     denom = np.float32(1) + weight
@@ -70,6 +78,8 @@ def continuation(raw, d, first, w, steps, denoise, encoded=None):
         )
         if step in steps:
             yield step, z, trace.copy()
+            # Exclude time the caller spent scoring or saving this snapshot. Preserve all solver
+            # time accumulated up to the yield.
             start = perf_counter() - (trace[-1]["solver_seconds"] - first["denoiser_seconds"])
 
 
@@ -77,7 +87,7 @@ class Arrays:
     """Keep one copy per array, with human-readable alias keys in the case record."""
 
     def __init__(self):
-        """Initialize Arrays."""
+        """Keep physical arrays and their human-readable aliases in separate indexes."""
         self.values, self.aliases = {}, {}
 
     def put(self, key, value):

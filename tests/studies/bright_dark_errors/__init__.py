@@ -1,1 +1,1 @@
-"""Tests for bright and dark errors (paper Section 8)."""
+"""Test signed outlier transitions, display scores and scene-level reductions."""

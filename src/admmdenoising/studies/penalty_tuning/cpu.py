@@ -49,7 +49,7 @@ from .dev import Development, old_means
 
 
 def reader_for(split, run):
-    """Return reader for for E13  CPU."""
+    """Choose a development reader or the lock-gated transfer reader."""
     if split == DEV:
         return Development(run)
     check(split == TEST, split)
@@ -62,7 +62,7 @@ def reader_for(split, run):
 
 
 def setup(split):
-    """Initialize execution resources for E13  CPU."""
+    """Bind worker state to the current split and its approved run digest."""
     global RUN, READER, SPLIT, PIN
     torch.set_num_interop_threads(1)
     torch.set_num_threads(4)
@@ -77,12 +77,14 @@ def setup(split):
     RUN = checked_run()
     SPLIT = split
     READER = reader_for(split, RUN)
+    # Development jobs use the original run manifest. Test jobs must also be tied to the penalties
+    # chosen before transfer.
     PIN = sha256(OUT / ("run.json" if split == DEV else "transfer-lock.json"))
 
 
 @lru_cache(maxsize=3)
 def model(seed):
-    """Return model for E13  CPU using lru_cache, verify."""
+    """Restore the spatially conditioned network for one mixed-training seed."""
     tag = f"mixed-{seed}"
     row = RUN["models"][tag + "-spatial"]
     verify(Path(row["checkpoint"]), row["checkpoint_sha256"])
@@ -107,7 +109,7 @@ def model(seed):
 
 
 def weight(m, arm):
-    """Return weight for E13  CPU using digest."""
+    """Build the requested penalty and record its range, mean and digest."""
     solver, r = arm.split("@")
     rho = float(r)
     w = m.weight(ARMS[solver], rho, CFG["alpha_W"][solver])
@@ -126,7 +128,7 @@ def weight(m, arm):
 
 
 def compare(label, z, other):
-    """Return label, actual, expected, exact for E13  CPU."""
+    """Compare replayed pixels by exact identity and numerical discrepancy."""
     a, b = image_check(z), image_check(other)
     d = z.astype(float) - other
     err = dict(rgb_rms=float(np.sqrt(np.mean(d * d))), rgb_max=float(np.abs(d).max()))
@@ -135,7 +137,7 @@ def compare(label, z, other):
 
 
 def cache_item(old, arm, ch, raw, mhash, w=None):
-    """Return cache item for E13  CPU using trace_check, image_check."""
+    """Validate image, conditioning, checkpoint and map identities before reuse."""
     z, m = old[arm]
     check(
         m["prediction_sha256"] == image_check(z)
@@ -160,14 +162,14 @@ def cache_item(old, arm, ch, raw, mhash, w=None):
 
 @lru_cache(maxsize=60)
 def observation(idx):
-    """Return observation for E13  CPU using lru_cache."""
+    """Return the noisy frame and observation-derived maps without targets."""
     bundle = READER.load(READER.cases[idx])
     m = Maps(bundle)
     return bundle["beauty"], m, m.conditioning("spatial", 15)[0]
 
 
 def smoke(args):
-    """Return case, comparisons, calls, wall_s for E13  CPU."""
+    """Replay selected calls and compare them with the cached predictions."""
     idx, fresh = args
     e = READER.cases[idx]
     start = perf_counter()
@@ -209,12 +211,12 @@ def smoke(args):
 
 
 def paths(split, block, e, seed):
-    """Return paths for E13  CPU."""
+    """Separate jobs on disk by split, block, observation and training seed."""
     return WORK / split / block / e["case"] / str(seed)
 
 
 def arms(split, block, reader):
-    """Return arms for E13  CPU."""
+    """Return only the settings permitted in this evaluation block."""
     if split == DEV:
         check(block == "archive" or block in ORDER, block)
         return OLD_SETTINGS if block == "archive" else [a + "@" + block for a in ARMS]
@@ -223,7 +225,7 @@ def arms(split, block, reader):
 
 
 def read_job(split, block, e, seed, pin, expected, load_new=True):
-    """Return signed, rec, imgs for E13  CPU."""
+    """Verify a completed job and optionally recover its saved arrays."""
     d = paths(split, block, e, seed)
     signed = read_json(d / "receipt.json")
     verify(d / "record.json", signed["record"])
@@ -266,7 +268,7 @@ def read_job(split, block, e, seed, pin, expected, load_new=True):
 
 
 def compute(args):
-    """Return compute for E13  CPU using linear.npz, record.json."""
+    """Compute missing settings for one observation and fit or reuse its receipt."""
     block, idx, seed = args
     e = READER.cases[idx]
     settings = arms(SPLIT, block, READER)
@@ -377,7 +379,7 @@ def compute(args):
 
 
 def pilot(pool, split, indices):
-    """Run the small validation pass for E13  CPU."""
+    """Run the parity cases before allowing a full block."""
     p = OUT / split / "parity.json"
     if p.exists():
         verify(p, read_json(p.with_suffix(".pin"))["digest"])
@@ -403,7 +405,7 @@ def pilot(pool, split, indices):
 
 
 def execute(pool, split, cases, block, indices, total):
-    """Execute the selected configurations for E13  CPU."""
+    """Collect worker receipts in planned order and publish the completed block."""
     dest = OUT / split / (block + "-block.json")
     prev = read_json(dest) if dest.exists() else None
     jobs = [
@@ -473,7 +475,7 @@ def execute(pool, split, cases, block, indices, total):
 
 
 def main():
-    """Run the E13  CPU workflow from the command line."""
+    """Run development centers or the fixed transfer settings for one split."""
     (split,) = sys.argv[1:]
     check(split in (DEV, TEST), split)
     if split == DEV:

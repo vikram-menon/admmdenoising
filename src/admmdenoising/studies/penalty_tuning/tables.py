@@ -6,7 +6,7 @@ from .design import DEV, GRID, OLD, OUT, SEEDS, TEST
 
 
 def markdown(path, lines):
-    """Return markdown for E13 tables using sha256."""
+    """Write the reader tables and return their content digest."""
     data = ("\n".join(lines).strip() + "\n").encode("utf8")
     if path.exists():
         check(path.read_bytes() == data, path)
@@ -17,22 +17,22 @@ def markdown(path, lines):
 
 
 def primary(r):
-    """Return primary for E13 tables."""
+    """Select combined budgets and mean fit scores against the averaged reference."""
     return r["spp"] == "both" and r["training_seed"] == "mean" and r["reference"] == "mean"
 
 
 def estimate(row, k, places=2):
-    """Return estimate for E13 tables."""
+    """Display an estimate with its corresponding interval at one precision."""
 
     def show(s):
-        """Return show for E13 tables."""
+        """Format a signed field selected by its interval suffix."""
         return f"{float(row[k + s]):+.{places}f}"
 
     return f"{show('')} [{show('_lo')}, {show('_hi')}]"
 
 
 def pair(row, title):
-    """Return pair for E13 tables using estimate."""
+    """Render an ordered comparison or identify coincident solver settings."""
     if row["identical"] == "True":
         return f"| {title} | Same setting | — | 0 | All tied | — | 0 |"
     x = lambda m: float(row[m])
@@ -44,7 +44,7 @@ def pair(row, title):
 
 
 def tables():
-    """Return tables for E13 tables using selection.json, TABLES.md."""
+    """Combine the development, fold and transfer results into the paper tables."""
     lines = [
         "# E13 numerical tables",
         "",
@@ -151,6 +151,8 @@ def tables():
         if v["reference"] == "mean"
     ]
     for split, title in ((DEV, "Development"), (TEST, "Exploratory test reuse")):
+        # Several scientific labels may resolve to the same ordered pair of settings. Look up the
+        # shared estimate through the contrast index.
         idx = {r["name"]: r["contrast"] for r in read_rows(OUT / split / "contrast-index.csv")}
         labels = ["P(S)-S(S)", "P(P)-S(S)"]
         if split == DEV:

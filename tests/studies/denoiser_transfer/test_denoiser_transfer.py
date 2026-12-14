@@ -1,3 +1,5 @@
+"""Exercise the transfer design with synthetic selections, render channels and a mock device."""
+
 import unittest
 from unittest.mock import patch
 
@@ -28,7 +30,7 @@ from admmdenoising.studies.denoiser_transfer.registry import extend, rank, selec
 
 
 def registry():
-    """Assemble the method registry for test e06."""
+    """Construct matched configurations with a deliberately different RGB-only winner."""
     selection = {}
     for m in LOCAL + ("optix",):
         s = CFG["sigma_255"][m][0]
@@ -48,7 +50,7 @@ def registry():
 
 
 def bundle(n):
-    """Return beauty, samples, depth, valid, albedo and related fields for test e06."""
+    """Build a synthetic observation with samples and matching surface guides."""
     rng = np.random.default_rng(12)
     a = rng.uniform(0.1, 0.9, (n, 31, 33, 3)).astype("f")
     y = a.mean(0, dtype=float).astype("f")
@@ -65,8 +67,10 @@ def bundle(n):
 
 
 class E06Tests(unittest.TestCase):
+    """Test the transfer grid, observation boundaries and guide-free filter."""
+
     def test_sealed_and_train_rejected_before_io(self):
-        """Check that sealed and train rejected before io."""
+        """Refuse training and sealed observations before any file access."""
         for s in ("train-v2", "test-v2", "legacy"):
             with self.assertRaises(ValueError):
                 load(dict(split=s))
@@ -77,9 +81,11 @@ class E06Tests(unittest.TestCase):
                 load(dict(split=AUDIT))
 
     def test_surface_pool_and_frozen_condition(self):
-        """Check that surface pool and frozen condition."""
+        """Keep conditioning fixed while changing surface-aware penalties."""
         b = bundle(8)
         maps = Maps(b)
+        # With uniform surface guides every neighbor qualifies, so guided pooling should reduce to
+        # the flat window average.
         np.testing.assert_allclose(maps.pooled, maps.flat, atol=1e-12)
         c = set()
         for m in methods("1k-spatial", 15, [8], [0.125, 0.75]):
@@ -96,7 +102,7 @@ class E06Tests(unittest.TestCase):
         self.assertEqual(len(c), 1)
 
     def test_cap_and_adaptive_support(self):
-        """Check that cap and adaptive support."""
+        """Check the supported sample counts and behavior of preprocessing controls."""
         for n, sizes in [(8, "2/2/2/1/1"), (32, "7/7/6/6/6")]:
             b = bundle(n)
             x, _, d, mask = preprocessing(b, "gmon")
@@ -108,43 +114,45 @@ class E06Tests(unittest.TestCase):
                 self.assertTrue(preprocessing(b, name)[3][5, 5])
 
     def test_rgb_binding_excludes_guides(self):
-        """Check that rgb binding excludes guides."""
+        """Require only color and output bindings and preserve the caller's signed RGB."""
 
         class Device:
+            """Record the native filter interface without loading the OIDN library."""
+
             device = 1
 
             def __init__(self):
-                """Initialize Device."""
+                """Start with no bound slots and a live filter."""
                 self.names = []
                 self.released = False
 
             def NewFilter(self, d, k):
-                """Return NewFilter for test e06."""
+                """Require the ray-tracing filter type and return a dummy handle."""
                 assert k == b"RT"
                 return 8
 
             def SetSharedFilterImage(self, f, slot, *a):
-                """Process SetSharedFilterImage for test e06."""
+                """Record every bound image slot so accidental guide access is visible."""
                 self.names.append(slot)
 
             def SetFilterBool(self, *a):
-                """Process SetFilterBool for test e06."""
+                """Accept configuration flags without simulating the native backend."""
                 pass
 
             def CommitFilter(self, *a):
-                """Process CommitFilter for test e06."""
+                """Allow the adapter to finish configuring its dummy filter."""
                 pass
 
             def ExecuteFilter(self, *a):
-                """Process ExecuteFilter for test e06."""
+                """Leave filtering to the mock so the test can inspect input preparation."""
                 pass
 
             def ReleaseFilter(self, k):
-                """Process ReleaseFilter for test e06."""
+                """Record that context cleanup released the filter."""
                 self.released = True
 
             def check(self):
-                """Enforce the required invariant for test e06."""
+                """Simulate a successful native error check."""
                 pass
 
         device = Device()
@@ -159,7 +167,7 @@ class E06Tests(unittest.TestCase):
         self.assertTrue(device.released)
 
     def test_both_boundaries_apply_to_all_three(self):
-        """Check that both boundaries apply to all three."""
+        """Extend all matched solver variants when selection reaches either grid edge."""
         items = grid("oidn", None, CFG["rho"])
         self.assertEqual(len(items), 90)
         rows = [
@@ -181,7 +189,7 @@ class E06Tests(unittest.TestCase):
         self.assertEqual(rank(tie)["step"], 4)
 
     def test_full_design_and_primary_family_count(self):
-        """Check that full design and primary family count."""
+        """Verify the physical method roster and distinct primary denoiser families."""
         reg = registry()
         aliases = reg["aliases"]
         jobs = {j["method"]: j for j in reg["methods"]}

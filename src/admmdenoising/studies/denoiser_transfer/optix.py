@@ -14,13 +14,13 @@ import numpy as np
 
 
 def sha(path):
-    """Process sha for E06 optix."""
+    """Stream an input file into the digest used by the staged worker."""
     with path.open("rb") as f:
         return hashlib.file_digest(f, "sha256").hexdigest()
 
 
 def gpu():
-    """Return gpu for E06 optix."""
+    """Initialize the Mitsuba GPU backend and its synchronization interface."""
     import drjit as dr
     import mitsuba as mi
 
@@ -29,8 +29,10 @@ def gpu():
 
 
 class Optix:
+    """Bind OptiX to one observation's dimensions and optional camera-space guides."""
+
     def __init__(self, obs, mode="guided"):
-        """Initialize Optix with obs, mode."""
+        """Prepare the device tensors and camera transform shared by repeated calls."""
         self.mi, self.dr = gpu()
         self.mode = mode
         self.shape = obs["beauty"].shape
@@ -55,7 +57,7 @@ class Optix:
             ]
 
     def __call__(self, x):
-        """Apply Optix with its bound parameters."""
+        """Denoise a nonnegative HDR frame and synchronize before returning host RGB."""
         assert x.shape == self.shape
         # Native HDR, no history, no alpha, full frame. Recreate the world-space
         # normal tensor per call to prevent changes to its camera transform.
@@ -65,6 +67,7 @@ class Optix:
         v = self.mi.TensorXf(np.maximum(x, 0))
         z = self.denoise(v, *guides)
         self.dr.eval(z)
+        # Wait for queued GPU work before copying pixels or stopping the caller's timer.
         self.dr.sync_thread()
         out = np.ascontiguousarray(z.numpy(), dtype="f")
         assert out.shape == x.shape and np.isfinite(out).all()
@@ -72,7 +75,7 @@ class Optix:
 
 
 def smoke():
-    """Return smoke for E06 optix using perf_counter, Optix."""
+    """Probe the GPU and filter with controlled inputs before scheduling real cases."""
     info = {
         "hardware": subprocess.check_output(
             ["nvidia-smi", "--query-gpu=name,driver_version,memory.total", "--format=csv,noheader"],
@@ -138,7 +141,7 @@ def smoke():
 
 
 def run_case(folder, spec, mode):
-    """Run case for E06 optix."""
+    """Check a staged observation and its maps before executing the requested trajectories."""
     from admmdenoising.baselines.development import timed
     from admmdenoising.studies.pooled_variance.maps import Maps
     from admmdenoising.studies.pooled_variance.metrics import rms
@@ -194,7 +197,7 @@ def run_case(folder, spec, mode):
                 ]
 
             def current(v, denoise=denoise):
-                """Return current for E06 optix using denoise."""
+                """Verify the unit-penalty invariant and suppress only input roundoff."""
                 diff = float(abs(v - y).max())
                 assert diff <= 1e-6 * max(1.0, float(abs(y).max())), diff
                 record["unit_input_roundoff"] = max(diff, record.get("unit_input_roundoff", 0.0))
@@ -267,7 +270,7 @@ def run_case(folder, spec, mode):
 
 
 def batch(plan):
-    """Return file, bytes, sha256, gpu_memory for E06 optix."""
+    """Resume a staged job by skipping case folders with completed records."""
     config = json.loads(Path(plan).read_text())
     if config["stage"] == "locked":
         assert len(config["lock"]) == 64

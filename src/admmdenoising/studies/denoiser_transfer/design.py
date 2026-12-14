@@ -6,7 +6,7 @@ from .plan import CFG, FULL, OIDNS, PREV, methods, read_json, single
 
 
 def design(selection):
-    """Return methods, aliases, pairs for E06 design."""
+    """Map scientific comparisons to unique execution jobs and named aliases."""
     registry = {}
     aliases = {}
     contrasts = {}
@@ -14,19 +14,21 @@ def design(selection):
     original = {x["method"]: x for x in old["methods"]}
 
     def add(name, m):
-        """Append an entry for E06 design."""
+        """Allow aliases to share a prediction only when their full settings agree."""
         key = m["method"]
         assert registry.setdefault(key, m) == m
         assert aliases.setdefault(name, key) == key
         return key
 
     def pair(tag, kind, m, a, b, k=0, rho=None, interaction=None):
-        """Process pair for E06 design."""
+        """Register a matched contrast and its optional interaction after resolving aliases."""
 
         def key(x):
-            """Return key for E06 design."""
+            """Translate a display name into its physical prediction key."""
             return aliases.get(x, x)
 
+        # A shuffle control can name several predictions. Keep the full list so analysis can
+        # average their scores without averaging the pixels.
         candidates = [key(j) for j in a] if isinstance(a, list) else [key(a)]
         controls = [key(j) for j in b] if isinstance(b, list) else [key(b)]
         assert tag not in contrasts and all(v in registry for v in candidates + controls), tag
@@ -112,7 +114,7 @@ def design(selection):
                 pair(tag + "/" + label, mode, m, lhs, rhs, k, r)
 
         def pipeline(trio, part, k):
-            """Process pipeline for E06 design using methods."""
+            """Register the selected pipeline variants at one iteration budget."""
             keys = {}
             for w, x in trio.items():
                 job = methods(m, s, [x["step"]], [x["rho"]], [(w, None)])[0]
@@ -187,7 +189,7 @@ def design(selection):
 
 
 def subset(selection, m):
-    """Return subset for E06 design using design."""
+    """Restrict the selection to a model and any required guide controls."""
     if m == "oidn-rgb":
         assert "oidn" in selection
     reg = design(selection)

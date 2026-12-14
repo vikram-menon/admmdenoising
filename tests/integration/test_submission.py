@@ -17,6 +17,8 @@ from experiments.tables import flags, training, transfer
 
 
 class SubmissionTests(unittest.TestCase):
+    """Exercise the public commands, archive checks and transferred settings."""
+
     def test_study_names(self):
         """Check that every paper topic selects the same settings as its archive ID."""
         studies = json.loads(Path("configs/experiments.json").read_text())["experiments"]
@@ -52,6 +54,8 @@ class SubmissionTests(unittest.TestCase):
             assets = root / "assets"
             assets.mkdir()
             (assets / "manifest.json").write_text("{}")
+            # A pre-existing score acts as a marker so the test detects writes made before the CLI
+            # rejected the output directory.
             marker = root / "scores.csv"
             marker.write_text("original")
             with (

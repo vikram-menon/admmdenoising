@@ -50,7 +50,7 @@ plt.rcParams.update(
 
 
 def emit(fig, p, caption):
-    """Return file, sha256, pixels, caption for E13 figures."""
+    """Serialize the plot and record its dimensions, digest and caption."""
     stream = BytesIO()
     fig.savefig(stream, format="png", dpi=125, facecolor="white", metadata={"Software": "E13"})
     plt.close(fig)
@@ -69,7 +69,7 @@ def emit(fig, p, caption):
 
 
 def curves(folder):
-    """Return curves for E13 figures using grid.csv, selection.json."""
+    """Plot development error over the full penalty grid for each solver."""
     rows = {r["arm"]: r for r in read_rows(folder / "grid.csv")}
     winners = read_json(folder / "selection.json")["grids"]["dense"]["full"]["decisions"]
     fig, axes = plt.subplots(1, 2, figsize=(12, 5.35))
@@ -130,12 +130,12 @@ def curves(folder):
 
 
 def primary(r):
-    """Return primary for E13 figures."""
+    """Select the mean reference, averaged fits and combined sample budgets."""
     return r["reference"] == "mean" and r["training_seed"] == "mean" and r["spp"] == "both"
 
 
 def paired(folder, split):
-    """Return paired for E13 figures using contrast-index.csv, by-parent.csv.gz."""
+    """Show paired estimates alongside the underlying scene differences."""
     index = {r["name"]: r["contrast"] for r in read_rows(folder / "contrast-index.csv")}
     prefix = "dense/folds/" if split == DEV else ""
     names = [prefix + "P(S)-S(S)", prefix + "P(P)-S(S)"]
@@ -244,12 +244,14 @@ def paired(folder, split):
 
 
 def choose(rows, a, b):
-    """Return choose for E13 figures."""
+    """Rank cases using the matched whole-frame scores of the requested settings."""
     cases = sorted({case for case, _, k in rows if k == a})
     ranking = []
     for case in cases:
         by_seed = {s: float(rows[case, s, a]["q"]) - float(rows[case, s, b]["q"]) for s in SEEDS}
         effect = float(np.mean(list(by_seed.values())))
+        # Choose the fit nearest the case mean so the displayed crop represents the case's rank
+        # without favoring an extreme seed.
         seed = min(SEEDS, key=lambda s: (abs(by_seed[s] - effect), s))
         ranking.append(
             dict(
@@ -273,7 +275,7 @@ def choose(rows, a, b):
 
 
 def load_image(row):
-    """Load image for E13 figures."""
+    """Open the recorded prediction array for one selected row."""
     p = Path(row["prediction"])
     verify(p, row["archive_sha256"])
     with np.load(p, allow_pickle=False) as z:
@@ -283,7 +285,7 @@ def load_image(row):
 
 
 def crops(reader, split, rows, a, b, title):
-    """Return fig, selected for E13 figures."""
+    """Display selected methods and references at matching crop coordinates."""
     selected = choose(rows, a, b)
     cases = {e["case"]: e for e in reader.cases}
     fig = plt.figure(figsize=(12.0, 13.1))
@@ -300,7 +302,7 @@ def crops(reader, split, rows, a, b, title):
     scale, ws = Normalize(0, 0.10, clip=True), Normalize(0.1, 1.9, clip=True)
 
     def panel(x, y, arr, caption):
-        """Return panel for E13 figures."""
+        """Add one image at the specified location with its caption."""
         ax = fig.add_axes([x, y, 0.131, 0.12])
         ax.imshow(arr, interpolation="nearest")
         ax.set_axis_off()
@@ -361,7 +363,7 @@ def crops(reader, split, rows, a, b, title):
 
 
 def draw(split):
-    """Generate the requested draw for E13 figures."""
+    """Render the permitted split's plots and record the selected cases."""
     check(split in (DEV, TEST), split)
     reader = reader_for(split, checked_run())
     folder = OUT / split

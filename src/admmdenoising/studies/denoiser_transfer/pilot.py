@@ -69,7 +69,7 @@ def package_check(m, state):
 
 
 def synthetic(m, state, example):
-    """Return synthetic for E06 pilot using package_check, original."""
+    """Probe constant, impulse and other synthetic inputs and observe native bindings."""
     from admmdenoising.models.ffdnet import ColorFFDNet, load_pretrained
 
     result = {}
@@ -88,10 +88,12 @@ def synthetic(m, state, example):
         inputs = []
         dev = state[1]
         if dev:
+            # Observe the actual buffer bindings so a color-only adapter cannot accidentally
+            # receive normal or albedo guides.
             original = dev.SetSharedFilterImage
 
             def record(handle, slot, *args):
-                """Return record for E06 pilot using original."""
+                """Record the buffer slot while forwarding the original native call."""
                 inputs.append(slot.decode())
                 return original(handle, slot, *args)
 
@@ -129,7 +131,7 @@ def synthetic(m, state, example):
 
 
 def replay_e05(e, bundle, state, m):
-    """Replay e05 for E06 pilot."""
+    """Compare the adapter with archived E05 controls on the same noisy input."""
     from admmdenoising.studies.pooled_variance.engine import predict
 
     reg = read_json(PREV / "method-registry.json")
@@ -163,7 +165,7 @@ def replay_e05(e, bundle, state, m):
 
 
 def check_case(m, e, state, first):
-    """Return case, outputs, step1_direct_checks, k2_independent, scalar_unit_max_and_rms and related fields for E06 pilot."""
+    """Validate step counts, conditioning digests and outputs for one pilot case."""
     start = perf_counter()
     bundle, _ = load(e)
     y = bundle["beauty"]
@@ -255,7 +257,7 @@ def check_case(m, e, state, first):
 
 
 def run(m):
-    """Run the requested stage for E06 pilot."""
+    """Exercise each pilot case and bind the results to the current model plan."""
     check_run()
     plan = REPORT / "pilot" / (m + "-plan.json")
     selected = [e for e in cases(DEV) if is_pilot(e)]

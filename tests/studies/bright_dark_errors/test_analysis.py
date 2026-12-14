@@ -1,3 +1,5 @@
+"""Reconstruct the expected grouping and resampling of synthetic error scores."""
+
 import unittest
 
 import numpy as np
@@ -7,8 +9,10 @@ from admmdenoising.studies.bright_dark_errors.report import boot, groups, interv
 
 
 class ReductionTests(unittest.TestCase):
+    """Check that score reductions keep comparison arms paired by scene."""
+
     def test_order_and_blocks(self):
-        """Check that order and blocks."""
+        """Recover complete budget and repeat blocks after shuffling the input cases."""
         cases = [
             dict(parent=str(k), family=str(k // 2), spp=s, repeat=r)
             for k in range(20)
@@ -29,10 +33,11 @@ class ReductionTests(unittest.TestCase):
                 )
 
     def test_equal_scene_bootstrap(self):
-        """Check that equal scene bootstrap."""
+        """Compare weighted intervals with explicit scene draws, including zero baselines."""
         a = np.arange(1, 21, dtype=float)
         b = a[::-1] + 2
         ix = np.random.default_rng(74005).integers(20, size=(10000, 20))
+        # Use identical draws for both arms and form the ratio after averaging each draw.
         left, right = a[ix].mean(1), b[ix].mean(1)
         expected = np.concatenate(
             [np.quantile(v, [0.025, 0.975]) for v in (left - right, 100 * (1 - left / right))]
@@ -43,7 +48,7 @@ class ReductionTests(unittest.TestCase):
         self.assertTrue(np.isnan(result[2:, 1]).all())
 
     def test_direction_and_tolerance(self):
-        """Check that direction and tolerance."""
+        """Reverse the preferred direction for SSIM while keeping numerical ties neutral."""
         a, b = np.array([1, 2, 3.00000001, 4.0]), np.array([2, 1, 3.0, 3.0])
         for metric, w, l in [("q", 1, 2), ("ssim", 2, 1)]:
             res = stats(metric, a, b, list("abcd"))
@@ -51,7 +56,7 @@ class ReductionTests(unittest.TestCase):
         self.assertIsNone(stats("dim_bias", a, b, list("abcd"))["gain_pct"])
 
     def test_ranked_examples(self):
-        """Check that ranked examples."""
+        """Break equal example scores by scene ID and use the lower median."""
         rows = [
             dict(group=f"s{i:02d}", q=0, candidate="frozen/firefly", baseline="frozen/scalar")
             for i in reversed(range(20))

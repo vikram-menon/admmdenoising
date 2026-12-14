@@ -46,7 +46,7 @@ from .replay import replica
 
 def check_panels(folder, split):
     # Rebuild order from paired.csv rather than the figure script's per-case lookup.
-    """Return panels, crops, plotted for E12 seal."""
+    """Verify the plotted effects and chosen examples against their score rows."""
     grouped = defaultdict(dict)
     for r in read_rows(folder / "paired.csv.gz"):
         if r["reference"] == "mean":
@@ -62,6 +62,8 @@ def check_panels(folder, split):
             (sum(x[s] for s in SEEDS) / 3, c) for (key, c), x in grouped.items() if key == contrast
         )
         chosen = [r for r in choices if r["contrast"] == contrast]
+        # Both splits have an even number of cases. Choose the lower middle rank to display an
+        # actual measured case.
         for r, i in zip(chosen, (0, len(rank) // 2 - 1, len(rank) - 1), strict=True):
             d, c = rank[i]
             seed = min(SEEDS, key=lambda s: abs(grouped[contrast, c][s] - d))
@@ -92,7 +94,7 @@ def check_panels(folder, split):
 
 
 def split_verification(split):
-    """Process split verification for E12 seal using verification.json, tests.json."""
+    """Check replay, coverage and panel evidence for a completed split."""
     run = checked_run()
     if split == TEST:
         gate()
@@ -183,7 +185,7 @@ def split_verification(split):
 
 
 def freeze():
-    """Process freeze for E12 seal using coverage.json, -block.json."""
+    """Bind verified development results to the prespecified transfer comparisons."""
     run = checked_run()
     check(not ACCESS.exists() or LOCK.exists(), "Cannot recreate lost freeze")
     split_verification(DEV)
@@ -233,7 +235,7 @@ def freeze():
 
 
 def main():
-    """Run the E12 seal workflow from the command line."""
+    """Dispatch split verification or publication of the transfer lock."""
     (action,) = sys.argv[1:]
     if action == "freeze":
         freeze()

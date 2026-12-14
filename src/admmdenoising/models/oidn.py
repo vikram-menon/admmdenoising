@@ -8,8 +8,10 @@ import numpy as np
 
 
 class OIDN:
+    """Own the native CPU device and the C functions used by its filters."""
+
     def __init__(self, library, threads):
-        """Initialize OIDN with library, threads."""
+        """Declare the C signatures and create a CPU device with the requested thread count."""
         library = Path(library).resolve(strict=True)
         search_path = os.add_dll_directory(str(library.parent)) if os.name == "nt" else None
         try:
@@ -76,18 +78,20 @@ class OIDN:
         return OIDNFilter(self, albedo, normal)
 
     def __enter__(self):
-        """Acquire the OIDN resources for this context."""
+        """Return the device already initialized by the constructor."""
         return self
 
     def __exit__(self, *_):
-        """Release the OIDN resources even if processing failed."""
+        """Release the native device when leaving its context."""
         self.ReleaseDevice(self.device)
         self.device = None
 
 
 class OIDNFilter:
+    """Keep one committed ray-tracing filter and its shared buffers alive across ADMM steps."""
+
     def __init__(self, oidn, albedo, normal):
-        """Initialize OIDNFilter with oidn, albedo, normal."""
+        """Bind contiguous guide, input and output arrays to one native HDR filter."""
         self.oidn = oidn
         self.albedo = np.ascontiguousarray(albedo, dtype=np.float32)
         self.normal = np.ascontiguousarray(normal, dtype=np.float32)
@@ -130,13 +134,14 @@ class OIDNFilter:
         np.maximum(image, 0, out=self.color)
         self.oidn.ExecuteFilter(self.handle)
         self.oidn.check()
+        # The next invocation overwrites this native buffer. Preserve the previous iterate.
         return self.output.copy()
 
     def __enter__(self):
-        """Acquire the OIDNFilter resources for this context."""
+        """Expose the committed filter for repeated calls within this context."""
         return self
 
     def __exit__(self, *_):
-        """Release the OIDNFilter resources even if processing failed."""
+        """Release the native filter before its owning device is closed."""
         self.oidn.ReleaseFilter(self.handle)
         self.handle = None

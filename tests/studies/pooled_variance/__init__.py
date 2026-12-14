@@ -1,1 +1,1 @@
-"""Tests for pooled variance transfer (paper Section 5.2)."""
+"""Test pooled map controls, render-stream identities and scene-balanced reductions."""

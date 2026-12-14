@@ -1,1 +1,1 @@
-"""Tests for held-out test (paper Section 6)."""
+"""Test held-out access controls, paired inference and timing aggregation with synthetic records."""

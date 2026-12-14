@@ -1,3 +1,5 @@
+"""Validate the pilot checkpoint workflow without executing the original render campaign."""
+
 import tempfile
 import unittest
 from pathlib import Path
@@ -17,8 +19,10 @@ from admmdenoising.studies.pilot_checkpoints.run import (
 
 
 class E01Tests(unittest.TestCase):
+    """Exercise pilot inference and aggregation with lightweight controls."""
+
     def test_declared_matrix_and_crossed_controls(self):
-        """Check that declared matrix and crossed controls."""
+        """Match the declared combinations of checkpoint, noise input and solver."""
         settings = read_json(Path("configs/pilot/frozen_ffdnet.json"))
         methods = {m.key: m for m in matrix(settings)}
         self.assertEqual(len(methods), 28)
@@ -29,12 +33,12 @@ class E01Tests(unittest.TestCase):
         self.assertEqual(methods["oidn-guides-firefly"].strength, 0.9)
 
     def test_first_step_and_rho_one_identity(self):
-        """Check that first step and rho one identity."""
+        """Start every method at raw RGB and preserve it at every unit-penalty call."""
         raw = np.random.default_rng(102).uniform(0, 4, (5, 7, 3)).astype(np.float32)
         config = {"invariant_atol": 1e-6, "invariant_rtol": 1e-5}
 
         def denoise(image):
-            """Apply the configured denoiser for test e01."""
+            """Apply a predictable affine change so a repeated input is easy to identify."""
             return 0.7 * image + 0.05
 
         single, baseline = evaluate_method(
@@ -49,7 +53,7 @@ class E01Tests(unittest.TestCase):
             inputs = []
 
             def track(image):
-                """Return track for test e01."""
+                """Record the input by value before applying the synthetic denoiser."""
                 inputs.append(image.copy())
                 return denoise(image)
 
@@ -58,6 +62,8 @@ class E01Tests(unittest.TestCase):
             self.assertTrue(stats["invariants_passed"])
             self.assertEqual(stats["forward_calls"], 8)
             self.assertEqual(len(stats["trace"]), 8)
+            # Every trajectory shares its first input. Only unit scalar weight guarantees that
+            # identity at every later step.
             np.testing.assert_allclose(inputs[0], raw, **dict(atol=1e-6, rtol=1e-5))
             if solver == "scalar" and rho == 1.0:
                 for image in inputs:
@@ -67,7 +73,7 @@ class E01Tests(unittest.TestCase):
                 self.assertGreater(np.max(np.abs(inputs[1] - raw)), 0.01)
 
     def test_guides_and_byte_exact_sample_mean(self):
-        """Check that guides and byte exact sample mean."""
+        """Require correctly shaped guides and byte-exact reconstruction of mean RGB."""
         y = np.ones((2, 2, 3), dtype=np.float32)
         bundle = {
             "beauty": y,
@@ -83,7 +89,7 @@ class E01Tests(unittest.TestCase):
             check_observation({**bundle, "normal": y[:, :1]}, 2, 2)
 
     def test_resume_checks_case_metadata_and_prediction_hash(self):
-        """Check that resume checks case metadata and prediction hash."""
+        """Reject cached cases after a metadata or prediction digest change."""
         method = Method("raw", "none", "raw")
         entry = {"case": "glossy-dev/08spp-r1", "split": "development", "input_sha256": "verified"}
         with tempfile.TemporaryDirectory() as directory:
@@ -109,7 +115,7 @@ class E01Tests(unittest.TestCase):
             output_paths("../old-study")
 
     def test_paired_reduction_uses_common_cases_and_equal_scene_weight(self):
-        """Check that paired reduction uses common cases and equal scene weight."""
+        """Compare only shared cases and give each scene equal influence."""
         candidate, baseline = "1k-spatial-spatial-firefly", "1k-spatial-spatial-single"
         observations, rows = [], []
         for layout, spp, repeat, a, b in (

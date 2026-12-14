@@ -67,11 +67,11 @@ TIE = CFG["tie"]
 
 def comparisons():
     # First row is the prespecified raw-only single-call pair, followed by distribution controls.
-    """Return comparisons for E09 stats."""
+    """Enumerate within-model loop effects and between-training comparisons."""
     rows = []
 
     def add(kind, a, b):
-        """Append an entry for E09 stats."""
+        """Record one ordered pair under its scientific question."""
         rows.append((kind, a, b))
 
     for dist in ("raw-only", "mixed"):
@@ -94,12 +94,12 @@ def comparisons():
 
 
 def sign(x):
-    """Return sign for E09 stats."""
+    """Classify signed differences with a tolerance around zero."""
     return np.where(x > TIE, 1, np.where(x < -TIE, -1, 0))
 
 
 def counts(x, higher=False):
-    """Return counts for E09 stats."""
+    """Count wins, ties and losses in the metric's preferred direction."""
     d = sign(np.asarray(x))
     if higher:
         d = -d
@@ -107,34 +107,38 @@ def counts(x, higher=False):
 
 
 def draw_matrix():
-    """Draw matrix for E09 stats."""
+    """Encode ten-scene bootstrap samples as rows of normalized frequencies."""
     idx = np.random.default_rng(CFG["bootstrap_seed"]).integers(0, 10, size=(CFG["draws"], 10))
     return np.eye(10, dtype=float)[idx].sum(1) / 10
 
 
 def interval(x):
-    """Estimate interval bounds for E09 stats."""
+    """Take the middle 95 percent of the bootstrap distribution."""
     return np.percentile(x, [2.5, 97.5], axis=0)
 
 
 def gain(a, b):
-    """Return gain for E09 stats."""
+    """Express the candidate's error reduction relative to its own baseline."""
     check(np.all(np.asarray(b) > 0), "Nonpositive gain denominator")
     return 100 * (1 - np.asarray(a) / np.asarray(b))
 
 
 def effect_pp(raw_once, raw_loop, mixed_once, mixed_loop):
-    """Return effect pp for E09 stats."""
+    """Measure how mixed training changes the loop gain in percentage points.
+
+    Each training arm supplies its own one-call baseline. For example, gains of 20 percent
+    under raw training and 25 percent under mixed training give a five-point interaction.
+    """
     return gain(mixed_loop, mixed_once) - gain(raw_loop, raw_once)
 
 
 def benefit(raw_once, raw_loop, mixed_once, mixed_loop):
-    """Return benefit for E09 stats."""
+    """Subtract raw-only loop improvement from mixed-training improvement in error units."""
     return (mixed_once - mixed_loop) - (raw_once - raw_loop)
 
 
 def case_axis(dev, spp):
-    """Return selected, parents for E09 stats."""
+    """Select complete scene blocks at one or both sample counts."""
     selected = [e for e in dev if spp == "both" or e["spp"] == int(spp)]
     keys = [(e["parent"], e["spp"], e["repeat"]) for e in selected]
     parents = sorted({e["parent"] for e in dev})
@@ -147,15 +151,17 @@ def case_axis(dev, spp):
 
 
 def balance(x):
-    """x has seed, case and metric axes, with complete parent x spp x repeat blocks."""
+    """Reduce repeats and budgets by scene, retaining separate fit and fit-averaged views."""
     b, n, p = x.shape
     check(n in (30, 60), "Incomplete cases")
+    # Reshape only complete blocks. Each scene has three repeats per budget, regardless of the
+    # number of fitted networks.
     y = x.reshape(b, 10, n // 30, 3, p)
     return y.mean(3).mean(2), y.mean(0).mean(2).mean(1)
 
 
 def seed_row(base, name, values, higher=False, neutral=False):
-    """Return effect, benefit, seed_62026, seed_62027, seed_62028 and related fields for E09 stats."""
+    """Summarize agreement across the three matched training seeds."""
     check(len(values) == 3, "Three paired seeds")
     w, t, l = counts(values, higher)
     return dict(
@@ -176,7 +182,7 @@ def seed_row(base, name, values, higher=False, neutral=False):
 
 
 def index_scores():
-    """Return index scores for E09 stats using artifact-metrics.csv.gz, frozen-artifact-metrics.csv.gz."""
+    """Check and index both trained and frozen score tables."""
     idx = {}
     for file, expected in [
         ("artifact-metrics.csv.gz", 6480),
@@ -193,19 +199,19 @@ def index_scores():
 
 
 def seed_values(method):
-    """Return seed values for E09 stats."""
+    """Use one placeholder seed for the shared frozen prediction."""
     return [0] if method.startswith("frozen/") else SEEDS
 
 
 def tensor(idx, method, ref, selected):
-    """Return tensor for E09 stats using seed_values."""
+    """Align metric values on fit, observation and metric axes."""
     return np.array(
         [[idx[method, ref, e["case"], s] for e in selected] for s in seed_values(method)]
     )
 
 
 def summary_row(method, ref, spp, s, x, parents):
-    """Return method, reference, spp, training_seed, observations and related fields for E09 stats."""
+    """Summarize scene errors and counts for one fit and reporting group."""
     means = x.mean(0)
     data = {k: means[i] * (len(x) if k in TOTALS else 1) for i, k in enumerate(FIELDS)}
     # Sums after training-seed averaging count each eligible pixel only once.
@@ -233,7 +239,7 @@ def summary_row(method, ref, spp, s, x, parents):
 
 
 def stats(dev, idx):
-    """Return stats for E09 stats using summary.csv, effects.csv."""
+    """Compute paired effects and training interactions with shared scene draws."""
     mat = draw_matrix()
     families = {e["parent"]: e["family"] for e in dev}
     check(len(families) == 10, "Dev parents")
@@ -530,11 +536,11 @@ def stats(dev, idx):
 
 
 def sensitivity(tables):
-    """Yield sensitivity for E09 stats using effects.csv, artifact-effects.csv."""
+    """Track conclusions across the mean and individual reference streams."""
     d = {}
 
     def add(title, spp, ref, k, v, seed):
-        """Append an entry for E09 stats."""
+        """Group the same effect across references while keeping its seed and budget fixed."""
         d.setdefault((title, spp, k, seed), {})[ref] = v
 
     for r in tables["effects.csv"]:
@@ -578,7 +584,7 @@ def sensitivity(tables):
 
 
 def main():
-    """Run the E09 stats workflow from the command line."""
+    """Export verified development summaries and their reference sensitivity."""
     dev = entries("dev-v2")
     plan = stage(
         "analysis",

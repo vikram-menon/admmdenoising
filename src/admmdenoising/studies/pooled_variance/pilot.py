@@ -34,7 +34,7 @@ RETAINED = {
 
 
 def release_check():
-    """Return release check for E05 pilot using retained.json."""
+    """Check that render sessions have released their allocated endpoints."""
     logs = [read_json(f) for f in (REPORT / "sessions").glob("*.json")]
     held = {x["name"]: x.get("endpoint") for x in logs if not x["released"]}
     if held:
@@ -52,7 +52,7 @@ def release_check():
 
 
 def display(x):
-    """Return display for E05 pilot."""
+    """Tone-map linear RGB and quantize only the displayed preview."""
     v = np.maximum(x, 0)
     v = v / (1 + v)
     rgb = np.where(v <= 0.0031308, 12.92 * v, 1.055 * v ** (1 / 2.4) - 0.055)
@@ -60,7 +60,7 @@ def display(x):
 
 
 def page(rows, width=224):
-    """Return page for E05 pilot."""
+    """Lay out labeled scene and reference previews on a single sheet."""
     result = Image.new("RGB", (len(rows[0][1]) * width, (width + 42) * len(rows)), "#f1f3f6")
     draw = ImageDraw.Draw(result)
     try:
@@ -78,7 +78,7 @@ def page(rows, width=224):
 
 
 def cost(logs, rows):
-    """Return layouts, bytes, projected_total_render_bytes, free_bytes, elapsed_s_by_device and related fields for E05 pilot."""
+    """Estimate resource usage from recorded sessions and batch durations."""
     samples = defaultdict(list)
     for log in logs:
         for e in log["exports"]:
@@ -94,7 +94,7 @@ def cost(logs, rows):
         if item["complete"] and not item.get("retained"):
 
             def rate(key):
-                """Return rate for E05 pilot."""
+                """Parse the hourly usage rate in a recorded session message."""
                 return float(re.search(r"Usage rate: ([0-9.]+)", item[key])[1])
 
             rates.append(round(rate("active_usage") - rate("usage_before"), 2))
@@ -123,12 +123,14 @@ def cost(logs, rows):
 
 
 def inspect(smoke, partial=False):
-    """Process inspect for E05 pilot using split-seeds.json, overview.png."""
+    """Review the permitted development renders and summarize readiness to scale."""
     logs = release_check()
     plan = read_json(REPORT / "split-seeds.json")
     done = index(plan)
     dev = [r for r in plan["parents"] if r["split"] == "dev-v2" and r["id"] in done]
     assert (partial and 2 <= len(dev) < 10) or len(dev) == (2 if smoke else 10)
+    # Use separate output folders so an incomplete pilot
+    # cannot be mistaken for the ten-layout review.
     out = REPORT / ("smoke" if smoke else f"pilot-{len(dev)}" if partial else "pilot")
     out.mkdir(exist_ok=True)
     figures, metrics, sat, examples, qa = [], [], [], [], []

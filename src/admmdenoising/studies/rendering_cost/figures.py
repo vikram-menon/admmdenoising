@@ -50,13 +50,13 @@ plt.rcParams.update(
 
 
 def records(p):
-    """Process records for E07 figures."""
+    """Read all rows of a published measurement table."""
     with p.open(encoding="utf8", newline="") as f:
         return list(csv.DictReader(f))
 
 
 def read(folder):
-    """Read the input record for E07 figures."""
+    """Group measured time and quality points by scene and summary scope."""
     data = defaultdict(list)
     for name in ("summary", "quality"):
         for r in records(folder / (name + ".csv")):
@@ -70,8 +70,10 @@ def read(folder):
 
 
 def curve(ax, rows, large=False):
-    """Process curve for E07 figures using frontier, FuncFormatter."""
+    """Plot available methods and connect the efficient time-error tradeoffs."""
     f = frontier(rows)
+    # Order efficient points by time before joining them so
+    # the plotted frontier follows increasing compute budgets.
     front = sorted((r for r in rows if r["key"] in f), key=lambda a: a["total_s"])
     ax.plot(
         [x["total_s"] for x in front],
@@ -150,7 +152,7 @@ def curve(ax, rows, large=False):
 
 
 def legend(fig, top):
-    """Process legend for E07 figures using Line2D."""
+    """Build separate legend entries for model families and solver variants."""
     models = [Line2D([0], [0], color=c, lw=3, label=NAMES[k]) for k, c in COLORS.items()]
     symbols = [
         Line2D(
@@ -186,7 +188,7 @@ def legend(fig, top):
 
 
 def write(fig, p):
-    """Write the output record for E07 figures."""
+    """Save to a pending PNG before replacing the published figure."""
     tmp = p.with_suffix(".pending.png")
     fig.savefig(tmp, dpi=170, facecolor="white")
     tmp.replace(p)
@@ -194,7 +196,7 @@ def write(fig, p):
 
 
 def curves(data, folder):
-    """Process curves for E07 figures using quality-time.png, by-scene.png."""
+    """Draw the overall frontier and one comparison per parent scene."""
     fig, ax = plt.subplots(figsize=(12.8, 7.8))
     fig.subplots_adjust(top=0.75, bottom=0.16, left=0.105, right=0.96)
     fig.text(0.05, 0.946, "Reconstruction error versus end-to-end time", fontsize=20, weight="bold")
@@ -240,7 +242,7 @@ def curves(data, folder):
 
 
 def effects(folder):
-    """Process effects for E07 figures using effects.csv, matched-gains.png."""
+    """Plot paired normalized effects for the combined sample budgets."""
     all_rows = records(folder / "effects.csv")
     rows = [
         r
@@ -302,7 +304,7 @@ def effects(folder):
 
 
 def render(folder=OUT):
-    """Process render for E07 figures using figures.json, quality-time.png."""
+    """Generate the timing plots after checking the intended scene coverage."""
     data = read(folder)
     assert len(data) == 11
     curves(data, folder)

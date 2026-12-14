@@ -10,7 +10,7 @@ from .pilot import release_check
 
 
 def approve(review):
-    """Process approve for E05 gate using pilot-coverage.csv, pilot-decision.json."""
+    """Check completed development renders and review evidence before recording approval."""
     release_check()
     plan = read_json(REPORT / "split-seeds.json")
     done = index(plan)
@@ -33,6 +33,8 @@ def approve(review):
             (r["parent"], int(r["spp"]), int(r["repeat"]), r["reference"])
             for r in csv.DictReader(f)
         }
+    # Compare the full Cartesian product so no missing budget, repeat or scoring reference can slip
+    # through the pilot review.
     assert keys == {
         (p, s, j, t) for p in names for s in (8, 32) for j in (1, 2, 3) for t in ("mean", "A", "B")
     }

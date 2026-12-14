@@ -1,1 +1,1 @@
-"""Rendering cost and additional samples (paper Section 9)."""
+"""Compare denoising time with the cost of rendering more samples in Section 9."""

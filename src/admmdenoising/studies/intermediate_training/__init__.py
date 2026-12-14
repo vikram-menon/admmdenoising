@@ -1,1 +1,1 @@
-"""Training on intermediate inputs (paper Section 5.3)."""
+"""Compare raw and intermediate training inputs and sweep penalties on development scenes."""

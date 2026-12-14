@@ -18,24 +18,24 @@ POOLS = ("raw", *DIRECT, "any-single", "raw-or-single")
 
 
 def mean(rows, k):
-    """Return mean for E07 stats."""
+    """Average a field only if every required row has a value."""
     vals = [r[k] for r in rows]
     return float(np.mean(vals)) if vals and None not in vals else None
 
 
 @lru_cache(None)
 def draws(n):
-    """Return draws for E07 stats using lru_cache."""
+    """Generate a reproducible matrix of resampled scene indices."""
     return np.random.default_rng(C["seed"]).integers(n, size=(C["draws"], n))
 
 
 def ci(x):
-    """Return ci for E07 stats."""
+    """Take the central 95 percent of the supplied resamples."""
     return np.percentile(x, [2.5, 97.5]).tolist()
 
 
 def paired(a, b):
-    """Return candidate_mean, baseline_mean, delta, lo, hi and related fields for E07 stats."""
+    """Estimate the paired scene difference and its uncertainty."""
     a, b = np.asarray(a, dtype=float), np.asarray(b, dtype=float)
     assert a.shape == b.shape and a.ndim == 1 and a.size > 0 and np.isfinite(a + b).all()
     delta = a - b
@@ -62,7 +62,7 @@ def paired(a, b):
 
 
 def reduce_seeds(rows):
-    """Return reduce seeds for E07 stats."""
+    """Collapse independent render repeats within each scene and method."""
     grouped = defaultdict(list)
     for x in rows:
         grouped[x["reference"], x["parent"], x["key"]].append(x)
@@ -98,7 +98,7 @@ def reduce_seeds(rows):
 
 
 def aggregate(data):
-    """Return aggregate for E07 stats using draws."""
+    """Require every parent before forming an overall method result."""
     grouped = defaultdict(list)
     for (ref, p, k), row in data.items():
         grouped[ref, k].append(row)
@@ -121,7 +121,7 @@ def aggregate(data):
 
 
 def point_groups(data):
-    """Yield point groups for E07 stats."""
+    """Group comparable operating points by target reference and parent."""
     groups = defaultdict(list)
     for (ref, p, k), row in data.items():
         groups[ref, p].append(row)
@@ -130,7 +130,7 @@ def point_groups(data):
 
 
 def equivalent(candidate, options):
-    """Return target_rgb_rmse, target_s, tested, reached, unreachable and related fields for E07 stats."""
+    """Find both the lowest-sample and fastest alternatives meeting the error target."""
     matches = [r for r in options if r["rgb_rmse"] <= candidate["rgb_rmse"]]
     low = min(matches, key=lambda r: (r["spp"], r["total_s"], r["key"]), default=None)
     fast = min(matches, key=lambda r: (r["total_s"], r["spp"], r["key"]), default=None)
@@ -153,7 +153,7 @@ def equivalent(candidate, options):
 
 
 def pool(rows, family):
-    """Yield pool for E07 stats."""
+    """Select eligible raw or single-pass alternatives for a cost comparison."""
     for r in rows:
         if r["solver"] == "raw" and family in ("raw", "raw-or-single"):
             yield r
@@ -162,7 +162,7 @@ def pool(rows, family):
 
 
 def equivalences(data):
-    """Yield equivalences for E07 stats using point_groups, equivalent."""
+    """Report measured alternatives that reach each method's reconstruction error."""
     for ref, p, rows in point_groups(data):
         for c in rows:
             for family in POOLS:
@@ -178,10 +178,12 @@ def equivalences(data):
 
 
 def frontier(rows):
-    """Return frontier for E07 stats."""
+    """Keep methods for which no alternative dominates in both time and error."""
     return {
         a["key"]
         for a in rows
+        # Require at least one strict improvement. Two methods with identical time and error both
+        # remain on the frontier.
         if not any(
             b["total_s"] <= a["total_s"]
             and b["rgb_rmse"] <= a["rgb_rmse"]
@@ -192,7 +194,7 @@ def frontier(rows):
 
 
 def compute_budgets(data):
-    """Return comparisons, front for E07 stats."""
+    """Compare measured methods within the defined time budgets and mark the frontier."""
     comparisons = []
     front = []
     for ref, p, rows in point_groups(data):
@@ -250,7 +252,7 @@ def compute_budgets(data):
 
 
 def budget_summary(data, comparisons):
-    """Return budget summary for E07 stats using paired."""
+    """Reduce per-scene budget outcomes and report their uncertainty."""
     out = []
     for r in comparisons:
         if r["parent"] != "ALL":
@@ -275,7 +277,7 @@ def budget_summary(data, comparisons):
 
 
 def pairs(methods):
-    """Yield pairs for E07 stats."""
+    """Enumerate matched solver and denoiser comparisons at each sample budget."""
     for k, m in methods.items():
         s = m["spp"]
         if m["step"] > 1:
@@ -292,7 +294,7 @@ def pairs(methods):
 
 
 def comparisons(quality, controls, methods):
-    """Return rows, effects for E07 stats."""
+    """Build paired observation rows and scene-level estimates for each endpoint."""
     records = {
         (v["reference"], v["parent"], v["repeat"], v["key"]): v for v in [*quality, *controls]
     }
@@ -355,7 +357,7 @@ def comparisons(quality, controls, methods):
                 continue
 
             def summarize(cases, arm):
-                """Aggregate the measurements for E07 stats."""
+                """Reduce time and error with their respective repeat rules."""
                 if field != "total_s":
                     return mean(cases, field + arm)
                 # Take seed medians within each spp *before* averaging spp.
@@ -395,7 +397,7 @@ def comparisons(quality, controls, methods):
 
 
 def sensitivity(effects):
-    """Return sensitivity for E07 stats."""
+    """Check quality conclusions against individual scoring references."""
     index = {}
     for r in effects:
         if r["metric"] == "total_s":
@@ -441,7 +443,7 @@ def cost_breakdown(trials, methods):
         for metric in components:
 
             def value(row):
-                """Return value for E07 stats."""
+                """Derive non-render time from a single trial before aggregating that component."""
                 return row["total_s"] - row["render_s"] if metric == "non_render_s" else row[metric]
 
             values[p, k, metric] = float(
@@ -484,7 +486,7 @@ def cost_breakdown(trials, methods):
 
 
 def analyze(combined, out=OUT):
-    """Summarize the recorded observations for E07 stats."""
+    """Build the quality, timing, frontier and sensitivity tables for this run."""
     methods = read_json(OUT / "execution-plan.json")["methods"]
     parents = reduce_seeds(combined["quality"])
     total = aggregate(parents)

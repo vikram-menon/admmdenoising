@@ -1,1 +1,1 @@
-"""Tests for rendering cost and additional samples (paper Section 9)."""
+"""Check cost accounting, acquisition schedules and paired time-error comparisons."""

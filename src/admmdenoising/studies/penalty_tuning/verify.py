@@ -45,14 +45,14 @@ from .design import (
 
 
 def save(path, rows):
-    """Write the requested output for E13 verify."""
+    """Write a verified ledger to its resolved output path."""
     check(path.resolve().is_relative_to(OUT.resolve()), path)
     path.parent.mkdir(parents=True, exist_ok=True)
     return table(str(path.resolve()), rows)
 
 
 def blocks(split):
-    """Return blocks for E13 verify."""
+    """Require all development blocks or just the fixed transfer block."""
     check(split in (DEV, TEST), split)
     return ["archive"] + ORDER if split == DEV else ["fixed"]
 
@@ -174,7 +174,7 @@ def check_block(reader, run, split, block, pin):
 
 
 def parity(split, reader):
-    """Return parity for E13 verify using parity.json."""
+    """Check selected cases against the archived parity run."""
     p = OUT / split / "parity.json"
     verify(p, read_json(p.with_suffix(".pin"))["digest"])
     meta = read_json(p)
@@ -213,7 +213,7 @@ def parity(split, reader):
 
 
 def stream(reader, run, split, pin, wait):
-    """Return stream for E13 verify using rescore.json, -block.json."""
+    """Validate blocks as their receipts arrive and track completion."""
     results = {}
     start = time.perf_counter()
     for block in blocks(split):
@@ -262,7 +262,7 @@ def stream(reader, run, split, pin, wait):
 
 
 def export(split, reader, run, pin, proof):
-    """Process export for E13 verify using per-case.csv.gz, traces.csv.gz."""
+    """Join verified block records into case, trace and prediction reuse tables."""
     out = OUT / split
     traces, ledgers, reuse = [], [], []
     sizes, steps = Counter(), Counter()
@@ -333,6 +333,9 @@ def export(split, reader, run, pin, proof):
                         )
                     sizes[key] += 1
                     steps["reused" if cached else "new"] += n
+                    # Every penalty for a particular fit and observation
+                    # should start from the same network, noise field and
+                    # first call, even when a later step came from a cache.
                     group = e["case"], seed
                     first = (
                         m["input_digest"],
@@ -447,7 +450,7 @@ def export(split, reader, run, pin, proof):
 
 
 def main():
-    """Run the E13 verify workflow from the command line."""
+    """Bind verification to the run or transfer digest for the selected split."""
     action, split = sys.argv[1:]
     check(
         split in (DEV, TEST) and action in ("stream", "offline"),

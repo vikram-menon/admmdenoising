@@ -1,3 +1,5 @@
+"""Use isolated bright rays and material boundaries to test spatial weighting."""
+
 import unittest
 
 import numpy as np
@@ -7,16 +9,19 @@ from admmdenoising.core.weights import confidence_blend, penalty_map, sample_sco
 
 
 class WeightMapTests(unittest.TestCase):
+    """Exercise how low-sample statistics become bounded penalties."""
+
     def setUp(self):
-        """Process setUp for test weight maps."""
+        """Put a single bright ray at the center of an otherwise uniform surface."""
         self.samples = np.full((8, 7, 7, 3), 0.02, dtype=np.float32)
         self.samples[0, 3, 3] = 1
         self.normal = np.zeros((7, 7, 3), np.float32)
+        # Start with uniform guides so each test can introduce one surface boundary at a time.
         self.depth = np.ones((7, 7), np.float32)
         self.albedo = np.ones_like(self.normal)
 
     def test_isolated_bright_sample_and_geometry_guided_pooling(self):
-        """Check that isolated bright sample and geometry guided pooling."""
+        """Allow pooled variance to spread across the surface but stop at an albedo edge."""
         self.albedo[:, 4:] = 0
         scores = sample_scores(self.samples, self.normal, self.depth, self.albedo, 0.01)
         self.assertGreater(scores["variance"][3, 3], scores["variance"][3, 2])
@@ -28,7 +33,7 @@ class WeightMapTests(unittest.TestCase):
         )
 
     def test_bounds_mean_shuffle_and_blend(self):
-        """Check that bounds mean shuffle and blend."""
+        """Check centering, bounds, histogram preservation and the single-blend formula."""
         score = np.arange(49, dtype=np.float64).reshape(7, 7) / 48
         diagonal = penalty_map(score, 0.75, 0.9)
         self.assertAlmostEqual(float(diagonal.mean()), 0.75)
@@ -42,7 +47,7 @@ class WeightMapTests(unittest.TestCase):
         np.testing.assert_allclose(confidence_blend(y, 2 * y, diagonal), expected, rtol=2e-7)
 
     def test_dim_mask_retains_zero_variance_misses(self):
-        """Check that dim mask retains zero variance misses."""
+        """Keep pixels that missed all light in the dim, low-variance evaluation region."""
         config = dict(
             dim_quantile=0.25,
             highlight_quantile=0.99,

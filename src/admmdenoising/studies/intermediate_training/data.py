@@ -55,7 +55,7 @@ def check(ok, why):
 
 
 def resources():
-    """Return utc, remaining_seconds, free_bytes for E09 data."""
+    """Report the clock and storage available to the current training stage."""
     return dict(
         utc=now(),
         remaining_seconds=START + CFG["limit_seconds"] - time.time(),
@@ -77,12 +77,12 @@ def verify(p, expected):
 
 
 def digest(a):
-    """Compute a content fingerprint for E09 data."""
+    """Hash the contiguous array bytes independently of the file container."""
     return hashlib.sha256(np.ascontiguousarray(a)).hexdigest()
 
 
 def read_rows(p):
-    """Read rows for E09 data."""
+    """Stream named columns from the archived evidence."""
     with (gzip.open if p.suffix == ".gz" else open)(p, "rt", encoding="utf-8-sig", newline="") as f:
         yield from csv.DictReader(f)
 
@@ -99,7 +99,7 @@ def stage(name, files, **values):
 
 
 def plan():
-    """Build the execution plan for E09 data."""
+    """Freeze the authorized training and development inventory with its file digests."""
     from admmdenoising.models.ffdnet import PRETRAINED_SHA256
 
     check(__debug__ and not RUN.exists(), "Use a fresh run or resume the prepared one")
@@ -250,7 +250,7 @@ def plan():
 
 
 def run():
-    """Run the requested stage for E09 data."""
+    """Check the saved run digest before returning its configuration."""
     verify(RUN, read_json(REPORT / "run-sha256.json")["run.json"])
     r = read_json(RUN)
     check(__debug__ and r["config"] == CFG, "Run config")
@@ -302,7 +302,7 @@ def maps(bundle):
 
 
 def atomic_npy(p, a):
-    """Return file, sha256, bytes for E09 data."""
+    """Publish a NumPy array and return its corpus-relative path, size and digest."""
     p.parent.mkdir(parents=True, exist_ok=True)
     if p.exists():
         check(np.array_equal(np.load(p, allow_pickle=False), a), p)
@@ -314,7 +314,7 @@ def atomic_npy(p, a):
 
 
 def prepare(pilot):
-    """Prepare input records for E09 data."""
+    """Cache the teacher's raw and intermediate inputs with per-case completion records."""
     import torch
 
     from admmdenoising.core.solver import solve
@@ -354,11 +354,13 @@ def prepare(pilot):
             images = {"y": raw, "C": c}
 
             def capture(step, x):
-                """Process capture for E09 data."""
+                """Keep the inputs to teacher calls three and seven for the mixed training arm."""
                 if step in (3, 7):
                     images[str(step)] = x
 
             before = time.perf_counter()
+            # Capture x + u before denoising. Training on the returned image would instead present
+            # the student with an already filtered prediction.
             out = solve(raw, w, fn, 7, observe_input=capture)
             end = time.perf_counter()
             check(

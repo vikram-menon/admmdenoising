@@ -1,3 +1,5 @@
+"""Exercise the iteration grid and replay schedule without running a benchmark."""
+
 import unittest
 from pathlib import Path
 
@@ -23,9 +25,11 @@ from admmdenoising.studies.iteration_count.select import (
 
 
 class E02Tests(unittest.TestCase):
+    """Check trajectory coverage and decisions under controlled scores."""
+
     @classmethod
     def setUpClass(cls):
-        """Process setUpClass for test e02."""
+        """Load the pilot settings and iteration axes used to build test schedules."""
         cls.config = read_json(Path("configs/protocols/iteration_count.json"))
         e01 = read_json(Path(cls.config["e01_config"]))
         cls.manifest = {
@@ -35,7 +39,7 @@ class E02Tests(unittest.TestCase):
         }
 
     def test_main_grid_and_sigma_sensitivity(self):
-        """Check that main grid and sigma sensitivity."""
+        """Require unique trajectory keys and all registered step counts."""
         jobs = grid_jobs(self.config)
         self.assertEqual(len(jobs), 252)
         self.assertEqual(len({Trajectory(**j["trajectory"]).key for j in jobs}), 252)
@@ -47,7 +51,7 @@ class E02Tests(unittest.TestCase):
                 self.assertEqual(j["steps"], [2, 3, 4, 6, 8, 12, 16])
 
     def test_prefixes_and_direct_baselines(self):
-        """Check that prefixes and direct baselines."""
+        """Match saved trajectory prefixes against the corresponding direct calls."""
         y = np.arange(60, dtype=np.float32).reshape(4, 5, 3) / 100
         score = np.linspace(0, 1, 20).reshape(4, 5)
         denoise = lambda x: np.asarray(np.sqrt(x + 1) - 0.9, dtype=np.float32)
@@ -67,10 +71,10 @@ class E02Tests(unittest.TestCase):
         self.assertNotIn("dual_rms", trace[-1])
 
     def test_selection_tie_coverage_and_short_budget(self):
-        """Check that selection tie coverage and short budget."""
+        """Handle incomplete candidates, near-ties and the shortest acceptable budget."""
 
         def candidate(key, step, q, n=18, cost=1.0):
-            """Return method, step, mean_q, n_q, expected and related fields for test e02."""
+            """Create a candidate with explicit coverage, cost and error."""
             return {
                 "method": key,
                 "step": step,
@@ -97,12 +101,14 @@ class E02Tests(unittest.TestCase):
         self.assertEqual(winner(tied, 1e-7)["method"], "faster")
 
     def test_boundary_strength_and_replay_schedules(self):
-        """Check that boundary strength and replay schedules."""
+        """Check which extra settings and saved prefixes each selection stage requests."""
         rows = []
         for request in grid_jobs(self.config):
             params = request["trajectory"]
             job = Trajectory(**params)
             for step in request["steps"]:
+                # Force the best penalty to the lower edge to exercise the extension schedule
+                # without loading any predictions.
                 rho_error = abs((job.rho or 0.0625) - 0.0625)
                 rows.append(
                     {

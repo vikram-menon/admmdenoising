@@ -1,1 +1,1 @@
-"""Reproducible comparisons and offline verification of the submitted study."""
+"""Run the paper comparisons with python -m experiments from the checkout root."""

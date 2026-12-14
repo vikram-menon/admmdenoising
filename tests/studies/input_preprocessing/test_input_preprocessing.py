@@ -1,3 +1,5 @@
+"""Probe ray estimators and selection rules with controlled sample stacks."""
+
 import unittest
 from pathlib import Path
 
@@ -23,8 +25,10 @@ CONFIG = read_json(Path("configs/protocols/input_preprocessing.json"))
 
 
 class E04Tests(unittest.TestCase):
+    """Test preprocessors under sample-count, tie and boundary cases."""
+
     def test_grid_and_coverage(self):
-        """Check that grid and coverage."""
+        """Require each configured method to cover its eligible sample counts."""
         for n, count, calls in [(8, 80, 202), (32, 83, 204)]:
             methods = list(design(CONFIG, n))
             self.assertEqual(len({m["method"] for m in methods}), count)
@@ -35,7 +39,7 @@ class E04Tests(unittest.TestCase):
             )
 
     def test_constant_and_injected_sample(self):
-        """Check that constant and injected sample."""
+        """Check constant inputs and the response to a single bright sample."""
         for n in (8, 32):
             x = np.full((n, 11, 11, 3), [0.125, 0.25, 0.5], np.float32)
             for inject in (False, True):
@@ -56,8 +60,10 @@ class E04Tests(unittest.TestCase):
                             np.testing.assert_array_equal(value[7, 7], y[7, 7])
 
     def test_leave_one_out_color_ties_and_edges(self):
-        """Check that leave one out color ties and edges."""
+        """Check exclusion of the capped ray, color preservation and edge handling."""
         x = np.array([[1, 2, 3], [30, 12, 0], [0, 0, 0]], np.float32)[:, None, None]
+        # Delete each ray explicitly to calculate its cap independently of the implementation's
+        # sum-minus-ray shortcut.
         caps = np.array(
             [2 * max(float(np.delete(x @ LUMA, j, axis=0).mean()), 0.01) for j in range(3)]
         )
@@ -77,7 +83,7 @@ class E04Tests(unittest.TestCase):
         np.testing.assert_allclose(neighborhood(y, 3, 2, 0.01)[0, 0], 2)
 
     def test_vector_median_seed_and_order(self):
-        """Check that vector median seed and order."""
+        """Verify seeded group order and select whole RGB samples by luminance."""
         x = np.zeros((8, 1, 1, 3), np.float32)
         order = np.random.default_rng(12026).permutation(8)
         x[order, 0, 0] = np.repeat([[4, 0, 0], [0, 0, 1], [0, 2, 0], [0, 0, 3]], 2, axis=0)
@@ -88,7 +94,7 @@ class E04Tests(unittest.TestCase):
     def test_adaptive_unequal_groups_and_independent_channels(self):
         # Cyclic means R=(0,1,2,3,24), G=(4,2,3,1,5), B=0.
         # Pairwise absolute differences over unordered pairs sum to 100,20,0.
-        """Check that adaptive unequal groups and independent channels."""
+        """Exercise channel-specific trimming even when group sizes differ."""
         x = np.array(
             [
                 [0, 8, 0],
@@ -113,7 +119,7 @@ class E04Tests(unittest.TestCase):
             adaptive_gmon(x, 9)
 
     def test_exact_original_scores(self):
-        """Check that exact original scores."""
+        """Require the shared sample scores to match the original implementation."""
         x = np.random.default_rng(74004).random((8, 6, 6, 3), dtype=np.float32)
         y = x.mean(axis=0)
         bundle = dict(normal=y, depth=y[..., 0], albedo=y)
@@ -124,7 +130,7 @@ class E04Tests(unittest.TestCase):
         np.testing.assert_array_equal(expected["firefly"], f)
 
     def test_scene_balance_and_ties(self):
-        """Check that scene balance and ties."""
+        """Balance scenes before applying the selection tie-break."""
         rows = [
             dict(parent_scene=s, spp=n, q=q)
             for s, n, q in [("a", 8, 0), ("a", 8, 0), ("a", 32, 1), ("b", 8, 1)]

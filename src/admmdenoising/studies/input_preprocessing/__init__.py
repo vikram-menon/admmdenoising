@@ -1,1 +1,1 @@
-"""Input preprocessing (paper Section 5.1)."""
+"""Compare ray and image preprocessing with changing the solver penalty in Section 5.1."""

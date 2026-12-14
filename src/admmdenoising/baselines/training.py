@@ -17,8 +17,10 @@ ARMS = ("uniform", "spatial")
 
 
 class Corpus:
+    """Keep the paired training inputs and noise maps together with one target per layout."""
+
     def __init__(self, root, metadata):
-        """Initialize Corpus with root, metadata."""
+        """Check file digests, split membership and tensor shapes before the first update."""
         self.observations = metadata["observations"]
         self.targets = {}
         for layout, row in metadata["target"].items():
@@ -138,6 +140,7 @@ def train(args):
     output.mkdir(parents=True, exist_ok=True)
     checkpoint = output / "latest.pt"
     status = output / "status.json"
+    # Start both arms from identical weights but keep separate parameters and Adam moments.
     models = {arm: load_pretrained(args.checkpoint, args.device).train() for arm in ARMS}
     if args.device.startswith("cuda"):
         for model in models.values():
@@ -224,7 +227,7 @@ def train(args):
 
 
 def main():
-    """Run the training workflow from the command line."""
+    """Configure paired fine-tuning and resume from the latest compatible checkpoint."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--corpus", type=Path, required=True)
     parser.add_argument("--settings", type=Path, required=True)

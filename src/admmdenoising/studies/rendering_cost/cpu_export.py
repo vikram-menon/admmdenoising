@@ -43,7 +43,7 @@ ARRAY_FIELDS = ("input", "prediction", "first", "guide", "w")
 
 
 def archive(path, record, images):
-    """Process archive for E07 CPU export."""
+    """Bundle the timing record and retained pixels under one archive path."""
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".npz.pending")
     raw = json.dumps(record, allow_nan=False, sort_keys=True).encode()
@@ -53,7 +53,7 @@ def archive(path, record, images):
 
 
 def check_time(r, m):
-    """Check time for E07 CPU export."""
+    """Require finite nonnegative components and a positive render and total time."""
     assert r["total_s"] > 0 and r["render_s"] > 0
     assert all(np.isfinite(r[k]) and r[k] >= 0 for k in TIMES)
     assert abs(sum(r[k] for k in COMPONENTS) - r["total_s"]) < 1e-8
@@ -70,7 +70,7 @@ def check_time(r, m):
 
 
 def check_block(path, h, plan, block, level):
-    """Return data, arr, groups, matched for E07 CPU export."""
+    """Validate a block's trials, arrays and matched sample identities before scoring."""
     data, arr = unpack(path)
     pid, rn = block["parent"], block["repeat"]
     assert pid in PARENTS and rn in REPS and data["block"] == block["id"]
@@ -126,6 +126,8 @@ def check_block(path, h, plan, block, level):
     for key, m in methods.items():
         if m["solver"] == "firefly":
             scalar = key.replace("firefly", "scalar")
+            # Matching seeds alone cannot guarantee identical inputs. Check the guide pixels and
+            # first prediction before attributing a difference to the penalty.
             for x, y in zip(groups[key], groups[scalar], strict=True):
                 for col in ("seeds", "input_sha256", "guide_sha256", "calls", "first_sha256"):
                     assert x[col] == y[col], (pid, key, col)
@@ -139,7 +141,7 @@ def check_block(path, h, plan, block, level):
 
 
 def score_block(path, plan, block, data, arr, groups, sha):
-    """Return quality, first for E07 CPU export."""
+    """Score retained results and first calls after timed acquisition has finished."""
     pid = block["parent"]
     old, design, run = load_original()
     entry = run["inputs"][pid]
@@ -204,7 +206,7 @@ def score_block(path, plan, block, data, arr, groups, sha):
 
 
 def accept(path, h, plan, block, level):
-    """Return accept for E07 CPU export using check_block, sha256."""
+    """Publish an acceptance receipt only after validation and scoring succeed."""
     tick = time.perf_counter()
     data, images, groups, pairs = check_block(path, h, plan, block, level)
     file = sha256(path)
@@ -241,7 +243,7 @@ def accept(path, h, plan, block, level):
 
 
 def receipt(block, h):
-    """Return receipt for E07 CPU export using read_json, require."""
+    """Validate the stored block receipt against the current plan digest."""
     record = read_json(RECEIPTS / (block["id"] + ".json"))
     assert record["id"] == block["id"] and record["lock"] == h
     require(Path(record["path"]), record["sha256"])
@@ -250,7 +252,7 @@ def receipt(block, h):
 
 
 def collect(h, plan):
-    """Gather completed records for E07 CPU export."""
+    """Gather accepted CPU exports and mark missing blocks separately."""
     combined = {
         k: [] for k in ("timings", "traces", "drift", "quality", "first", "resources", "warmups")
     }

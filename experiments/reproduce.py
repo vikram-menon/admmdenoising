@@ -109,8 +109,16 @@ def penalty(policy, rho, maps, bundle, once):
 
 
 def predictions(key, study, name, bundle, maps, denoise):
-    """Share the first denoiser call and measure requested prefixes of each trajectory."""
+    """Yield each requested prediction with its policy, mean penalty, step and time.
+
+    The first result is the direct call. Its time and output also seed iterative comparisons.
+    Each requested step is a snapshot of one continuous trajectory for that penalty, so its
+    elapsed time includes the preceding steps. Preprocessing changes the input and therefore
+    needs its own direct call.
+    """
     y = bundle["beauty"]
+    # At initialization z equals the observation and u is zero. Every penalty therefore starts with
+    # the same denoiser input.
     once, first = forward(denoise, y, None)
     yield "single", None, 1, once, first["denoiser_seconds"]
     if key in ("E07", "E10") and name != "frozen":
@@ -141,6 +149,7 @@ def predictions(key, study, name, bundle, maps, denoise):
 def settings(study, split, name):
     """Restrict held-out evaluation to the transferred roles and penalty centers."""
     options = study.get("overrides", {}).get(split, {})
+    # Apply the model exception last so it can narrow a split-wide policy list.
     return {**study, **options.get("all", {}), **options.get(name, {})}
 
 
@@ -161,6 +170,8 @@ def score(args, study, key, seeds, out):
     writer = None
     with (out / "scores.csv").open("x", newline="") as stream:
         for name in [args.model] if args.model else study["models"]:
+            # A frozen model has no training seed. Running it once per fitted seed would duplicate
+            # its contribution to later comparisons.
             for seed in seeds if name.startswith(("mixed", "raw-only")) else [None]:
                 model = network(args.assets, name, seed, args.device)
                 for split in study["splits"]:
@@ -169,6 +180,8 @@ def score(args, study, key, seeds, out):
                             bundle = dict(data)
                         images = {}
                         maps = Maps(bundle)
+                        # Keep the averaged high-sample target in the scorer. The adapter and
+                        # weight builders see only observation data and direct predictions.
                         reference = Reference(bundle["beauty"], target(path.parent))
                         with ExitStack() as stack:
                             fn = adapter(stack, model, name, bundle, maps, path.parent, args.device)

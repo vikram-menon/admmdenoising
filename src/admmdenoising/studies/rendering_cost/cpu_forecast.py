@@ -26,7 +26,7 @@ from .cpu_plan import (
 
 
 def code_hashes():
-    """Return code hashes for E07 CPU forecast using sha256."""
+    """Record the CPU measurement sources that the forecast assumes."""
     return {
         p.as_posix(): sha256(p)
         for p in [
@@ -43,11 +43,11 @@ def model_costs(spec, pilot):
     measures = spec["methods"]
 
     def mid(key, field):
-        """Return mid for E07 CPU forecast using median."""
+        """Take the median measured component across the heavy pilot scenes."""
         return median(rows[p]["timed"][key][field] for p in heavy)
 
     def prop(p, key):
-        """Return prop for E07 CPU forecast."""
+        """Look up one parent's observed acquisition time."""
         return rows[p]["timed"][key]["acquisition_s"]
 
     # Relative scaling is derived from warmed scene-specific, not T4, samples.
@@ -97,7 +97,7 @@ def model_costs(spec, pilot):
 
 
 def project(spec, costs, level, remaining, common, seen=None):
-    """Return level, keys, settings, controls, block_s and related fields for E07 CPU forecast."""
+    """Project the remaining time for a workload tier given completed blocks."""
     keys = keys_for(spec["methods"], level)
     rows = {}
     scene_first = set()
@@ -122,13 +122,15 @@ def project(spec, costs, level, remaining, common, seen=None):
 
 
 def choose(spec, costs, common, remaining, current=6, progress=(), seen=None, state=None):
-    """Return state, level, scale, additional_analysis_s, protected_closeout_s and related fields for E07 CPU forecast."""
+    """Choose the feasible tier using runtime headroom and prior progress."""
     state = state or clock_state()
     # The final 20 minutes are always protected, plus a separate verification/analysis allowance.
     time_available = state["stop_measurements_remaining_s"]
     target = state["target_remaining_s"]
     buffer = 600 if len(remaining) > 5 else 380
     ratios = [r["wall_s"] / r["projected_s"] for r in progress if r["projected_s"] > 0]
+    # Slow recent measurements can raise the forecast. Faster
+    # ones never reduce it below the pilot estimate.
     scale = max(1.0, median(ratios[-6:])) if ratios else 1.0
     candidates = []
     for i in range(1, current + 1):
@@ -162,12 +164,12 @@ def choose(spec, costs, common, remaining, current=6, progress=(), seen=None, st
 
 
 def selected(forecast):
-    """Return selected for E07 CPU forecast."""
+    """Return the chosen workload estimate if any tier fits."""
     return forecast["candidates"][forecast["level"] - 1] if forecast["level"] else None
 
 
 def freeze():
-    """Process freeze for E07 CPU forecast using pilot.json, execution-plan-sha256.json."""
+    """Bind the compatible pilot and forecast to a new execution plan."""
     assert not PLAN.exists()
     spec = verify_design()
     pilot = read_json(OUT / "pilot.json")
@@ -225,7 +227,7 @@ def freeze():
 
 
 def locked():
-    """Return locked for E07 CPU forecast using pilot.json, hardware.json."""
+    """Check the execution digest, run identity and configuration before reuse."""
     h = require(PLAN, read_json(OUT / "execution-plan-sha256.json")["sha256"])
     plan = read_json(PLAN)
     assert plan["config"] == C and plan["id"] == C["id"]

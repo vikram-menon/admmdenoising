@@ -67,7 +67,7 @@ plt.rcParams.update(
 
 
 def save(fig, root, name, meta, **kwargs):
-    """Write the requested output for E03 figures."""
+    """Write the plot and add its source information to the figure index."""
     path = root / "figures" / (name + ".png")
     path.parent.mkdir(parents=True, exist_ok=True)
     temp = path.with_suffix(".pending.png")
@@ -78,7 +78,7 @@ def save(fig, root, name, meta, **kwargs):
 
 
 def gridplot(ax, values, names, cols, norm=None, cmap="RdBu", fmt=".2f", fs=9):
-    """Return gridplot for E03 figures."""
+    """Draw an annotated grid using the supplied shared color scale."""
     im = ax.imshow(values, aspect="auto", cmap=cmap, norm=norm)
     for (y, x), val in np.ndenumerate(values):
         shade = im.cmap(im.norm(val))
@@ -93,13 +93,13 @@ def gridplot(ax, values, names, cols, norm=None, cmap="RdBu", fmt=".2f", fs=9):
 
 
 def diverge(x):
-    """Return diverge for E03 figures using TwoSlopeNorm."""
+    """Center the color range at zero with symmetric limits."""
     vmax = max(abs(np.asarray(x)).max(), 1e-10)
     return TwoSlopeNorm(0, -vmax, vmax)
 
 
 def heatmaps(rep, meta):
-    """Process heatmaps for E03 figures using strength-grid.csv."""
+    """Plot the separate weighting and conditioning strength axes."""
     data = {
         (r["setting"], float(r["alpha_w"]), float(r["alpha_c"])): r
         for r in read_table(rep / "strength-grid.csv")
@@ -169,7 +169,7 @@ def heatmaps(rep, meta):
 
 
 def table(path, section, metric="q", ref="A"):
-    """Assemble the comparison table for E03 figures."""
+    """Select one section, metric and scoring reference for plotting."""
     return {
         (r["split"], r["setting"], r["control"]): float(r[metric])
         for r in read_table(path)
@@ -181,7 +181,7 @@ def table(path, section, metric="q", ref="A"):
 
 
 def gains_plot(root, q, sels, meta):
-    """Process gains plot for E03 figures using summary.csv."""
+    """Compare gains on development and legacy observations."""
     controls = [
         "dark-deficit",
         "ess",
@@ -231,7 +231,7 @@ def gains_plot(root, q, sels, meta):
 
 
 def curves(root, q, meta):
-    """Process curves for E03 figures using summary.csv."""
+    """Show changes across budgets and estimator controls."""
     fig, axes = plt.subplots(3, 3, figsize=(12.2, 9), layout="constrained")
     ps = [1, 5, 10, 25]
     for ax, sid, title in zip(axes.flat, ORDER, LABELS):
@@ -310,7 +310,7 @@ def curves(root, q, meta):
 
 
 def dim_plot(root, sels, meta):
-    """Process dim plot for E03 figures using regions-summary.csv."""
+    """Plot dim-region effects for the selected settings."""
     region = {
         (r["split"], r["setting"], r["control"]): r
         for r in read_table(root / "regions-summary.csv")
@@ -359,7 +359,7 @@ def dim_plot(root, sels, meta):
 
 
 def conditioning_plot(rep, meta):
-    """Process conditioning plot for E03 figures using summary.csv."""
+    """Compare noise conditioning under matched solver settings."""
     q = table(rep / "summary.csv", "conditioning")
     picks = [0, 1, 3, 4, 5, 6]
     variants = ["inverse", "inverse-equal", "positive", "positive-equal", "positive-shuffle-mean"]
@@ -409,14 +409,14 @@ def conditioning_plot(rep, meta):
 
 
 def display(image):
-    """Return display for E03 figures."""
+    """Map linear radiance to display RGB for panels only."""
     x = np.maximum(image, 0) * 4.0
     v = x / (1 + x)
     return np.where(v <= 0.0031308, 12.92 * v, 1.055 * v ** (1 / 2.4) - 0.055)
 
 
 def panels(art, rep, plan, meta):
-    """Process panels for E03 figures using record.json, arrays.npz."""
+    """Resolve archived arrays and render the same scene crops across methods."""
     sid = "spatial-8"
     samples = []
     for case in ("glossy-held/08spp-r1", "rooms-held/08spp-r1"):
@@ -661,11 +661,13 @@ def panels(art, rep, plan, meta):
     fig.supxlabel(
         "First legacy repeat, 8 spp. Oracles use B. Blue to red spans 0.1ρ to 1.9ρ.", size=11
     )
+    # Keep target-derived weights under the oracle directory and identify the reference used to
+    # construct them in the figure metadata.
     save(fig, rep / "oracle", "weights", meta, setting=sid, uses_reference=True, constructed="B")
 
 
 def oracle_plot(rep, meta):
-    """Process oracle plot for E03 figures using oracle/gains.csv."""
+    """Separate reference-assisted comparisons from deployable map results."""
     rows = read_table(rep / "oracle/gains.csv")
     values = {
         (r["reference"], r["setting"], r["control"]): float(r["gain_pct_q"])
@@ -708,7 +710,7 @@ def oracle_plot(rep, meta):
 
 
 def main():
-    """Run the E03 figures workflow from the command line."""
+    """Regenerate the permitted figures for the current report and preview status."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run-id", required=True)
     args = parser.parse_args()

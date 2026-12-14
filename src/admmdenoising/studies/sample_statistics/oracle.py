@@ -9,8 +9,10 @@ from .maps import rank_match, rgb2, scale, verify
 
 
 def oracle_maps(y, d, target, rho, fire, seeds):
-    """Return data, maps for E03 oracle."""
+    """Use target errors to construct diagnostic maps and their reversed and shuffled controls."""
     risk = np.sqrt(rgb2(y, target))
+    # Only positive reductions in error count as local denoising advantage. This quantity needs the
+    # target and cannot be used at inference.
     advantage = np.maximum(risk - np.sqrt(rgb2(d, target)), 0)
     data, maps = {}, {}
     for key, t in (("raw-error", risk), ("advantage", advantage)):

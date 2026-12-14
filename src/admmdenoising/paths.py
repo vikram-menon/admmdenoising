@@ -30,6 +30,7 @@ def _study_path(root: Path, filename: str) -> Path | None:
     if study is None:
         return None
     module = stem[3:].removeprefix("_")
+    # The supplementary E09 run shares the training study directory under a sweep prefix.
     if stem.startswith("e09s"):
         module = "sweep" + module[1:]
     if module == "bm":

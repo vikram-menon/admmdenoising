@@ -33,7 +33,7 @@ PAIRS = [f"{d}-{s}" for d, s in product(DIST, SEEDS)]
 
 
 def identity(tag):
-    """Return identity for E09 models."""
+    """Split a registered pair name into training distribution and seed."""
     check(tag in PAIRS, tag)
     dist, n = tag.rsplit("-", 1)
     return dist, int(n)
@@ -41,9 +41,11 @@ def identity(tag):
 
 def draws(seed, count=1000):
     # Independently generate all four interleaved (index, variant) pairs.
-    """Return draws for E09 models."""
+    """Reconstruct each four-example minibatch independently of the training worker."""
     result = np.empty((count, 4, 2), dtype="<i4")
     for i in range(count):
+        # Each update starts its own random stream. Replaying an update never depends on how many
+        # draws earlier updates consumed.
         rng = np.random.Generator(np.random.PCG64(np.random.SeedSequence([seed, i])))
         for b in range(4):
             result[i, b, 0] = rng.integers(low=0, high=240)
@@ -52,7 +54,7 @@ def draws(seed, count=1000):
 
 
 def inspect(tag, step, initial, order, full=None):
-    """Return inspect for E09 models using training-pilot.json, corpus.json."""
+    """Check the saved update, weights and draw history against the expected training run."""
     dist, seed = identity(tag)
     pilot = read_json(REPORT / "training-pilot.json")
     env = pilot["environment"]
@@ -146,14 +148,14 @@ def inspect(tag, step, initial, order, full=None):
 
 
 def verified_pair(tag):
-    """Return verified pair for E09 models using identity, tree_hash."""
+    """Load a final pair only after replaying its expected initialization and draws."""
     _, seed = identity(tag)
     init = tree_hash(load_pretrained(WEIGHTS, "cpu").state_dict())
     return inspect(tag, 1000, init, draws(seed))
 
 
 def verify_export():
-    """Verify export for E09 models."""
+    """Reconcile worker exports and training histories with the model registry."""
     torch.set_num_threads(1)
     train = entries("train-v2")
     manifest = read_json(REPORT / "remote-exports.json")

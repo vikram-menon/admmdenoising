@@ -86,12 +86,12 @@ EXTRA = (
 
 
 def subset_row(r, keys):
-    """Return subset row for E06 report."""
+    """Project a record onto the columns needed by this export."""
     return {k: r.get(k) for k in keys}
 
 
 def ledger(registry, lock, stats, tensors):
-    """Yield ledger for E06 report using run.json, arrays.npz."""
+    """Link each physical prediction to its backend and fill the case score arrays."""
     assets = read_json(REPORT / "run.json")["backend"]["assets"]
     cols = {m["method"]: i for i, m in enumerate(registry["methods"])}
     aliases = defaultdict(list)
@@ -145,7 +145,7 @@ def ledger(registry, lock, stats, tensors):
 
 
 def traces(lock, stats, grid=False):
-    """Yield traces for E06 report using rows_for, subset_row."""
+    """Export iteration diagnostics from matched, locked and optional grid runs."""
     for split, stage in ((DEV, "matched"), (AUDIT, "locked")):
         if grid and split != DEV:
             continue
@@ -175,7 +175,7 @@ def traces(lock, stats, grid=False):
 
 
 def summaries(registry, tensors):
-    """Yield summaries for E06 report using balances, cases."""
+    """Reduce each method's scores over balanced groups of observations."""
     for split, t in tensors.items():
         for scope, name, spp, ix in balances(cases(split)):
             if scope != "all":
@@ -198,7 +198,7 @@ def summaries(registry, tensors):
 
 
 def pair_record(split, reference, name, p):
-    """Return split, reference, contrast, kind, model and related fields for E06 report."""
+    """Attach split, reference and contrast identifiers to a paired result."""
     return dict(
         split=split,
         reference=reference,
@@ -215,12 +215,14 @@ def pair_record(split, reference, name, p):
 
 
 def pairs(registry, tensors, stats):
-    """Yield pairs for E06 report using cases, pair_values."""
+    """Join method columns into matched per-observation comparisons."""
     cols = {m["method"]: i for i, m in enumerate(registry["methods"])}
     definitions = list(registry["pairs"].values())
     for split, t in tensors.items():
         entries = cases(split)
         controls = [pair_values(t[:, ri], cols, definitions) for ri in range(len(REFS))]
+        # Compare signs within each case before reducing by scene. Opposite changes on two frames
+        # could otherwise cancel in a scene mean.
         signs = np.array([np.sign(a - b) for a, b, _ in controls])
         flips = np.any(signs != signs[0], axis=0)
         for ref, (a, b, ranges) in zip(REFS, controls):
@@ -368,7 +370,7 @@ def effects(registry, tensors, global_rows, sensitivity):
 
 
 def export_reports(registry, lock, tensors):
-    """Export reports for E06 report."""
+    """Write the registered claims, guide comparisons and sensitivity summaries."""
     global_rows = {}
     sensitivity = []
     gzip_rows(REPORT / "by-group.csv.gz", effects(registry, tensors, global_rows, sensitivity))
@@ -453,7 +455,7 @@ def export_reports(registry, lock, tensors):
 
 
 def report():
-    """Process report for E06 report using method-registry.json, per-case.csv.gz."""
+    """Verify coverage and assemble the complete transfer analysis from saved cases."""
     lock = verify_lock()
     reg = read_json(REPORT / "method-registry.json")
     stats = {DEV: Counter(), AUDIT: Counter()}

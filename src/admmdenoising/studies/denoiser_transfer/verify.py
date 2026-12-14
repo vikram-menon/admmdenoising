@@ -39,7 +39,7 @@ from .store import score
 
 
 def read(path):
-    """Read the input record for E06 verify."""
+    """Stream archived CSV rows for independent checks."""
     op = gzip.open if path.suffix == ".gz" else open
     with op(path, "rt", newline="", encoding="utf8") as f:
         yield from csv.DictReader(f)
@@ -60,7 +60,7 @@ def replay(m):
     with backend(m) as (state, setup), np.load(folder / "arrays.npz") as arrays:
 
         def check(iterator):
-            """Enforce the required invariant for E06 verify."""
+            """Compare replayed pixels and trace fields while allowing elapsed times to vary."""
             for r, z, t, _ in iterator:
                 k = r["method"]
                 stored = rows.pop(k)
@@ -92,7 +92,7 @@ def replay(m):
 
 
 def pixels(m, split):
-    """Return pixels for E06 verify using arrays.npz, method-registry.json."""
+    """Check saved arrays and case metadata for one model on the requested split."""
     phase = "locked" if split == AUDIT else "matched"
     stats = Counter()
     methods = {
@@ -151,6 +151,8 @@ def pixels(m, split):
                         )
                         assert r["scores"][ref]["q"] == err / raw
                         stats["fresh_scores"] += 1
+            # A shuffle average is comparable across methods only if every group includes exactly
+            # the registered seeds.
             for k, shuffles in grouped.items():
                 assert sorted(shuffles) == CFG["shuffles"]
                 matching = [
@@ -191,7 +193,7 @@ def tables(reg, lock):
     pids = {k: i for i, k in enumerate(reg["pairs"])}
 
     def parse(d):
-        """Return parse for E06 verify."""
+        """Resolve both sides and any interaction to physical method indices."""
         return (
             [ids[v] for v in d["candidate"]],
             [ids[v] for v in d["baseline"]],
@@ -258,7 +260,7 @@ def tables(reg, lock):
         assert int(r["parents"]) == len(parents) and int(r["observations"]) == len(obs)
 
         def check_counts(v, prefix):
-            """Check counts for E06 verify."""
+            """Recount win, tie and loss categories from paired differences."""
             diff = v[:, 0] - v[:, 1]
             for k, c in zip(
                 ("wins", "ties", "losses"), (diff < -1e-7, abs(diff) <= 1e-7, diff > 1e-7)
@@ -293,7 +295,7 @@ def tables(reg, lock):
 
 
 def verify():
-    """Verify the recorded inputs and outputs for E06 verify."""
+    """Reconcile case evidence, iteration counts and report tables against the lock."""
     lock = verify_lock()
     check_run()
     reg = read_json(REPORT / "method-registry.json")

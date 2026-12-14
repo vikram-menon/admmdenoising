@@ -1,1 +1,1 @@
-"""Tests for fog and smoke (paper Section 8.1)."""
+"""Check how volume diagnostics classify, localize and attribute error changes."""

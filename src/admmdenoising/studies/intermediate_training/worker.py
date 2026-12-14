@@ -33,19 +33,19 @@ def sha(p):
 
 
 def read(p):
-    """Read the input record for E09 worker."""
+    """Read a staged JSON record into the worker."""
     return json.loads(p.read_text())
 
 
 def save(p, data):
-    """Write the requested output for E09 worker."""
+    """Stage a complete JSON record before replacing its destination."""
     tmp = p.with_suffix(".writing")
     tmp.write_text(json.dumps(data, sort_keys=True, allow_nan=False))
     tmp.replace(p)
 
 
 def stamp():
-    """Return stamp for E09 worker."""
+    """Timestamp a worker event in UTC."""
     return datetime.now(timezone.utc).isoformat()
 
 
@@ -54,7 +54,7 @@ def tree_hash(obj):
     h = hashlib.sha256()
 
     def add(x):
-        """Append an entry for E09 worker."""
+        """Hash nested state in a deterministic order, including tensor contents."""
         if isinstance(x, dict):
             h.update(b"{")
             for key in sorted(x):
@@ -78,7 +78,12 @@ def tree_hash(obj):
 
 
 def draw(seed, update):
-    """Draw four observation and variant indices from a reproducible update-specific stream."""
+    """Return four reproducible pairs of observation and input-variant indices.
+
+    The training seed and update number determine the batch independently of worker history.
+    Both conditioning arms use these same example indices. The variant selects the raw image
+    or an input to teacher call three or seven during mixed training.
+    """
     assert seed in SEEDS and 0 <= update < 1000
     gen = np.random.default_rng(np.random.SeedSequence([seed, update]))
     return [[int(gen.integers(240)), int(gen.integers(3))] for _ in range(4)]
@@ -92,7 +97,7 @@ def sequence_hash(seed, stop=1000):
 
 
 def setup(corpus_sha):
-    """Return corpus, meta for E09 worker."""
+    """Check the training payload and record the execution environment."""
     assert __debug__ and torch.cuda.is_available()
     torch.set_num_threads(1)
     torch.use_deterministic_algorithms(True)
@@ -189,7 +194,7 @@ def batch(corpus, dist, choices):
 
 
 def read_checkpoint(p):
-    """Read checkpoint for E09 worker."""
+    """Validate the checkpoint against its accompanying record before loading."""
     info = read(p.with_suffix(".json"))
     assert info["sha256"] == sha(p)
     state = torch.load(p, map_location="cpu", weights_only=True)
@@ -198,8 +203,10 @@ def read_checkpoint(p):
 
 
 class Pair:
+    """Keep two conditioning arms synchronized on one distribution and training seed."""
+
     def __init__(self, corpus, env, dist, seed, ckpt=None):
-        """Initialize Pair with corpus, env, dist, seed, ckpt."""
+        """Initialize identical pretrained models or restore a paired checkpoint."""
         assert dist in DIST and seed in SEEDS
         self.corpus, self.dist, self.seed = corpus, dist, seed
         self.provenance = dict(environment=env, distribution=dist, training_seed=seed)
@@ -244,7 +251,7 @@ class Pair:
         torch.cuda.reset_peak_memory_stats()
 
     def state(self):
-        """Return model, adam, logs, rng for E09 worker."""
+        """Collect both models and optimizer histories for consistent restart."""
         return dict(
             model={k: m.state_dict() for k, m in self.models.items()},
             adam={k: o.state_dict() for k, o in self.optim.items()},
@@ -348,7 +355,7 @@ class Pair:
 def pilot(corpus, env):
     # The continuous branch supplies the first 16 updates of the production pair.
     # Only the interrupted replay is diagnostic. Compare every tensor and RNG byte.
-    """Run the small validation pass for E09 worker."""
+    """Compare uninterrupted training with a checkpoint restart after five updates."""
     p = OUT / "pilot-continuous.pt"
     a = Pair(corpus, env, "raw-only", SEEDS[0])
     a.train(4)
@@ -363,6 +370,7 @@ def pilot(corpus, env):
     resumed = Pair(corpus, env, "raw-only", SEEDS[0], cut)
     resumed.train(16)
     after = resumed.checkpoint(OUT / "pilot-resumed.pt")
+    # A successful restart must reproduce optimizer and random state as well as the final weights.
     assert straight["state_sha256"] == after["state_sha256"] and straight["model"] == after["model"]
     sec = read_checkpoint(p)["timings"][-1]["seconds"] / 12
     result = dict(
@@ -382,7 +390,7 @@ def pilot(corpus, env):
 
 
 def train(corpus, env, limit):
-    """Advance both conditioning arms on identical draws and save progress."""
+    """Resume each distribution and seed pair up to the shared time limit."""
     result = read(OUT / "pilot.json")
     assert result["exact"] and env == result["environment"]
     deadline = time.monotonic() + limit

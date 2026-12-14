@@ -35,7 +35,7 @@ from .select import independent
 
 
 def settings_at(d):
-    """Return settings at for E13 replay."""
+    """Translate a decision into solver settings at its own and other chosen centers."""
     s, f, p = [d["decisions"][k]["rho"] for k in "SFP"]
     return {
         "P(S)": "P@" + s,
@@ -48,7 +48,7 @@ def settings_at(d):
 
 
 def check_assignments(split, folder, parents, values, images):
-    """Check assignments for E13 replay."""
+    """Rebuild fold assignments and verify the settings applied to each scene."""
     assignments = defaultdict(dict)
     if split == DEV:
         selection = read_json(folder / "selection.json")
@@ -145,7 +145,7 @@ def check_assignments(split, folder, parents, values, images):
 
 
 def main_rows(folder, name):
-    """Return main rows for E13 replay using read_rows."""
+    """Select combined-budget, fit-averaged rows for independent comparison."""
     result = {}
     for row in read_rows(folder / name):
         if row["spp"] == "both" and row["training_seed"] == "mean":
@@ -156,7 +156,7 @@ def main_rows(folder, name):
 
 
 def replay(split):
-    """Recompute the recorded comparisons for E13 replay."""
+    """Reconstruct matched scores and intervals from the fit-level export."""
     checked_run()
     if split == TEST:
         from .lock import gate
@@ -220,10 +220,12 @@ def replay(split):
         check(support[key] == set(samples) and int(er["pairs"]) == n * 18, key)
 
         def resolve(side):
-            """Return resolve for E13 replay."""
+            """Gather one side of the contrast under its per-scene assignment."""
             units = np.array(
                 [values[ref, assignments[label][lookup[s][0]][side], s] for s in samples]
             )
+            # Average fits and repeats within each scene and budget first, preserving the two
+            # budgets as equally weighted observations.
             cells = np.array([units[groups[p, spp]].mean(0) for p in parents for spp in (8, 32)])
             pv = 0.5 * (cells[::2] + cells[1::2])
             pv[:, [j for j, m in enumerate(metrics) if m in TOTAL]] *= 6

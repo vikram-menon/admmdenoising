@@ -15,7 +15,7 @@ from .cpu_plan import ART, OUT, TOL, clock_state, digest, now, read_json, sha256
 
 
 def rms(x):
-    """Return rms for E07 CPU replay."""
+    """Accumulate squared replay discrepancies in double precision."""
     return float(np.sqrt(np.mean(np.square(x, dtype=np.float64))))
 
 
@@ -44,6 +44,8 @@ def reconstruct(engine, sc, m, ids):
         else:
             rays = stack[..., :3] @ LUMA
             ratio = rays.max(axis=0) / np.maximum(rays.sum(axis=0, dtype="d"), 0.01 * m["spp"])
+            # Subtract the equal-share contribution before scaling dominance. A pixel with
+            # identical rays contributes no evidence of an outlier.
             v = np.maximum(0.0, ratio - 1 / m["spp"])
             top = np.percentile(v[v > 0], 90) if np.any(v > 0) else 1.0
             score = (v / top).clip(0, 1)
@@ -83,7 +85,7 @@ def reconstruct(engine, sc, m, ids):
 
 
 def run():
-    """Run the requested stage for E07 CPU replay."""
+    """Repeat selected accepted measurements without timing and check the saved pixels."""
     h, plan = locked()
     quiet_gate("independent replay", 5)
     if clock_state()["stop_measurements_remaining_s"] < 40:

@@ -76,56 +76,65 @@ EPS = CFG["tie"]
 
 
 def direction(x):
-    """Return direction for E12 stats."""
+    """Classify lower candidate error as a win, allowing a numerical tie."""
     return "win" if x < -EPS else "loss" if x > EPS else "tie"
 
 
 def counts(d):
-    """Return counts for E12 stats."""
+    """Count wins, ties and losses over the supplied paired differences."""
     return (int((d < -EPS).sum()), int((np.abs(d) <= EPS).sum()), int((d > EPS).sum()))
 
 
 def reduce_scores(data, axis):
-    """Data axes: parent, spp, render, paired fit, metric. Map averaging already done."""
+    """Average the requested axis after combining replicated map controls.
+
+    The full array is indexed by parent scene, sample count, render repeat, training fit and
+    metric. Keeping those axes distinct lets callers average repeated fits without inflating
+    the number of observed pixels.
+    """
     return data.mean(axis=axis)
 
 
 def aggregate(data):
-    """Return aggregate for E12 stats using reduce_scores."""
+    """Average fits before reducing observations to scene errors and event totals."""
     check(
         data.ndim == 5 and data.shape[2] == 3 and data.shape[-1] == len(METRICS), "Unbalanced grid"
     )
     x = reduce_scores(data, 3)
     images = x.shape[1] * x.shape[2]
     by_parent = x.mean(axis=2).mean(axis=1)
+    # Restore totals across images after averaging fits. Multiple trained predictions for one frame
+    # do not create extra observed pixels.
     by_parent[:, len(AVERAGE) :] *= images
     return x, by_parent
 
 
 def interval(samples):
-    """Estimate interval bounds for E12 stats."""
+    """Return the central 95 percent of the sampled estimates."""
     a, b = np.percentile(samples, [2.5, 97.5])
     return float(a), float(b)
 
 
 def with_interval(row, key, val, draws):
-    """Process with interval for E12 stats using interval."""
+    """Attach an estimate and its percentile bounds under the same field prefix."""
     row[key] = float(val)
     row[key + "_lo"], row[key + "_hi"] = interval(draws)
 
 
 def ratio(a, b):
-    """Return ratio for E12 stats."""
+    """Compute relative improvement only when the baseline is nonzero."""
     return None if b == 0 else 100 * (1 - a / b)
 
 
 def differences(row, metric, a, b, obs, ids, weights):
-    """Process differences for E12 stats using with_interval, ratio."""
+    """Report matched scene effects, gain intervals and the worst scene regression."""
     prefix = metric + "_"
     ca, ba = a.mean(), b.mean()
     aa, bb = weights @ a, weights @ b
     row[prefix + "candidate"], row[prefix + "baseline"] = ca, ba
     with_interval(row, prefix + "delta", ca - ba, aa - bb)
+    # A bootstrap draw with zero baseline error still has a
+    # valid difference but no percentage gain.
     valid = bb != 0
     row[prefix + "undefined_ratios"] = int((~valid).sum())
     row[prefix + "gain"] = ratio(ca, ba)
@@ -140,7 +149,7 @@ def differences(row, metric, a, b, obs, ids, weights):
 
 
 def summary_values(p):
-    """Return summary values for E12 stats."""
+    """Convert pooled event counts into rates using each event's eligible pixels."""
     a = {k: float((p[:, j].sum() if k in TOTAL else p[:, j].mean())) for j, k in enumerate(METRICS)}
     for m in PER_MP:
         a[m + "_per_mp"] = a[m] * 1e6 / a["pixels"]
@@ -154,25 +163,27 @@ def summary_values(p):
 
 
 def boot(parents):
-    """Return boot for E12 stats."""
+    """Represent resampled scenes as normalized counts for paired matrix products."""
     n = len(parents)
     indices = np.random.Generator(np.random.PCG64(74012)).integers(0, n, (10000, n))
     return np.stack([(indices == i).sum(1) / n for i in range(n)], axis=1)
 
 
 def label(g, a, b):
-    """Return label for E12 stats."""
+    """Build a stable key from conditioning, candidate and baseline."""
     return "/".join((g, a, b))
 
 
 def kind(g, a, b):
-    """Return kind for E12 stats."""
+    """Distinguish placement comparisons from the other registered tests."""
     return "placement" if a in PLACED or b in PLACED or a in REPS or b in REPS else "information"
 
 
 class Grid:
+    """Align penalty variants and model fits on the same observation axes."""
+
     def __init__(self, split):
-        """Initialize Grid with split."""
+        """Check the exported score grid and combine replicated map controls."""
         self.split = split
         self.n = CFG["expected"][split]["parents"]
         self.data = {(g, k, r): {} for g in GROUPS for k in ROLES[split][g] for r in REFS}
@@ -212,7 +223,7 @@ class Grid:
         self.draws = boot(self.parents)
 
     def scopes(self, arr):
-        """Yield scopes for E12 stats using slice."""
+        """Select one budget and fit or their corresponding combined groups."""
         for si, spp in enumerate(("both", 8, 32)):
             for ti, seed in enumerate(("mean", *SEEDS)):
                 data = arr[
@@ -224,7 +235,7 @@ class Grid:
                 yield spp, seed, data
 
     def summary(self):
-        """Yield summary for E12 stats using aggregate, summary_values."""
+        """Yield method metrics for each combination of scoring target, budget and fit."""
         for (g, k, r), arr in self.data.items():
             for spp, seed, subset in self.scopes(arr):
                 _, p = aggregate(subset)
@@ -242,7 +253,7 @@ class Grid:
                 )
 
     def paired(self):
-        """Yield paired for E12 stats using comparisons, label."""
+        """Emit matched observation differences for every approved contrast."""
         for g, a, b in comparisons(self.split):
             for r in REFS:
                 x = self.data[g, a, r].reshape(-1, len(METRICS))
@@ -273,7 +284,7 @@ class Grid:
                     yield pair
 
     def compute(self):
-        """Return effects, regions, parents, families for E12 stats."""
+        """Compute uncertainty and retain regional, parent and family breakdowns."""
         effects, regions, parents, families = [], [], [], []
         for order, (g, a, b) in enumerate(comparisons(self.split), 1):
             for r in REFS:
@@ -353,12 +364,12 @@ class Grid:
 
 
 def primary(row):
-    """Return primary for E12 stats."""
+    """Identify comparisons combining both budgets and averaging the paired fits."""
     return str(row["spp"]) == "both" and str(row["training_seed"]) == "mean"
 
 
 def sensitivity(effects, parents):
-    """Yield sensitivity for E12 stats using primary, direction."""
+    """Check whether changing references reverses overall or scene-level effects."""
     full = {(r["contrast"], r["reference"]): r for r in effects if primary(r)}
     unit = defaultdict(dict)
     for r in parents:
@@ -387,7 +398,7 @@ def sensitivity(effects, parents):
 
 
 def replicates(effects):
-    """Yield replicates for E12 stats using primary, lookup."""
+    """Compare individual map realizations with their pooled control results."""
     for ref in REFS:
         by_pair = {
             (r["candidate"], r["baseline"]): r
@@ -398,7 +409,7 @@ def replicates(effects):
             for comparison in ("P-control", "control-S"):
 
                 def lookup(arm):
-                    """Return lookup for E12 stats."""
+                    """Find the aligned-versus-control or control-versus-scalar effect."""
                     return by_pair["P", arm] if comparison == "P-control" else by_pair[arm, "S"]
 
                 names = [lookup(m) for m in arms]
@@ -418,7 +429,7 @@ def replicates(effects):
 
 
 def ranking(summary):
-    """Yield ranking for E12 stats using primary."""
+    """Order methods within each reference using the combined summaries."""
     for ref in REFS:
         cells = {
             (r["conditioning"], r["arm"]): r
@@ -435,7 +446,7 @@ def ranking(summary):
 
 
 def write_analysis(split):
-    """Write analysis for E12 stats."""
+    """Write the split's comparison tables and measurement index."""
     out = OUT / split
     coverage = read_json(out / "coverage.json")
     verify_files(coverage["files"])
@@ -488,7 +499,7 @@ def write_analysis(split):
 
 
 def transfer():
-    """Process transfer for E12 stats using transfer.csv, analysis.json."""
+    """Align the six registered contrasts across development and test."""
     gate()
     tables = {}
     for s in (DEV, TEST):
@@ -521,7 +532,7 @@ def transfer():
 
 
 def main():
-    """Run the E12 stats workflow from the command line."""
+    """Dispatch split analysis or comparison of the completed split summaries."""
     (arg,) = sys.argv[1:]
     checked_run()
     if arg == "transfer":

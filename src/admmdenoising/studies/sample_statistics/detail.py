@@ -108,6 +108,8 @@ def concentration_groups(art, rep, metadata):
             y = inputs["beauty"]
             lum = inputs["samples"] @ LUMA.astype(float)
         total = lum.sum(0)
+        # The second-brightest share helps distinguish an isolated outlier from a pixel supported
+        # by several bright rays.
         second = np.partition(lum, -2, axis=0)[-2]
         share = np.divide(second, total, where=total > 0, out=np.zeros_like(total))
         # Descriptive partition, declared before tabulating legacy.
@@ -155,7 +157,7 @@ def concentration_groups(art, rep, metadata):
 
 
 def summarize_timing(rep):
-    """Summarize timing for E03 detail."""
+    """Group recorded computation costs by estimator configuration."""
     groups = defaultdict(list)
     for r in read_table(rep / "estimators/timing.csv"):
         groups[r["split"], r["setting"], r["control"]].append(r)
@@ -257,7 +259,7 @@ def split_costs(rep):
 
 
 def main():
-    """Run the E03 detail workflow from the command line."""
+    """Build regional, concentration and runtime diagnostics for the selected run."""
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--run-id", required=True)
     args = p.parse_args()

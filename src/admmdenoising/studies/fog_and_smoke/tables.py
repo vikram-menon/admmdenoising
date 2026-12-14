@@ -136,20 +136,22 @@ def export(folder, name, records, verify=False):
 
 
 def projections(row, keys):
-    """Return projections for E14 tables."""
+    """Keep only the requested grouping fields."""
     return {k: row[k] for k in keys}
 
 
 def total(vs):
-    """Return total for E14 tables."""
+    """Sum integer counts exactly and use accurate summation for floating quantities."""
     return sum(vs) if isinstance(vs[0], int) else fsum(vs)
 
 
 def summarize(rows):
-    """Aggregate the measurements for E14 tables."""
+    """Average frame errors and pool event counts with their proper denominators."""
     n = len(rows)
     assert n > 0
     out = {k: fsum(v[k] for v in rows) / n for k in MEANS if k != "q"}
+    # Keep the number of defined normalized errors alongside their mean. Absolute errors and counts
+    # still include cases with zero raw error.
     q = [r["q"] for r in rows if r["q"] is not None]
     out.update(q=ratio(fsum(q), len(q)), q_support=len(q))
     for k in SUMS:
@@ -180,7 +182,7 @@ def summarize(rows):
 
 
 def assemble(job, src):
-    """Return cases, raw, paired, pairs, bins and related fields for E14 tables."""
+    """Join verified case blocks into frame, transition, region and consistency tables."""
     cases, raw, paired, pairs, bins, reconciliation = [], [], [], [], [], []
     for e in src.cases:
         base = projections(e, FIELDS)
@@ -293,7 +295,7 @@ def assemble(job, src):
 
 
 def regions(bins):
-    """Yield regions for E14 tables using total, region_rates."""
+    """Combine additive region statistics before calculating group rates."""
     groups = defaultdict(list)
     for row in bins:
         group = "volumes" if row["integrator"] == "volpath" else "surfaces"
@@ -319,7 +321,7 @@ def regions(bins):
 
 
 def region_cases(bins):
-    """Yield region cases for E14 tables using projections, region_rates."""
+    """Organize regional measurements by case for within-frame comparisons."""
     for row in bins:
         r = {k: v for k, v in row.items() if k not in (*FIELDS, "reference", "gradient_p90")}
         yield dict(
@@ -331,7 +333,7 @@ def region_cases(bins):
 
 
 def resampling():
-    """Return resampling for E14 tables."""
+    """Count scene multiplicities for the shared bootstrap draws."""
     boot = C["bootstrap"]
     rng = np.random.Generator(np.random.PCG64(boot["seed"]))
     ids = rng.integers(20, size=(boot["draws"], 20))
@@ -380,7 +382,7 @@ def effects(meta, ps, by, pair, weights):
 
 
 def contribution(meta, pair, sign, selected, deltas, agg, pair_rows):
-    """Return contribution for E14 tables using shares, total."""
+    """Attribute a paired change in flagged pixels to the selected scenes."""
     x, y = agg[pair[0]], agg[pair[-1]]
     values = shares(deltas, selected)
     n = x["pixels"]
@@ -442,7 +444,7 @@ def contribution(meta, pair, sign, selected, deltas, agg, pair_rows):
 
 
 def summarize_groups(cases, pairs):
-    """Return summaries, parents, families, contributions, excluded and related fields for E14 tables."""
+    """Reduce each split by scene and family and compute exclusions and repeat ranges."""
     summaries, parents, families, contributions, excluded, ranges, estimates = (
         [],
         [],
@@ -564,11 +566,11 @@ def summarize_groups(cases, pairs):
 
 
 def sensitivity(summaries, parents):
-    """Yield sensitivity for E14 tables using indexed, delta."""
+    """Compare paired directions under the mean and each individual reference."""
     lookup = indexed(summaries + parents, ("split", "group", "spp", "arm", "reference"))
 
     def direction(x):
-        """Return direction for E14 tables."""
+        """Treat changes within numerical tolerance as ties."""
         return (x > EPS) - (x < -EPS)
 
     for r in summaries:
@@ -587,7 +589,7 @@ def sensitivity(summaries, parents):
             for k in MAIN:
 
                 def delta(label, ref):
-                    """Return delta for E14 tables."""
+                    """Look up a group's paired difference for one reference."""
                     a, b = [lookup[split, label, spp, arm, ref][k] for arm in (pair[0], pair[-1])]
                     return a - b
 
@@ -611,7 +613,7 @@ def sensitivity(summaries, parents):
 
 
 def historical(summaries, contributions):
-    """Return historical for E14 tables using regional.csv."""
+    """Cross-check aggregate counts against the earlier studies."""
     checks = []
     for split in SPLITS:
         table = indexed(d.rows(d.REP / split / "regional.csv"), ("group", "reference"))
@@ -651,7 +653,7 @@ def historical(summaries, contributions):
 
 
 def tables(folder, job, src, verify=False):
-    """Return sizes, cases, contributions for E14 tables."""
+    """Write or independently compare the complete set of numeric tables."""
     cases, raw, paired, pairs, bins, checks = assemble(job, src)
     summaries, parents, families, contributions, excluded, ranges, estimates = summarize_groups(
         cases, pairs
@@ -681,7 +683,7 @@ def tables(folder, job, src, verify=False):
 
 
 def analyze(folder, job, src):
-    """Summarize the recorded observations for E14 tables."""
+    """Build tables and figures and record their sizes and runtime."""
     from .figures import figures
 
     start = perf_counter()

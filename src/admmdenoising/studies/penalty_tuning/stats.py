@@ -59,7 +59,7 @@ from .verify import save
 
 
 def bootstrap(n):
-    """Return bootstrap for E13 stats."""
+    """Build normalized scene multiplicities shared by all paired bootstrap estimates."""
     idx = np.random.Generator(np.random.PCG64(CFG["bootstrap_seed"])).integers(
         0, n, (CFG["draws"], n)
     )
@@ -67,8 +67,10 @@ def bootstrap(n):
 
 
 class Grid:
+    """Align scores across settings, references, scenes, budgets, repeats and fits."""
+
     def __init__(self, split, settings, rows):
-        """Initialize Grid with split, settings, rows."""
+        """Validate case coverage and build the score arrays for each setting."""
         self.split = split
         self.n = CFG["expected"][split]["parents"]
         self.data = {(k, r): {} for k in settings for r in REFS}
@@ -108,7 +110,7 @@ class Grid:
         self.draws = bootstrap(self.n)
 
     def scopes(self, arr):
-        """Yield scopes for E13 stats using slice."""
+        """Yield matched slices for combined and individual budgets and training seeds."""
         for si, spp in enumerate(("both", 8, 32)):
             for ti, seed in enumerate(("mean", *SEEDS)):
                 data = arr[
@@ -120,7 +122,7 @@ class Grid:
                 yield spp, seed, data
 
     def summary(self):
-        """Yield summary for E13 stats using aggregate, summary_values."""
+        """Summarize error metrics for each setting and scoring reference."""
         for (k, r), arr in self.data.items():
             for spp, seed, subset in self.scopes(arr):
                 _, p = aggregate(subset)
@@ -137,11 +139,11 @@ class Grid:
                 )
 
     def resolve(self, arms, r):
-        """Return resolve for E13 stats."""
+        """Gather one assigned setting per scene in the original parent order."""
         return np.stack([self.data[arm, r][pi] for pi, arm in enumerate(arms)])
 
     def paired(self, contrasts):
-        """Yield paired for E13 stats."""
+        """Export observation-level differences for each distinct comparison."""
         for name, (a, b) in contrasts.unique.items():
             for r in REFS:
                 x, y = [self.resolve(k, r).reshape(-1, len(METRICS)) for k in (a, b)]
@@ -168,13 +170,15 @@ class Grid:
                     yield pair
 
     def compute(self, contrasts):
-        """Return effects, regions, parents, families for E13 stats."""
+        """Compute scene effects, uncertainty and regional and family breakdowns."""
         effects, regions, parents, families = [], [], [], []
         aliases = defaultdict(list)
         for item in contrasts.index.values():
             aliases[item["contrast"]].append(item["name"])
         for order, (name, (a, b)) in enumerate(contrasts.unique.items(), 1):
             for r in REFS:
+                # Resolve fold choices before resampling. A repeated scene carries its original
+                # selected settings into every bootstrap draw.
                 candidate, baseline = self.resolve(a, r), self.resolve(b, r)
                 for (spp, seed, x), (_, _, y) in zip(
                     self.scopes(candidate), self.scopes(baseline), strict=True
@@ -258,7 +262,7 @@ class Grid:
 
 
 def labeled(contrasts, effects):
-    """Yield labeled for E13 stats using primary."""
+    """Restore scientific labels, including roles that resolve to identical settings."""
     main = {(r["contrast"], r["reference"]): r for r in effects if primary(r)}
     for item in contrasts.index.values():
         for ref in REFS:
@@ -291,7 +295,7 @@ def labeled(contrasts, effects):
 
 
 def analyze(split):
-    """Summarize the recorded observations for E13 stats."""
+    """Run split-specific selection or transfer analysis from the verified ledger."""
     run = checked_run()
     out = OUT / split
     transfer = selection = None
@@ -387,7 +391,7 @@ def analyze(split):
 
 
 def align():
-    """Process align for E13 stats using transfer.csv, analysis.json."""
+    """Match development and test effects under the same named roles."""
     from .lock import gate
 
     gate()
@@ -453,7 +457,7 @@ def align():
 
 
 def main():
-    """Run the E13 stats workflow from the command line."""
+    """Dispatch split analysis or the final comparison across splits."""
     (action,) = sys.argv[1:]
     if action == "transfer":
         align()

@@ -63,7 +63,7 @@ TOL = 1e-7
 
 
 def near(a, b, label):
-    """Process near for E09s replay."""
+    """Check independently calculated numbers with a field-specific failure label."""
     x, y = float(a), float(b)
     diff = abs(x - y)
     ERR[label] = max(ERR[label], diff)
@@ -71,7 +71,7 @@ def near(a, b, label):
 
 
 def directions(v, higher=False):
-    """Return directions for E09s replay."""
+    """Recount wins and losses with the metric's preferred direction."""
     a = -np.asarray(v) if higher else np.asarray(v)
     return (np.sum(a < -TOL), np.sum(abs(a) <= TOL), np.sum(a > TOL))
 
@@ -89,7 +89,7 @@ def value(x):
 
 
 def method(r):
-    """Return method for E09s replay."""
+    """Reconstruct an operand key from archived solver and training fields."""
     dist = {"mixed": "M", "raw-only": "R"}[r["distribution"]]
     arm = {"spatial": "S", "uniform": "U"}[r["conditioning"]]
     mode = dict(single="O", scalar="S", firefly="F", pooled="P", **{"fire-shuffled": "H"})[
@@ -99,7 +99,7 @@ def method(r):
 
 
 def method_order(label):
-    """Return method order for E09s replay."""
+    """Decode a comparison label into ordered baseline and candidate methods."""
     pol, group, op = label.split("/")
     if "-" in group:
         g, h = group.split("-")
@@ -112,8 +112,10 @@ def method_order(label):
 
 
 class Replay:
+    """Reconstruct the supplementary analysis from exported scores alone."""
+
     def __init__(self, dest):
-        """Initialize Replay with dest."""
+        """Read the plan and allocate independent method and fold lookups."""
         self.dest = dest
         plan = read_json(dest / "plan.json")["policy"]
         self.info = read_json(dest / "summary.json")
@@ -138,7 +140,7 @@ class Replay:
         self.check_assignment()
 
     def rows(self, file):
-        """Yield rows for E09s replay using read_rows."""
+        """Stream a named table from this analysis directory."""
         n = 0
         for r in read_rows(self.dest / file):
             n += 1
@@ -146,7 +148,7 @@ class Replay:
         check(n == self.info["rows"][file], file)
 
     def load(self):
-        """Load the requested data for E09s replay."""
+        """Index controls and sweep scores by their original case and fit keys."""
         seen = set()
         maps, donor, shuf = {}, {}, {}
         for label in ["controls", *map(str, self.c), *(["shuffle"] if self.shuffle else [])]:
@@ -227,7 +229,7 @@ class Replay:
         self.count["shuffle_score_groups"] = len(shuf)
 
     def select(self):
-        """Select among the candidate configurations for E09s replay."""
+        """Recreate full and held-out decisions and check all recorded selections."""
         raw = defaultdict(dict)
         for file in ("selection-folds.csv.gz", "selection-diagnostics.csv.gz"):
             for r in self.rows(file):
@@ -282,7 +284,7 @@ class Replay:
             near(r["fold_sd"], np.std(vals, ddof=1), "fold SD")
 
     def names(self, label, p, omitted="all"):
-        """Return names for E09s replay using method_order."""
+        """Resolve the required methods for one scene and optional omission."""
         pol = label.split("/")[0]
         out = []
         for g, m in method_order(label):
@@ -306,7 +308,7 @@ class Replay:
         return out
 
     def check_assignment(self):
-        """Check assignment for E09s replay."""
+        """Check that every exported operand uses its independently chosen setting."""
         for r in self.rows("assignments.csv.gz"):
             name, p = r["contrast"], r["parent"]
             expected = self.names(name, p)
@@ -323,7 +325,7 @@ class Replay:
 
     def arrays(self, label, omitted="all", refit=False):
         # Independently join score rows by observation, preserving seed and reference.
-        """Return arrays for E09s replay."""
+        """Stack the matched scores with explicit scene, repeat, fit and reference axes."""
         seeds = [i for i, s in enumerate(SEEDS) if s != omitted]
         parts = []
         for p in self.parents:
@@ -334,7 +336,7 @@ class Replay:
         return np.stack(parts)  # parent, repeat-with-spp, seed, ref, operand, metric
 
     def check_cases(self):
-        """Check cases for E09s replay."""
+        """Verify the case differences against the reconstructed operands."""
         seen = set()
         current = None
         for r in self.rows("paired.csv.gz"):
@@ -359,7 +361,7 @@ class Replay:
         self.count["paired"] = len(seen)
 
     def check_effects(self):
-        """Check effects for E09s replay."""
+        """Recompute aggregate effects, intervals and gaps between selection policies."""
         seen = set()
         primary = {r["contrast"]: r for r in self.rows("effects.csv")}
         check(set(primary) == set(self.labels), "Primary coverage")
@@ -428,7 +430,7 @@ class Replay:
                         )
 
     def check_seeds(self):
-        """Check seeds for E09s replay."""
+        """Compare training-seed consistency with independently reduced effects."""
         previous = None
         for r in self.rows("seed-consistency.csv.gz"):
             if r["metric"] not in EFFECT:
@@ -454,7 +456,7 @@ class Replay:
             self.count["seed_checks"] += 1
 
     def check_omissions(self):
-        """Check omissions for E09s replay."""
+        """Check omitted-seed and omitted-scene estimates and their ranges."""
         groups = defaultdict(list)
         previous = None
         for r in self.rows("omissions.csv.gz"):
@@ -463,6 +465,8 @@ class Replay:
                 full = value(self.arrays(label)[:, :, :, 0].mean(axis=(0, 1, 2)))
                 previous = label
             omitted = r["unit"]
+            # In the fixed analysis only the evaluation subset changes. The refit analysis also
+            # repeats penalty selection without the omitted unit.
             v = self.arrays(label, omitted, r["mode"] == "refit")[:, :, :, 0].mean(axis=(0, 1, 2))
             for metric, b, a in zip(EFFECT, full, value(v), strict=True):
                 near(r[metric], a, "deletion " + metric)
@@ -487,7 +491,7 @@ class Replay:
                 )
 
     def check_artifacts(self):
-        """Check artifacts for E09s replay."""
+        """Rebuild regional tradeoffs and joint wins from matched scores."""
         current = None
         for r in self.rows("artifact-effects.csv.gz"):
             name = r["contrast"]
@@ -547,7 +551,7 @@ class Replay:
 
 
 def main(mode):
-    """Run the E09s replay workflow from the command line."""
+    """Run the independent table checks and bind the replay to the export digest."""
     start, cpu = time.perf_counter(), time.process_time()
     dest = OUT / mode if mode in ("analysis", "placement") else WORK / mode
     check(dest.parent in (WORK, OUT) and (dest / "summary.json").exists(), dest)

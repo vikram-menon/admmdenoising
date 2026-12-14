@@ -14,7 +14,7 @@ from .source import ROADMAP, SPLITS, indexed
 
 
 def links(path, text):
-    """Return links for E14 closeout."""
+    """Resolve relative documentation links and count the checked targets."""
     targets = re.findall(r"\]\(([^)]+)\)", text)
     assert targets
     for value in targets:
@@ -33,6 +33,7 @@ def links(path, text):
 
 def report_checks(folder):
     """Recalculate every numeric table row at its displayed precision from the CSVs."""
+    # Normalize the typeset minus sign before matching values against Python's numeric formatting.
     text = (folder / "RESULTS.md").read_text(encoding="utf8").replace("−", "-")
     rows = [
         [s.strip() for s in line.strip("|").split("|")]
@@ -42,17 +43,17 @@ def report_checks(folder):
     checked = 0
 
     def require(cells):
-        """Process require for E14 closeout."""
+        """Require the reconstructed table row to appear in the report."""
         nonlocal checked
         assert cells in rows, cells
         checked += 1
 
     def number(r, field, fmt="+,.0f"):
-        """Return number for E14 closeout."""
+        """Format a CSV field at the precision printed in the report."""
         return format(float(r[field]), fmt)
 
     def mean(name, **filters):
-        """Return mean for E14 closeout."""
+        """Select mean-reference rows matching the requested grouping fields."""
         return [
             r
             for r in d.rows(folder / name)
@@ -100,7 +101,7 @@ def report_checks(folder):
             )
 
             def arrow(key):
-                """Return arrow for E14 closeout using number."""
+                """Render a transition key as a change between error states."""
                 return " → ".join(
                     number(r, m + "_" + key, ",.0f") for m in ("baseline", "candidate")
                 )
@@ -130,7 +131,7 @@ def report_checks(folder):
         if metric == "q":
 
             def interval(k):
-                """Estimate interval bounds for E14 closeout."""
+                """Show the count estimate alongside its range over repeats."""
                 r = repetitions[s, p, spp, k]
                 return f"{int(r['estimate']):,} [{r['repeat_min']}, {r['repeat_max']}]"
 
@@ -148,7 +149,7 @@ def report_checks(folder):
     effects = indexed(mean("effects.csv", spp="both"), ("split", "contrast", "metric"))
 
     def ci(v, gain=False):
-        """Return ci for E14 closeout using number."""
+        """Format a paired estimate and its uncertainty bounds."""
         keys = ("gain_pct", "gain_lower", "gain_upper") if gain else ("delta", "lower", "upper")
         a, b, c = (number(v, k, "+.2f" if gain else "+.6f") for k in keys)
         return f"{a} [{b}, {c}]"
@@ -198,7 +199,7 @@ def report_checks(folder):
 
 
 def documentation(folder):
-    """Return documentation for E14 closeout using HANDOFF.md, run.json."""
+    """Check report numbers and collect the hashes of supporting records."""
     result = report_checks(folder)
     handoff = folder.parent / "HANDOFF.md"
     body = handoff.read_text(encoding="utf8")
@@ -216,7 +217,7 @@ def documentation(folder):
 
 
 def close(stage, folder, job):
-    """Process close for E14 closeout using closeout.json, verification.json."""
+    """Verify completed blocks before recording the final evidence for this run."""
     verified = d.read(folder / "verification.json")
     assert verified["passed"] and not verified["missing"] and verified["new_predictions"] == 0
     d.checked(verified["artifacts"])

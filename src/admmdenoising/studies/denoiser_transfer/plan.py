@@ -52,13 +52,13 @@ FULL = [
 
 
 def require(path, check):
-    """Return require for E06 plan using sha256."""
+    """Require the expected file and SHA-256 digest before reuse."""
     assert path.is_file() and sha256(path) == check, path
     return check
 
 
 def versions():
-    """Return versions for E06 plan."""
+    """Record backend versions that affect prediction reproducibility."""
     return {
         n: md.version(n)
         for n in (
@@ -76,7 +76,7 @@ def versions():
 
 
 def methods(model, sigma, ks, centers, variations=FULL):
-    """Return methods for E06 plan using config."""
+    """Expand model, step, penalty and placement choices into stable method records."""
     from admmdenoising.studies.pooled_variance.design import config
 
     mode = {"oidn-rgb": "rgb", "bm3d": "uniform", "drunet": "uniform", "optix": "guides"}.get(model)
@@ -89,17 +89,17 @@ def methods(model, sigma, ks, centers, variations=FULL):
 
 
 def single(m, s):
-    """Return single for E06 plan using methods."""
+    """Describe the one-call baseline without an ADMM penalty."""
     return methods(m, s, [1], [None], [("single", None)])[0]
 
 
 def grid(m, s, centers):
-    """Return grid for E06 plan using methods."""
+    """Build the registered solver grid for one conditioning level."""
     return methods(m, s, CFG["grid_k"], centers, [(w, None) for w in CFG["grid_weights"]])
 
 
 def pilot(m):
-    """Run the small validation pass for E06 plan."""
+    """Choose the small set of calls needed to exercise a backend before the sweep."""
     s = None if m in (*OIDNS, "optix") else 15
     ks = [2, 8] + ([3, 12] if m in OIDNS else [])
     return [
@@ -110,21 +110,22 @@ def pilot(m):
 
 
 def is_pilot(e):
-    """Return is pilot for E06 plan."""
+    """Recognize the designated pilot scene, budget and repeat."""
     return e["parent"] in CFG["pilot"] and e["repeat"] == CFG["pilot_repeat"] and e["split"] == DEV
 
 
 @lru_cache(None)
 def database():
-    """Return database for E06 plan using dataset.json."""
+    """Read the dataset index used to resolve planned cases."""
     db = read_json(ROOT / "dataset.json")
     return {e["id"]: e for e in db["layouts"] if e["split"] in CFG["splits"]}
 
 
 def load(e):
-    """Load the requested data for E06 plan."""
+    """Restrict render access to the development and audit splits."""
     if e["split"] not in (DEV, AUDIT):
         raise ValueError("E06 split forbidden")
+    # The audit split becomes readable only after the development decision is frozen.
     if e["split"] == AUDIT:
         verify_lock()
     row = database()[e["parent"]]
@@ -134,7 +135,7 @@ def load(e):
 
 @lru_cache(None)
 def verify_lock():
-    """Verify lock for E06 plan."""
+    """Check the recorded lock digest before exposing the audit configuration."""
     digest = read_json(REPORT / "lock-sha256.json")["lock.json"]
     require(REPORT / "lock.json", digest)
     doc = read_json(REPORT / "lock.json")
@@ -145,7 +146,7 @@ def verify_lock():
 
 
 def cases(split):
-    """Return cases for E06 plan using cases.json."""
+    """Enumerate the approved observations for a single split."""
     assert split in (DEV, AUDIT)
     data = read_json(REPORT / "cases.json")[split]
     assert len(data) == CFG["splits"][split] and all(e["split"] == split for e in data)
@@ -153,7 +154,7 @@ def cases(split):
 
 
 def check_e05():
-    """Check e05 for E06 plan."""
+    """Reconcile inherited selections and backend files with the E05 run."""
     handoff = Path(CFG["e05_handoff"])
     hashes = {handoff.as_posix(): sha256(handoff)}
     for item, h in re.findall(
@@ -210,7 +211,7 @@ def check_e05():
 
 
 def inventory():
-    """Return layouts, ledger_and_sizes, bytes, sha256_recomputed, seeds and related fields for E06 plan."""
+    """Verify current render files against the original split and seed records."""
     plan = read_json(PREV / "split-seeds.json")
     db = read_json(ROOT / "dataset.json")
     assert canonical(plan) == db["plan_sha256"]
@@ -276,7 +277,7 @@ def inventory():
 
 
 def prepare():
-    """Prepare input records for E06 plan."""
+    """Freeze input and backend identities or validate a previously prepared run."""
     import psutil
 
     assert __debug__
@@ -348,7 +349,7 @@ def prepare():
 
 @lru_cache(None)
 def check_run():
-    """Check run for E06 plan."""
+    """Reject a resumed run if the configuration, software or recorded inputs changed."""
     plan = read_json(REPORT / "run.json")
     assert __debug__ and plan["config"] == CFG and plan["versions"] == versions()
     require(REPORT / "cases.json", plan["inventory"]["cases"])

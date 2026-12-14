@@ -20,19 +20,19 @@ DRIVERS = ("e05_scenes.py", "e05_data.py", "e05_render.py", "experiment_data.py"
 
 
 def canonical(obj):
-    """Return canonical for E05 data."""
+    """Hash a stable serialization so dictionary insertion order cannot change identity."""
     return hashlib.sha256(
         json.dumps(obj, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
     ).hexdigest()
 
 
 def sources():
-    """Return sources for E05 data using sha256."""
+    """Fingerprint the local drivers used to generate and check the dataset."""
     return {n: sha256(source_file(n)) for n in DRIVERS}
 
 
 def immutable(path, obj):
-    """Return immutable for E05 data using sha256, write_json."""
+    """Permit a repeat write only when it agrees with the existing record."""
     if path.exists():
         if canonical(read_json(path)) != canonical(obj):
             raise ValueError(f"Existing metadata differs at {path}")
@@ -42,23 +42,25 @@ def immutable(path, obj):
 
 
 def filename(s, r):
-    """Return filename for E05 data."""
+    """Name a noisy observation or independent reference by budget and repeat."""
     return f"input-{s:02d}spp-r{r}.npz" if s else f"reference-{r}.npz"
 
 
 def seeds(rec, s, r, n=0):
-    """Return seeds for E05 data using filename."""
+    """Expand the allocated seed range for one input or reference stream."""
     start, count = rec["seeds"][filename(s, r)]
     if s:
         assert count == s
     else:
         assert n in (4096, 8192, 16384) and count == 256
+        # Reference renders accumulate 64 samples per seed. Each noisy input instead keeps an
+        # individual seed for every ray.
         count = n // 64
     return list(range(start, start + count))
 
 
 def ref_qa(a, b, raw32):
-    """Return ref qa for E05 data."""
+    """Compare reference disagreement with typical 32-sample error in three regions."""
     assert len(raw32) == 3
     a, b = a.astype(float), b.astype(float)
     t = (a + b) / 2
@@ -71,7 +73,7 @@ def ref_qa(a, b, raw32):
     ):
 
         def rms(z):
-            """Return rms for E05 data."""
+            """Measure RMS over the current region's pixels and color channels."""
             return float(np.sqrt(np.mean(np.square(z[mask]))))
 
         err = rms(a - b)
@@ -84,12 +86,12 @@ def ref_qa(a, b, raw32):
 
 
 def flagged(qa):
-    """Return flagged for E05 data."""
+    """Request further reference sampling if any region fails the agreement check."""
     return any(x["flag"] for x in qa.values())
 
 
 def validate_bundle(data, spp):
-    """Validate bundle for E05 data."""
+    """Validate the channel set, array layout and numeric values for this render type."""
     assert set(data) == {"beauty", "depth", "normal", "albedo", "valid"} | (
         {"samples"} if spp else set()
     )
@@ -112,7 +114,7 @@ def validate_bundle(data, spp):
 
 
 def check(folder, rec, code):
-    """Return id, family, split, parent, manifest and related fields for E05 data."""
+    """Check the layout recipe, files and sampling records against its manifest."""
     m = read_json(folder / "manifest.json")
     assert m["recipe_sha256"] == canonical(rec) and m["id"] == rec["id"]
     assert m["code"] == code and m["runtime"]["variant"] == "cuda_ad_rgb"
@@ -166,7 +168,7 @@ def check(folder, rec, code):
 
 
 def index(plan, verify=True):
-    """Return index for E05 data using dataset.json, manifest.json."""
+    """Reconcile the dataset index with planned layouts and optional file checks."""
     path = ROOT / "dataset.json"
     original = read_json(path) if path.exists() else {}
     if original:
@@ -192,7 +194,7 @@ def index(plan, verify=True):
 
 
 def read_inputs(rec, s, r, entry):
-    """Read inputs for E05 data."""
+    """Restrict reads to the declared development or audit observation and references."""
     if rec["split"] not in ("dev-v2", "audit-v2") or entry["split"] != rec["split"]:
         raise ValueError("E05 comparisons are restricted to dev-v2 and audit-v2")
     assert (
@@ -201,7 +203,7 @@ def read_inputs(rec, s, r, entry):
     )
 
     def load(n, rep):
-        """Load the requested data for E05 data."""
+        """Check the requested bundle and return its channels or double-precision reference."""
         file = filename(n, rep)
         path = ROOT / rec["split"] / rec["id"] / file
         assert sha256(path) == entry["files"][file]

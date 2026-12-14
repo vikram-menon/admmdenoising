@@ -14,7 +14,7 @@ from .methods import MODELS, design
 
 
 def write_csv(path, rows):
-    """Write csv for E04 select."""
+    """Publish a completed CSV by replacing its destination."""
     path.parent.mkdir(parents=True, exist_ok=True)
     pending = path.with_suffix(".pending")
     with pending.open("w", newline="", encoding="utf-8") as stream:
@@ -29,7 +29,7 @@ def write_csv(path, rows):
 
 
 def grouped(rows, *fields):
-    """Return grouped for E04 select."""
+    """Index rows by the requested fields while retaining all repeats."""
     groups = defaultdict(list)
     for row in rows:
         groups[tuple(row[k] for k in fields)].append(row)
@@ -37,7 +37,7 @@ def grouped(rows, *fields):
 
 
 def balance(rows, field):
-    """Return balance for E04 select using fmean, grouped."""
+    """Average repeats, then budgets, then scenes with equal weight at each level."""
     values = defaultdict(list)
     for (scene, _), block in grouped(rows, "parent_scene", "spp").items():
         usable = [float(r[field]) for r in block if r[field] not in (None, "")]
@@ -47,7 +47,7 @@ def balance(rows, field):
 
 
 def pick(options, tol):
-    """Return pick for E04 select."""
+    """Resolve near-ties among eligible methods by call count, runtime and ID."""
     eligible = [r for r in options if r["eligible"]]
     floor = min(r["q"] for r in eligible)
     return min(
@@ -57,7 +57,7 @@ def pick(options, tol):
 
 
 def select(rows, cfg):
-    """Return choices, competitive, grid for E04 select."""
+    """Choose preprocessing settings using only development scores against reference A."""
     assert all(r["split"] == "development" and r["reference"] == "A" for r in rows)
     keys = {(r["case"], r["method"]) for r in rows}
     assert len(keys) == len(rows)
@@ -103,7 +103,7 @@ def select(rows, cfg):
 
 
 def lock(plan, run_hash, artifact, report, inventory):
-    """Freeze the selected settings for E04 select."""
+    """Freeze development choices with the input inventory and supporting receipts."""
     rows, receipts = [], {}
     for case, info in inventory:
         if info["split"] != "development":
@@ -117,6 +117,8 @@ def lock(plan, run_hash, artifact, report, inventory):
         receipts[case.key] = sha256(folder / "receipt.json")
         a = case.reference().astype(float)
         with np.load(folder / "arrays.npz") as images:
+            # Use the unprocessed frame as the denominator for every variant. Renormalizing by each
+            # variant would hide part of the preprocessing effect.
             raw = rms(images["raw"] - a)
             for row in record["rows"]:
                 error = rms(images[row["method"]] - a)

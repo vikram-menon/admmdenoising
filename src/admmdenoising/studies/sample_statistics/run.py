@@ -31,19 +31,19 @@ from .engine import run_case
 
 
 def paths(run):
-    """Return paths for E03."""
+    """Validate the run label before resolving prediction and reporting paths."""
     if not re.fullmatch(r"[a-z0-9-]{1,48}", run):
         raise ValueError("Invalid run")
     return Path("artifacts/training/followups/E03") / run, Path("report/followups/E03") / run
 
 
 def utc():
-    """Return utc for E03."""
+    """Timestamp an execution event in UTC."""
     return datetime.now(timezone.utc).isoformat()
 
 
 def frozen(path, value):
-    """Return frozen for E03 using sha256, read_json."""
+    """Reject a different value for an already recorded plan."""
     if path.exists():
         saved = read_json(path)
         saved.pop("created_utc", None)
@@ -55,7 +55,7 @@ def frozen(path, value):
 
 
 def prepare(args, artifact, report):
-    """Return plan, models, inventory, setup for E03."""
+    """Check dependencies and assemble the backend, cases and execution fingerprints."""
     cfg = read_json(args.config)
     ep = Path(cfg["estimator_config"])
     est = read_json(ep)
@@ -168,7 +168,7 @@ def prepare(args, artifact, report):
 
 
 def write_case(folder, record, arrays, metadata):
-    """Write case for E03."""
+    """Bind the saved prediction arrays and metadata to a completion receipt."""
     path = folder / "arrays.npz"
     folder.mkdir(parents=True, exist_ok=True)
     if (folder / "receipt.json").exists():
@@ -182,7 +182,7 @@ def write_case(folder, record, arrays, metadata):
 
 
 def read_case(folder, metadata=None, verify=True):
-    """Read case for E03."""
+    """Check receipt identity and optionally verify the stored array digest."""
     receipt = read_json(folder / "receipt.json")
     require_hash(folder / "record.json", receipt["sha256"])
     record = read_json(folder / "record.json")
@@ -194,7 +194,7 @@ def read_case(folder, metadata=None, verify=True):
 
 
 def key(row):
-    """Return key for E03."""
+    """Identify one logical experiment cell across the estimator and control sections."""
     return (
         row["section"],
         row["setting"],
@@ -207,7 +207,7 @@ def key(row):
 
 
 def lock_check(report, h, eh):
-    """Return lock check for E03 using lock.json, selection.json."""
+    """Require the development selection to match the run before returning strengths."""
     lock = read_json(report / "lock.json")
     assert (lock["run_sha256"], lock["manifest_sha256"]) == (h, eh)
     for path, expected in lock["hashes"].items():
@@ -216,7 +216,7 @@ def lock_check(report, h, eh):
 
 
 def run(args, artifact, report):
-    """Run the requested stage for E03."""
+    """Execute the requested stage and reuse previously verified case outputs."""
     plan, models, inventory, h, eh, setup = prepare(args, artifact, report)
     cfg = plan["config"]
     stage = args.stage
@@ -276,6 +276,8 @@ def run(args, artifact, report):
             try:
                 bundle = case.observation()
                 check_observation(bundle, e["resolution"], case.spp)
+                # Development predictions must be constructible from noisy observations alone. Only
+                # the separate legacy oracle receives references.
                 targets = read_references(case) if split == "legacy" else None
                 with np.errstate(over="raise", divide="raise", invalid="raise"):
                     results = run_case(
@@ -321,7 +323,7 @@ def run(args, artifact, report):
 
 
 def main():
-    """Run the E03 workflow from the command line."""
+    """Parse the run settings and select the estimator execution stage."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--stage", choices=("pilot", "development", "legacy"), required=True)

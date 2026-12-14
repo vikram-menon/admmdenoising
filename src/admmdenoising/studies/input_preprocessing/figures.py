@@ -44,7 +44,7 @@ NAMES = ["Guided OIDN", "Spatial FFDNet 1k"]
 
 
 def save(fig, report, name, manifest, **meta):
-    """Write the requested output for E04 figures."""
+    """Save a plot and add its source and digest to the figure manifest."""
     path = report / "figures" / (name + ".png")
     path.parent.mkdir(parents=True, exist_ok=True)
     pending = path.with_suffix(".pending.png")
@@ -55,7 +55,7 @@ def save(fig, report, name, manifest, **meta):
 
 
 def summary_plots(report, sel, manifest):
-    """Process summary plots for E04 figures using timing.csv."""
+    """Plot error and cost for the selected pipelines and their controls."""
     with (report / "timing.csv").open() as f:
         data = {(r["split"], r["method"]): r for r in csv.DictReader(f) if r["scope"] == "all"}
     fig, axs = plt.subplots(1, 2, figsize=(11, 4.7), sharey=True, layout="constrained")
@@ -176,6 +176,7 @@ def summary_plots(report, sel, manifest):
         ("denoiser_s", "#3a6983"),
         (None, "#b2c8d4"),
     ):
+        # The last segment absorbs unassigned overhead so each bar ends at the measured wall time.
         width = np.array([float(r[key]) * 1000 for r in block]) if key else total - left
         ax.barh(y, width, height=0.55, left=left, color=color)
         left += width
@@ -214,7 +215,7 @@ def summary_plots(report, sel, manifest):
 
 
 def display(x):
-    """Return display for E04 figures."""
+    """Compress radiance and apply the display transfer to a copy of the RGB values."""
     v = np.maximum(x, 0)
     v = v / (1 + v)
     return np.where(v <= 0.0031308, 12.92 * v, 1.055 * v ** (1 / 2.4) - 0.055).clip(0, 1)
@@ -270,11 +271,11 @@ def crop_sites(plan, artifact, report, checks):
                 continue
 
             def err(name):
-                """Return err for E04 figures."""
+                """Compute signed luminance error for this archived method."""
                 return z[name].astype(float) @ LUMA - t
 
             def record(label, mask, new, base, reason):
-                """Process record for E04 figures."""
+                """Retain the largest eligible error increase and its case coordinates."""
                 delta = np.abs(err(new)) - np.abs(err(base)) if base else err(new)
                 delta[~mask] = -np.inf
                 j, i = np.unravel_index(delta.argmax(), t.shape)
@@ -333,7 +334,7 @@ def crop_sites(plan, artifact, report, checks):
 
 
 def crops(plan, artifact, report, sites, manifest):
-    """Process crops for E04 figures using arrays.npz."""
+    """Show selected regions at identical positions for every comparison arm."""
     cases = {c["case"]: c for c in plan["cases"]}
     rows = [
         (
@@ -427,7 +428,7 @@ def crops(plan, artifact, report, sites, manifest):
 
 
 def contributions(plan, artifact, report, sites, manifest):
-    """Process contributions for E04 figures using sample-contributions.csv."""
+    """Trace the displayed pixel's brightness back to individual sample contributions."""
     cfg = plan["config"]
     stack = np.full((8, 9, 9, 3), 0.04, np.float32)
     stack[0, 4, 4] = 4.52
@@ -516,7 +517,7 @@ def contributions(plan, artifact, report, sites, manifest):
 
 
 def main(run):
-    """Run the E04 figures workflow from the command line."""
+    """Reproduce the plots and crop selections from a verified preprocessing run."""
     artifact, report = paths(run)
     plan, sel, checks = (read_json(report / f"{x}.json") for x in ("run", "selection", "analysis"))
     require_hash(report / "timing.csv", checks["score_hashes"]["timing.csv"])

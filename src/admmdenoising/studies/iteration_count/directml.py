@@ -10,20 +10,22 @@ from admmdenoising.core.experiment_data import read_json, sha256, write_json
 
 
 class DirectMLStack(torch.nn.Module):
+    """Adapt a DirectML convolution graph to FFDNet's PyTorch module interface."""
+
     def __init__(self, source, session):
-        """Initialize DirectMLStack with source, session."""
+        """Keep the original stack and its exported inference session together."""
         super().__init__()
         self.source = source
         self.session = session
 
     def forward(self, packed):
-        """Evaluate the network for E02 directml."""
+        """Run packed RGB and noise channels through the graph and return a CPU tensor."""
         (prediction,) = self.session.run(["output"], {"input": packed.contiguous().numpy()})
         return torch.from_numpy(prediction)
 
 
 def activate(models, assets, artifact, adapter):
-    """Return activate for E02 directml using sha256, perf_counter."""
+    """Export the fixed-size stacks, activate the selected adapter and record setup time."""
     onnx = importlib.import_module("onnx")
     ort = importlib.import_module("onnxruntime")
     dependencies = Path(ort.__file__).parent / "capi"
@@ -57,6 +59,7 @@ def activate(models, assets, artifact, adapter):
         }
         if record.exists():
             saved = read_json(record)
+            # Reuse a compiled graph only if its export settings and the bytes on disk both match.
             if saved["export"] != export_plan or saved["sha256"] != sha256(graph):
                 raise ValueError(f"DirectML export provenance changed: {graph}")
         else:

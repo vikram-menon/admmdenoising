@@ -66,7 +66,7 @@ def load_predictions(folder, case):
 
 
 def summary_row(fields, entries, keys=METRICS):
-    """Return summary row for reporting."""
+    """Combine group identifiers with the count, mean and sample deviation of each metric."""
     stats = {"n": len(entries)}
     for m in keys:
         values = [entry[m] for entry in entries]
@@ -83,7 +83,7 @@ def stable_display(image, white):
 
 
 def crop_region(image, center, size=64):
-    """Return crop region for reporting."""
+    """Return array slices and an (x, y, width, height) box that stays inside the frame."""
     y, x = center
     top = int(np.clip(y - size // 2, 0, image.shape[0] - size))
     left = int(np.clip(x - size // 2, 0, image.shape[1] - size))
@@ -91,7 +91,7 @@ def crop_region(image, center, size=64):
 
 
 def export_figures(folder, stored, strength):
-    """Return overview, crops for reporting."""
+    """Save matched overview and detail panels and return their source cases and crops."""
     folder.mkdir(parents=True, exist_ok=True)
     overview = []
     for layout in sorted({case.layout for case, *_ in stored}):
@@ -99,6 +99,7 @@ def export_figures(folder, stored, strength):
             [entry for entry in stored if entry[0].layout == layout and entry[0].spp == 8],
             key=lambda entry: entry[1]["raw"]["rgb_rmse"],
         )
+        # Choose the median noisy error of the three repeats before looking at denoiser scores.
         overview.append(candidates[1])
 
     columns = (
@@ -189,7 +190,7 @@ def export_figures(folder, stored, strength):
 
 
 def main():
-    """Run the reporting workflow from the command line."""
+    """Join saved pilot predictions and scores into paired summaries and image panels."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, default=Path("data/renders"))
     parser.add_argument("--settings", type=Path, required=True)

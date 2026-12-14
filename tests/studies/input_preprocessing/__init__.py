@@ -1,1 +1,1 @@
-"""Tests for input preprocessing (paper Section 5.1)."""
+"""Test low-sample preprocessing and the paired comparisons used to evaluate it."""

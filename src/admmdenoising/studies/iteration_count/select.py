@@ -12,7 +12,7 @@ from .run import CONDITIONING, Trajectory, paths, saved_record, smoke_jobs
 
 
 def collect(artifact, report, run, stage):
-    """Gather completed records for E02 select."""
+    """Yield each scheduled case group with its requests and available saved results."""
     if stage in ("smoke", "smoke-replay", "grid"):
         split = "development"
         schedule_hash = run["config_sha256"]
@@ -41,7 +41,7 @@ def collect(artifact, report, run, stage):
 
 
 def aggregate_grid(groups, state, grid_rows):
-    """Process aggregate grid for E02 select using Trajectory."""
+    """Track coverage and collect successful development scores by setting."""
     for entry, folder, requests, saved in groups:
         if not saved:
             raise ValueError(f"Finish the declared development schedule before selecting: {folder}")
@@ -66,7 +66,7 @@ def aggregate_grid(groups, state, grid_rows):
 
 
 def grid_summary(artifact, report, run, stages):
-    """Return grid summary for E02 select using aggregate_grid, collect."""
+    """Combine grid stages and reject unexpected observation counts."""
     state, rows = defaultdict(int), defaultdict(list)
     for stage in stages:
         aggregate_grid(collect(artifact, report, run, stage), state, rows)
@@ -93,7 +93,8 @@ def grid_summary(artifact, report, run, stages):
 
 
 def winner(pool, tie):
-    """Return winner for E02 select."""
+    """Rank complete candidates by normalized error, then prefer fewer and faster calls."""
+    # An incomplete trajectory could look better simply because it failed on harder scenes.
     eligible = [r for r in pool if r["n_q"] == r["expected"]]
     if not eligible:
         raise ValueError("No development candidate has full paired q coverage")
@@ -103,7 +104,7 @@ def winner(pool, tie):
 
 
 def shortest_within(rows, best, limit, tie):
-    """Return shortest within for E02 select using winner."""
+    """Find the shortest complete trajectory within the permitted error of the winner."""
     eligible = [
         r for r in rows if r["n_q"] == r["expected"] and r["mean_q"] <= best["mean_q"] * (1 + limit)
     ]
@@ -112,7 +113,7 @@ def shortest_within(rows, best, limit, tie):
 
 
 def lanes(run):
-    """Yield lanes for E02 select."""
+    """Enumerate model and noise restrictions for primary and diagnostic comparisons."""
     axes = run["e02_config"]
     for model in CONDITIONING:
         sigmas = None if model in ("frozen", "oidn") else [axes["trained_sigma"]]
@@ -123,7 +124,7 @@ def lanes(run):
 
 
 def by_lane(run, rows):
-    """Yield by lane for E02 select using lanes."""
+    """Partition scores into eligible pools for each conditioning choice."""
     by_model = defaultdict(list)
     for row in rows:
         by_model[row["model"]].append(row)
@@ -136,7 +137,7 @@ def by_lane(run, rows):
 
 
 def descriptor(row):
-    """Return trajectory, step, method, development_mean_q, development_mean_rgb_rmse for E02 select."""
+    """Recover a trajectory and selected step from a ranked score row."""
     job = Trajectory(row["model"], row["sigma_255"], row["solver"], row["rho"], row["alpha"])
     return {
         "trajectory": asdict(job),
@@ -148,23 +149,25 @@ def descriptor(row):
 
 
 class Jobs:
+    """Merge requests for different prefixes of the same trajectory."""
+
     def __init__(self):
-        """Initialize Jobs."""
+        """Track evaluation steps separately from steps that need stored images."""
         self.steps = defaultdict(set)
         self.save = defaultdict(set)
 
     def add(self, job, steps, *, save=False):
-        """Append an entry for E02 select."""
+        """Add requested steps without repeating earlier solver work."""
         self.steps[job].update(steps)
         if save:
             self.save[job].update(steps)
 
     def add_pick(self, pick, *, save=False):
-        """Add pick for E02 select."""
+        """Include a selected trajectory at its chosen budget."""
         self.add(Trajectory(**pick["trajectory"]), [pick["step"]], save=save)
 
     def registry(self):
-        """Assemble the method registry for E02 select."""
+        """Emit merged jobs in deterministic order for the schedule."""
         ordered = sorted(self.steps, key=lambda job: (job.group, job.solver != "single", job.key))
         return [
             {
@@ -177,7 +180,7 @@ class Jobs:
 
 
 def boundary_jobs(run, rows):
-    """Return jobs, triggers for E02 select."""
+    """Request additional penalties when the best setting lies at a grid edge."""
     axes = run["e02_config"]
     low, high = min(axes["centers"]), max(axes["centers"])
     tie = run["config"]["paired_tie_atol"]
@@ -202,7 +205,7 @@ def boundary_jobs(run, rows):
 
 
 def pick_by_k(run, rows):
-    """Return pick by k for E02 select using by_lane, winner."""
+    """Select comparable solver settings at each fixed iteration count."""
     axes = run["e02_config"]
     tie = run["config"]["paired_tie_atol"]
     choices = {}
@@ -255,7 +258,7 @@ def pick_by_k(run, rows):
 
 
 def strength_jobs(run, choices):
-    """Return strength jobs for E02 select using Trajectory."""
+    """Hold the chosen settings fixed while varying spatial weight strength."""
     jobs = Jobs()
     for lane in choices.values():
         for entry in lane["per_k"].values():
@@ -270,24 +273,24 @@ def strength_jobs(run, choices):
 
 
 def replay_jobs(run, choices, strengths):
-    """Return jobs, contrasts, curves for E02 select."""
+    """Expand development decisions into matched legacy cases and fixed curves."""
     jobs, contrasts, curves = Jobs(), [], []
     steps = run["e02_config"]["steps"]
     tie = run["config"]["paired_tie_atol"]
 
     def pick(job, step, save=False):
-        """Return trajectory, step, method for E02 select."""
+        """Register a trajectory prefix and return its comparison metadata."""
         jobs.add(job, [step], save=save)
         return {"trajectory": asdict(job), "step": step, "method": job.key}
 
     def pair(lane, label, candidate, baseline):
-        """Process pair for E02 select."""
+        """Name a candidate and baseline within one conditioning group."""
         contrasts.append(
             {"lane": lane, "contrast": label, "candidate": candidate, "baseline": baseline}
         )
 
     def fixed_curve(lane, label, job):
-        """Process fixed curve for E02 select using Trajectory."""
+        """Vary only iteration count along a chosen trajectory."""
         single = Trajectory(job.model, job.sigma_255, "single")
         points = [pick(single, 1), *[pick(job, step) for step in steps[1:]]]
         curves.extend({"lane": lane, "curve": label, **p} for p in points)
@@ -386,7 +389,7 @@ def replay_jobs(run, choices, strengths):
 
 
 def development_replay(jobs, available):
-    """Return development replay for E02 select."""
+    """Request only the development prefixes missing from complete prior results."""
     existing = {(r["method"], r["step"]) for r in available if r["n"] == r["expected"]}
     pending = Jobs()
     for job, steps in jobs.steps.items():
@@ -400,7 +403,7 @@ def development_replay(jobs, available):
 
 
 def schedule(report, stage, split, jobs, extra=None):
-    """Order the pending jobs for E02 select."""
+    """Record the exact jobs and split allowed in the next stage."""
     job_list = jobs.registry()
     path = report / f"schedule-{stage}.json"
     manifest = read_json(report / "run.json")
@@ -416,7 +419,7 @@ def schedule(report, stage, split, jobs, extra=None):
 
 
 def write_once(path, value):
-    """Write once for E02 select."""
+    """Allow identical reruns but reject changes to a published decision."""
     if path.exists() and read_json(path) != value:
         raise ValueError(f"A different plan is already sealed at {path}")
     if not path.exists():
@@ -424,7 +427,7 @@ def write_once(path, value):
 
 
 def main():
-    """Run the E02 select workflow from the command line."""
+    """Build the next selection or replay schedule from finished development results."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--plan", choices=("boundary", "strength", "replay"), required=True)

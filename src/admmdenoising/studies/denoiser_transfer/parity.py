@@ -28,7 +28,7 @@ from .verify import read
 
 
 def verify():
-    """Verify the recorded inputs and outputs for E06 parity."""
+    """Check deployed maps and conditioning against the grid and reused E05 predictions."""
     lock = verify_lock()
     reg = read_json(REPORT / "method-registry.json")
     names = reg["aliases"]
@@ -78,6 +78,9 @@ def verify():
                                 r["rho"],
                                 0.9,
                             )
+                            # The seeded arrangement and the donor histogram are
+                            # separate invariants. A different permutation could
+                            # still pass the sorted comparison.
                             np.testing.assert_array_equal(w, shuffle_map(donor, r["permutation"]))
                             np.testing.assert_array_equal(
                                 np.sort(w, axis=None), np.sort(donor, axis=None)

@@ -31,8 +31,10 @@ from admmdenoising.studies.held_out_test.timing import KEYS, budget, summarize
 
 
 class Gates(unittest.TestCase):
+    """Verify the preconditions for evaluation and development-only selection."""
+
     def test_reject_lock_missing_or_tampered(self):
-        """Check that reject lock missing or tampered."""
+        """Reject missing locks and locks whose recorded content has changed."""
         with tempfile.TemporaryDirectory() as q:
             p = Path(q) / "plan"
             h = Path(q) / "sha"
@@ -49,7 +51,7 @@ class Gates(unittest.TestCase):
                     data.Reader(data.TEST)
 
     def test_foreign_case_and_reference_denied(self):
-        """Check that foreign case and reference denied."""
+        """Refuse unknown observations and unregistered reference streams."""
         d = data.Reader(data.AUDIT)
         with patch.object(np, "load", side_effect=RuntimeError):
             for e in (dict(d.cases[0], split=data.TEST), dict(d.cases[0], spp=31)):
@@ -61,7 +63,7 @@ class Gates(unittest.TestCase):
             data.Reader("train-v2")
 
     def test_exact_registry_and_no_supplement(self):
-        """Check that exact registry and no supplement."""
+        """Check the registered methods and exclude supplementary settings."""
         r = registry("e02/oidn/short/firefly")
         self.assertEqual(len(r), 38)
         self.assertEqual(len(registry("mixed-spatial/firefly")), 37)
@@ -85,7 +87,7 @@ class Gates(unittest.TestCase):
         self.assertEqual(pairs["d"], ("e02/oidn/short/firefly", "oidn/single"))
 
     def test_selection_and_incomplete_pool(self):
-        """Check that selection and incomplete pool."""
+        """Use the runtime tie-break only on the complete eight-candidate pool."""
         options = [
             dict(
                 id=str(i),
@@ -108,23 +110,26 @@ class Gates(unittest.TestCase):
 
 
 class Statistics(unittest.TestCase):
+    """Validate uncertainty estimates and reductions against direct calculations."""
+
     def test_sign_flip(self):
-        """Check that sign flip."""
+        """Compare the exact sign test with enumeration and include both equal tails."""
         d = np.array([0.1, 0.3, -0.07, 0.02, -0.03])
         reference = np.mean(
             [abs(d @ s) >= abs(d.sum()) - 1e-14 for s in product([-1, 1], repeat=len(d))]
         )
         self.assertEqual(reference, exact(d))
+        # Only the two constant sign assignments attain the maximum absolute sum.
         self.assertEqual(exact(np.ones(20)), 2 / 2**20)
         self.assertEqual(exact(np.zeros(20)), 1)
 
     def test_holm_six(self):
-        """Check that holm six."""
+        """Keep all six secondary endpoints in the Holm adjustment."""
         x = holm(dict(a=0.01, b=0.005, c=0.03, d=0.02, e=1, f=0.1))
         self.assertEqual(x, dict(a=0.05, b=0.03, c=0.09, d=0.08, e=1, f=0.2))
 
     def test_equal_reduction_and_totals(self):
-        """Check that equal reduction and totals."""
+        """Give budgets equal weight and sum event counts after averaging fits."""
         arr = np.ones((3, 3, 120, len(KEEP)))
         arr[1] *= 2
         arr[2] *= 6
@@ -142,7 +147,7 @@ class Statistics(unittest.TestCase):
         self.assertTrue(np.all(vector(arr, "mean", "62027")[:, 0] == 2))
 
     def test_interval_and_wins(self):
-        """Check that interval and wins."""
+        """Check paired percentile limits and scene win counts."""
         x = effect([1, 1 + EPS * 0.5, 2], [2, 1, 1], ["a", "b", "c"])
         self.assertEqual([x[k] for k in ("wins", "ties", "losses")], [1, 1, 1])
         self.assertEqual(x["worst_parent"], "c")
@@ -150,7 +155,7 @@ class Statistics(unittest.TestCase):
         self.assertEqual([z[k] for k in ("lower", "upper", "gain_pct")], [-1, -1, 50])
 
     def test_independent_regions(self):
-        """Check that independent regions."""
+        """Cross-check regional scores against an independent pixel calculation."""
         rng = np.random.default_rng(72)
         t = rng.random((28, 29, 3))
         y = t + rng.normal(0, 0.32, t.shape)
@@ -163,8 +168,10 @@ class Statistics(unittest.TestCase):
 
 
 class Replay(unittest.TestCase):
+    """Check the timing design and its joint time and quality criterion."""
+
     def test_design_is_metadata_only(self):
-        """Check that design is metadata only."""
+        """Construct the timing schedule without reading any evaluation images."""
         base = Path("assets/data/renders/v2")
         if not base.exists():
             base = Path("data/renders/v2")
@@ -184,7 +191,7 @@ class Replay(unittest.TestCase):
         self.assertFalse(any("k2" in k for k in d["methods"]))
 
     def test_no_mean_time_shortcut(self):
-        """Check that no mean time shortcut."""
+        """Require both time and error to meet the anchor in the same comparison."""
         a = dict(total_s=0.1, render_s=0.08, non_render_s=0.02, rgb_rmse=0.01)
         self.assertEqual(budget(a, a)["joint_miss"], 0)
         b = budget(dict(a, total_s=0.11, rgb_rmse=0.005), a)
@@ -192,7 +199,7 @@ class Replay(unittest.TestCase):
         self.assertEqual(budget(dict(a, total_s=0.08, rgb_rmse=0.02), a)["joint_miss"], 1)
 
     def test_anchor_and_drift_aggregation(self):
-        """Check that anchor and drift aggregation."""
+        """Separate repeated timing medians, anchor comparisons and drift."""
         from admmdenoising.studies.held_out_test.timing import TIMES
 
         ts = []

@@ -15,7 +15,12 @@ from .design import CFG, HIST, IMAGE, NATIVE, PLACED
 
 
 def image_scores(y, direct, only_r=False):
-    """Estimate brightness, variation and residual evidence using RGB observations only."""
+    """Derive candidate map features from noisy RGB and a direct prediction.
+
+    R is the absolute luminance change relative to the noisy brightness. A floor protects dark
+    pixels. The optional neighborhood and gradient features come from the noisy frame alone,
+    so none of these rules needs individual rays or surface guides.
+    """
     light = np.maximum(y.astype(float) @ LUMA, 0.0)
     absolute = np.abs(light - direct.astype(float) @ LUMA)
     rel = absolute / np.maximum(light, 0.01)
@@ -58,6 +63,8 @@ def arrange(m, pooled, name):
     if name == "flip":
         return np.ascontiguousarray(pooled[:, ::-1])
     rng = np.random.Generator(np.random.PCG64(int(name.split("-")[1])))
+    # Smooth a periodic random field to obtain spatial structure unrelated to the scene. Rank
+    # matching then restores the donor histogram.
     field = gaussian_filter(
         rng.standard_normal(pooled.shape, dtype=np.float64), 8, mode="wrap", truncate=4
     )
@@ -71,7 +78,7 @@ def condition(m, g):
 
 
 def describe(w, pooled, name, score, seconds):
-    """Return w_sha256, sorted_sha256, donor_sha256, donor_sorted_sha256, histogram_required and related fields for E12 maps."""
+    """Validate placement invariants and record spatial and sorted weight digests."""
     matched = name in HIST
     verify(w, 0.5, pooled if matched else None)
     check(w.shape == pooled.shape and w.min() > 0 and abs(w.mean(dtype=float) - 0.5) < 1e-6, name)
@@ -110,7 +117,7 @@ class Observation:
     """One native pooled donor for all paired models and realizations in a block."""
 
     def __init__(self, bundle, roles):
-        """Initialize Observation with bundle, roles."""
+        """Build the common pooled donor and cache maps independent of the fitted model."""
         t = perf_counter()
         self.m = Maps(bundle)
         self.y = bundle["beauty"]
@@ -144,6 +151,8 @@ class Observation:
     def weights(self, names, direct):
         """Yield the requested controls using one common pooled donor."""
         scores = {}
+        # Residual scores depend on the direct prediction and must be recomputed for each fitted
+        # network, unlike shifts of the shared donor.
         if "R" in names:
             t = perf_counter()
             scores = image_scores(self.y, direct, only_r="brightness" not in names)

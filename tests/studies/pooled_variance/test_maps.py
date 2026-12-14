@@ -1,3 +1,5 @@
+"""Check pooled-variance controls using synthetic samples and development outcomes."""
+
 import unittest
 
 import numpy as np
@@ -9,8 +11,10 @@ from admmdenoising.studies.sample_statistics.maps import rank_match
 
 
 class E05Ablations(unittest.TestCase):
+    """Verify penalty construction and the mapping from labels to physical predictions."""
+
     def test_eligibility_and_donor_histograms(self):
-        """Check that eligibility and donor histograms."""
+        """Keep donor values intact when changing their spatial arrangement."""
         z = np.ones((13, 11), "f")
         rgb = np.zeros((*z.shape, 3), "f")
         rgb[..., 1] = 1
@@ -25,6 +29,8 @@ class E05Ablations(unittest.TestCase):
         self.assertTrue(np.array_equal(a.pooled, a.flat))
         v = samples[0, ..., 0].astype(float)
         np.testing.assert_array_equal(flat_pool(v), _pool(v, rgb, z, rgb))
+        # Introduce a depth discontinuity without changing the rays. Only the guided pool should
+        # now reject neighbors across the boundary.
         z[:, 5:] = 20
         b = Maps(d)
         self.assertFalse(np.array_equal(b.flat, b.pooled))
@@ -42,12 +48,12 @@ class E05Ablations(unittest.TestCase):
         np.testing.assert_array_equal(b.conditioning("spatial", 15)[0], c)
 
     def test_full_grid_and_aliases(self):
-        """Check that full grid and aliases."""
+        """Require the full grid and reuse shared predictions through method aliases."""
         configs = grid()
         self.assertEqual(len({m["method"] for m in configs}), 1692)
 
         def dummy(methods):
-            """Return dummy for test e05 maps."""
+            """Assign complete scores favoring small penalties to trigger boundary extensions."""
             return [
                 dict(
                     **m,

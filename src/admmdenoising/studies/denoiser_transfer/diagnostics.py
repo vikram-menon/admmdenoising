@@ -96,7 +96,7 @@ def resources(lock):
 
 
 def diagnostics():
-    """Process diagnostics for E06 diagnostics using resources.csv, effects.csv."""
+    """Check timing, paired outcomes and support for each denoiser comparison."""
     lock = verify_lock()
     save_csv(REPORT / "resources.csv", resources(lock))
     results = []
@@ -179,6 +179,8 @@ def diagnostics():
             delta = float(r["delta_" + key])
             c["higher_" + key] += int(delta > 0)
             c["sign_changes_" + key] += int(key in r["reference_changes"].split("|"))
+            # Signed bias can increase as it approaches zero. Count increases in magnitude
+            # separately to distinguish a larger error from a change of direction.
             if key.endswith("_bias"):
                 c["larger_abs_" + key] += int(
                     abs(float(r["candidate_" + key])) > abs(float(r["baseline_" + key]))

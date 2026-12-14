@@ -33,7 +33,7 @@ from .plan import (
 
 
 def capabilities(optix="pending"):
-    """Return capabilities for E06 registry using check_run."""
+    """Describe each adapter's guide requirements and available hardware support."""
     plan = check_run()
     rows = []
     for m in CFG["roster"] + ["raw", "gmon", "cap5x2", "oidn/cap", "oidn/gmon", "1k-spatial/cap"]:
@@ -106,7 +106,7 @@ def capabilities(optix="pending"):
 
 
 def inventory():
-    """Process inventory for E06 registry using method-registry.json, adapter-tests.json."""
+    """Check pilot coverage and estimate the work needed for the full sweep."""
     report = {}
     designs = {}
     estimate = {}
@@ -182,17 +182,18 @@ def inventory():
 
 
 def rank(rows):
-    """Return rank for E06 registry."""
+    """Break near-ties in normalized error by calls, elapsed time and method ID."""
     eligible = [r for r in rows if r["eligible"]]
     if not eligible:
         raise ValueError("No complete configuration")
     best = min(r["q"] for r in eligible)
+    # Treat scores within the configured tolerance as equivalent before comparing cost.
     tied = [r for r in eligible if r["q"] <= best + CFG["tie"]]
     return min(tied, key=lambda r: (r["step"], r["total_s"], r["method"]))
 
 
 def winners(rows):
-    """Return winners for E06 registry."""
+    """Pick a development winner for each solver and iteration budget."""
     return {
         str(k): {
             w: rank([r for r in rows if r["solver"] == w and r["step"] == k])
@@ -203,7 +204,7 @@ def winners(rows):
 
 
 def extend(rows):
-    """Return extend for E06 registry using winners."""
+    """Expand a grid edge only if a winning penalty lies on it."""
     picks = winners(rows)
     result = {}
     for edge, next_rho in zip((min(CFG["rho"]), max(CFG["rho"])), CFG["extension"]):
@@ -216,7 +217,7 @@ def extend(rows):
 
 
 def select(rows):
-    """Return direct, per_k, best, remaining_boundary for E06 registry."""
+    """Choose direct and iterative settings from eligible development rows."""
     d = rank([r for r in rows if r["solver"] == "single"])
     loops = [r for r in rows if r["solver"] != "single"]
     picks = winners(loops)

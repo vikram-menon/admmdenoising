@@ -7,7 +7,7 @@ from .data import REPORT, ROOT, canonical, check, read_json, sha256, sources
 
 
 def recheck():
-    """Process recheck for E05 recheck using dataset-audit.json, split-seeds.json."""
+    """Reconcile existing dataset and plan hashes with the earlier verification record."""
     assert __debug__
     verified = read_json(REPORT / "dataset-audit.json")
     plan = read_json(REPORT / "split-seeds.json")
@@ -53,6 +53,8 @@ def recheck():
         assert exports[rec["id"]] == (row["runtime_id"], row["manifest_sha256"])
         location = ROOT / rec["split"] / rec["id"]
         assert row == check(location, rec, plan["code"])
+        # Consume each checksum exactly once. An extra ledger entry survives the loop and fails the
+        # final coverage check.
         assert checksums.pop((ROOT / row["manifest"]).as_posix()) == row["manifest_sha256"]
         total += row["bytes"]
         for filename, info in read_json(location / "manifest.json")["files"].items():

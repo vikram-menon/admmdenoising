@@ -29,7 +29,7 @@ from .scenes import build
 
 
 def runtime(endpoint, requested):
-    """Return endpoint, gpu, variant, mitsuba, drjit and related fields for E05 render."""
+    """Check the requested rendering endpoint and capture the CUDA runtime identity."""
     gpu = subprocess.check_output(
         ["nvidia-smi", "--query-gpu=name,driver_version,memory.total", "--format=csv,noheader"],
         text=True,
@@ -123,6 +123,7 @@ def render(rec, env, output=Path("."), meshes=Path(".")):
     raw = []
     for s, r in INPUTS:
         tick = time.perf_counter()
+        # Keep one RGB image per ray for downstream variance and dominance estimates.
         stack = np.stack([draw(seed, 1) for seed in seeds(rec, s, r)])
         d = unpack(stack.mean(0, dtype=np.float64).astype("f"))
         d["samples"] = stack[..., :3].copy()
@@ -136,6 +137,8 @@ def render(rec, env, output=Path("."), meshes=Path(".")):
         refs = []
         for j in (0, 1):
             tick = time.perf_counter()
+            # Resume at the first unused 64-sample batch. Convert batch means back to sums before
+            # extending each independent reference.
             for seed in seeds(rec, 0, j + 1, n)[prev // 64 :]:
                 totals[j] += draw(seed, 64).astype(float) * 64
             times[j] += time.perf_counter() - tick

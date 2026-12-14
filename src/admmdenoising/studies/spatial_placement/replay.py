@@ -37,7 +37,7 @@ from .stats import MAIN, TOTAL
 
 
 def replica(k):
-    """Return replica for E12 replay."""
+    """Expand an aggregate map control into its individual realizations."""
     if k == "shift":
         return ["shift-0-64", "shift-64-0", "shift-64-64"]
     if k in ("smooth", "shuffle"):
@@ -46,7 +46,7 @@ def replica(k):
 
 
 def replay(split):
-    """Recompute the recorded comparisons for E12 replay."""
+    """Reconstruct paired scene estimates and intervals directly from the exported cases."""
     folder = OUT / split
     approval = read_json(folder / "analysis.json")
     verify_files(approval["files"])
@@ -73,7 +73,7 @@ def replay(split):
     draws = np.random.default_rng(74012).choice(n, (10000, n), replace=True)
 
     def main_rows(name):
-        """Return main rows for E12 replay using read_rows."""
+        """Select pooled budgets and mean training scores for the independent replay."""
         out = {}
         for row in read_rows(folder / name):
             if row["spp"] == "both" and row["training_seed"] == "mean":
@@ -101,8 +101,10 @@ def replay(split):
             check(set(paired[key]) == set(samples) and int(er["pairs"]) == n * 18, key)
 
             def resolve(k):
-                """Return resolve for E12 replay using replica."""
+                """Gather the required realizations and combine their matched case scores."""
                 realizations = replica(k)
+                # Average the shifted or shuffled realizations within a case before pooling across
+                # scenes. Multiple controls still share a single noisy observation.
                 units = np.array(
                     [
                         sum(values[ref, g, t, s] for t in realizations) / len(realizations)
@@ -202,7 +204,7 @@ def replay(split):
 
 
 def main():
-    """Run the E12 replay workflow from the command line."""
+    """Run the independent comparison replay for one evaluation split."""
     (split,) = sys.argv[1:]
     checked_run()
     if split == TEST:

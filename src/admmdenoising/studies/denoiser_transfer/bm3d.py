@@ -13,7 +13,7 @@ import numpy as np
 
 @lru_cache(None)
 def kernel(ht):
-    """Return kernel for E06 bm using lru_cache."""
+    """Load the native hard-thresholding or Wiener kernel for this stage."""
     from bm3d import bm3d_ctypes as api
 
     lib = ct.CDLL(api.get_dll_names()[int(not ht)])
@@ -39,14 +39,14 @@ def step(
     refiltering=False,
     y_hat=None,
 ):
-    """Return step for E06 bm using kernel."""
+    """Marshal the supported three-channel BM3D arguments and restore NumPy axis order."""
     from bm3d import bm3d_ctypes as api
 
     assert not refiltering and channel_count == 3 and pre_block_matches[0] == 0
     ht = mode == api.BM3DStages.HARD_THRESHOLDING
 
     def ptr(a, dtype=np.float32):
-        """Return ptr for E06 bm."""
+        """Keep contiguous buffers alive while the native code uses their addresses."""
         v = np.ascontiguousarray(a, dtype=dtype)
         return v.ctypes.data_as(ct.POINTER(np.ctypeslib.as_ctypes_type(dtype))) if v.size else None
 
@@ -81,7 +81,7 @@ def step(
 
 
 def color(image, sigma, *, stock=False):
-    """Process color for E06 bm."""
+    """Run both color BM3D stages and preserve channels with zero dynamic range."""
     import bm3d
 
     # Constant opponent components have zero range in the package scaler.
@@ -109,4 +109,5 @@ def color(image, sigma, *, stock=False):
                 out = bm3d.bm3d(y, (sigma * scale)[None, None, :], profile=p)
                 return bm3d.rgb_to(out, "opp", True, hi, lo)[0]
     finally:
+        # Restore the package entry point even when a native call or color conversion fails.
         bm3d.bm3d_step = original

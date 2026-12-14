@@ -31,7 +31,7 @@ ORDER = ("base", "candidate", "base2", "candidate2")
 
 
 def delta(x):
-    """Return delta for E09s stats using benefit."""
+    """Compute a paired difference or the extra loop benefit under mixed training."""
     return benefit(*x) if len(x) == 4 else x[1] - x[0]
 
 
@@ -43,30 +43,30 @@ def effects(x):
 
 
 def point(x):
-    """Return point for E09s stats using effects."""
+    """Name each effect in the summary vector."""
     return dict(zip(NAMES, effects(x), strict=True))
 
 
 def compare(a, b):
-    """Compare the paired values for E09s stats."""
+    """Detect a reversal only when both effects exceed the tie tolerance."""
     return bool((a > TIE and b < -TIE) or (a < -TIE and b > TIE))
 
 
 def direction(values, higher=False):
-    """Return wins, ties, losses for E09s stats."""
+    """Count favorable, neutral and adverse changes."""
     w, t, l = counts(values, higher)
     return dict(wins=w, ties=t, losses=l)
 
 
 def mean_spp(x, spp):
     # Last three dimensions are spp, repeat and metric.
-    """Return mean spp for E09s stats."""
+    """Select one budget or give the two budgets equal weight."""
     v = x.mean(-2)
     return v.mean(-2) if spp == "both" else v[..., int(spp == "32"), :]
 
 
 def summarize(grid):
-    """Aggregate the measurements for E09s stats."""
+    """Emit method scores by reference, sample budget and seed."""
     for name, data in grid.data.items():
         for r, spp in product(range(3), SPPS):
             x = data[r]
@@ -83,15 +83,17 @@ def summarize(grid):
 
 def boot(parents):
     # Parents is operands x ten paired parents x metrics. E09's common draw weights.
-    """Return boot for E09s stats using interval, effects."""
+    """Resample paired scene means with shared weights before calculating intervals."""
     sample = np.stack([DRAW @ x for x in parents[..., :2]])
     return interval(effects(sample))
 
 
 def effect_row(c, p, ref, spp, seed):
-    """Return effect row for E09s stats using effects."""
+    """Link point estimates and intervals to the comparison's selection policy."""
     vals = p.mean(1)
     est = effects(vals)
+    # The selected operands stay fixed across resamples. These intervals describe scene variation
+    # conditional on the fitted settings.
     lo, hi = boot(p)
     out = dict(
         **c.info,
@@ -115,7 +117,7 @@ def effect_row(c, p, ref, spp, seed):
 
 def method_effects(grid, c, x):
     # x is operands, ref, seed, parent, spp, repeat, metric
-    """Yield method effects for E09s stats using mean_spp, effect_row."""
+    """Reduce matched operands across references and sample budgets."""
     for j, r in enumerate(REFS):
         for spp in SPPS:
             v = x[:, j].mean(1)
@@ -145,13 +147,13 @@ def method_effects(grid, c, x):
 
 
 def seed_effects(c, x):
-    """Yield seed effects for E09s stats using effect_row, mean_spp."""
+    """Repeat each comparison separately for the three fitted model pairs."""
     for i, s in enumerate(SEEDS):
         yield effect_row(c, mean_spp(x[:, 0, i], "both"), "mean", "both", s)
 
 
 def seed_consistency(c, x):
-    """Yield seed consistency for E09s stats using effects, delta."""
+    """Measure directional agreement across training seeds."""
     for j, ref in enumerate(REFS):
         for spp in SPPS:
             v = mean_spp(x[:, j], spp).mean(2)
@@ -178,7 +180,7 @@ def seed_consistency(c, x):
 
 
 def reference_checks(c, x):
-    """Yield reference checks for E09s stats using delta, scale."""
+    """Flag conclusions that depend on which reference supplied the target."""
     for spp in SPPS:
         for s in (-1, 0, 1, 2):
             v = mean_spp(x.mean(2) if s == -1 else x[:, :, s], spp).mean(2)
@@ -203,12 +205,12 @@ def reference_checks(c, x):
 
 
 def pct(a, b):
-    """Return pct for E09s stats."""
+    """Return percentage change only for a nonzero baseline."""
     return 100 * (a - b) / b if b != 0 else None
 
 
 def artifact_rows(c, x):
-    """Yield artifact rows for E09s stats using mean_spp, scale."""
+    """Compare regional and display metrics for two-method contrasts."""
     if c.interaction:
         return
     for j, ref in enumerate(REFS):
@@ -275,13 +277,13 @@ def flags(v):
 
 
 def tradeoffs(grid, c, x):
-    """Yield tradeoffs for E09s stats using classify, mean_spp."""
+    """Report quality and artifact changes together by evaluation group."""
     if c.interaction:
         return
     v = x[:, 0].mean(1)
 
     def classify(scope, name, a):
-        """Yield classify for E09s stats using point, flags."""
+        """Attach the group identity to a paired estimate and its error flags."""
         yield dict(contrast=c.name, scope=scope, unit=name, **point(a), **flags(a))
 
     yield from classify("group", "both", mean_spp(v, "both").mean(1))
@@ -292,7 +294,7 @@ def tradeoffs(grid, c, x):
 
 
 def subgroups(grid, c, x):
-    """Yield subgroups for E09s stats using mean_spp, scale."""
+    """Summarize effects within the registered scene subsets."""
     v = x[:, 0].mean(1)
     families = sorted(set(grid.families))
     for spp in SPPS:
@@ -327,7 +329,7 @@ def subgroups(grid, c, x):
 
 
 def paired(grid, c, x):
-    """Yield paired for E09s stats using delta."""
+    """Retain per-observation differences for each fit and reference."""
     v = delta(x[..., :2]).reshape(3, 3, 60, 2)
     for j, r in enumerate(REFS):
         for i, s in enumerate(SEEDS):
@@ -343,7 +345,7 @@ def paired(grid, c, x):
 
 
 def omissions(grid):
-    """Yield omissions for E09s stats."""
+    """Yield index sets that omit one fit or one parent at a time."""
     for i, s in enumerate(SEEDS):
         yield "seed", str(s), [k for k in range(3) if k != i], list(range(10))
     for i, p in enumerate(grid.parents):
@@ -354,7 +356,7 @@ OMISSION_METRICS = (*NAMES, *[k + "_delta" for k in VALUE_FIELDS[2:]])
 
 
 def diagnostic_values(v, n):
-    """Return diagnostic values for E09s stats using delta, scale."""
+    """Combine error effects and artifact changes on their reporting scales."""
     d = delta(v) * scale(n)
     return [*effects(v), *[d[FIELDS.index(k)] for k in VALUE_FIELDS[2:]]]
 
@@ -362,7 +364,7 @@ def diagnostic_values(v, n):
 def sensitivity(grid, c, x, choices, models):
     # Official full estimand uses all seeds. Holding fixed means the original
     # selected center or original set of cross-fitted assignments is retained.
-    """Yield sensitivity for E09s stats using diagnostic_values, omissions."""
+    """Measure sensitivity to exclusions with fixed or refitted decisions."""
     full = diagnostic_values(mean_spp(x[:, 0].mean(1), "both").mean(1), 60)
     for kind, name, seeds, parents in omissions(grid):
         reduced = x[:, 0][:, seeds][:, :, parents]
@@ -388,7 +390,7 @@ def sensitivity(grid, c, x, choices, models):
 
 
 def ranges(rows):
-    """Yield ranges for E09s stats."""
+    """Summarize the span of effects under each omission scheme."""
     groups = {}
     for r in rows:
         groups.setdefault((r["contrast"], r["mode"], r["omitted"]), []).append(r)
@@ -410,7 +412,7 @@ def ranges(rows):
 def joint_cases(grid, c, x, model_map):
     # The optimized policy uses each family's own center. Also give the comparison
     # to the scalar at the weighted center, which is a different baseline.
-    """Yield joint cases for E09s stats using mean_spp, joint."""
+    """Compare a weighted solver against both scalar and one call on each scene."""
     if c.effect not in ("F-S", "P-S", "H-S") or c.kind not in ("solver", "placement"):
         return
     p = mean_spp(x[:, 0].mean(1), "both")
@@ -437,7 +439,7 @@ def joint_cases(grid, c, x, model_map):
 
 
 def joint_summary(rows):
-    """Yield joint summary for E09s stats."""
+    """Tally the joint win categories separately for each contrast."""
     for name in sorted({r["contrast"] for r in rows}):
         sel = [r for r in rows if r["contrast"] == name]
         check(len(sel) == len(set(r["parent"] for r in sel)) == 10, name)

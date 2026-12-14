@@ -16,6 +16,7 @@ def verify(root, digest=ASSETS_DIGEST):
     if not path.is_file():
         raise SystemExit(f"Missing {path}. Extract both archives as described in README.md.")
     manifest = path.read_bytes()
+    # Check the manifest itself first. A shortened list could otherwise pass every file check.
     if hashlib.sha256(manifest).hexdigest() != digest:
         raise SystemExit(f"Unexpected archive manifest at {path}.")
     expected = json.loads(manifest)

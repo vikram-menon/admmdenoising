@@ -21,8 +21,10 @@ from admmdenoising.studies.sample_statistics.engine import continuation, forward
 
 
 class TestE09(unittest.TestCase):
+    """Validate training isolation and reproducibility before using model exports."""
+
     def test_guard_before_file_access(self):
-        """Check that guard before file access."""
+        """Reject unapproved observations before opening the corpus."""
         with patch(
             "admmdenoising.studies.intermediate_training.data.verify", side_effect=AssertionError
         ):
@@ -35,14 +37,14 @@ class TestE09(unittest.TestCase):
                 load({"split": "train-v2"}, "dev-v2")
 
     def test_every_draw_vs_independent_pcg(self):
-        """Check that every draw vs independent pcg."""
+        """Compare every scheduled minibatch against an independent PCG stream."""
         for s in SEEDS:
             self.assertEqual(digest(draws(s)), sequence_hash(s))
             self.assertTrue(all(len(row) == 2 for row in draw(s, 0)))
         self.assertEqual(len(set(map(sequence_hash, SEEDS))), 3)
 
     def test_optimizer_and_rng_hash(self):
-        """Check that optimizer and rng hash."""
+        """Include optimizer and random generator state in checkpoint identity."""
         a = torch.arange(12).reshape(3, 4)
         b = a.T.contiguous().T
         self.assertEqual(tree_hash({"x": a, "v": 33}), tree_hash({"v": 33, "x": b}))
@@ -50,14 +52,14 @@ class TestE09(unittest.TestCase):
         self.assertNotEqual(tree_hash({"opt": a + 1}), tree_hash({"opt": a}))
 
     def test_complete_roster(self):
-        """Check that complete roster."""
+        """Check all registered training and evaluation comparisons."""
         self.assertEqual(identity("raw-only-62028"), ("raw-only", 62028))
         with self.assertRaises(ValueError):
             identity("mixed-999")
         self.assertEqual(len(ARMS) * len(SEEDS) * 2 * 60 * 3, CFG["expected"]["predictions"])
 
     def test_fixed_map_historical(self):
-        """Check that fixed map historical."""
+        """Match the teacher's weight and conditioning maps to the historical rule."""
         s = np.random.default_rng(82).random((8, 11, 17, 3), dtype="f")
         frame = s[0]
         x = dict(samples=s, normal=np.zeros_like(frame), albedo=frame, depth=frame[..., 0])
@@ -68,20 +70,22 @@ class TestE09(unittest.TestCase):
         self.assertAlmostEqual(float(w.mean(dtype=float)), 1.0, places=6)
 
     def test_scalar_identity_with_nonlinear_denoiser(self):
-        """Check that scalar identity with nonlinear denoiser."""
+        """Require the unit scalar loop to reproduce one nonlinear denoiser call."""
         x = np.random.default_rng(9).random((11, 12, 3), dtype="f")
 
         def fun(z):
-            """Return fun for test e09."""
+            """Use a square root to expose changes that a linear identity filter could hide."""
             return np.sqrt(np.maximum(z, 0))
 
         y, f = forward(fun, x, None)
+        # With unit weights the denoiser sees the original frame
+        # at every step, even for a nonlinear response.
         ((_, z, history),) = continuation(x, y, f, np.ones(x.shape[:2], "f"), [8], fun)
         np.testing.assert_allclose(z, y, rtol=1e-6, atol=1e-6)
         self.assertEqual(len(history), 8)
 
     def test_reference_denominators(self):
-        """Check that reference denominators."""
+        """Normalize predictions separately for each scoring reference."""
         a = np.random.default_rng(1).random((256, 256, 3))
         b = a * 0.5
         refs = {"mean": (a + b) / 2, "A": a, "B": b}

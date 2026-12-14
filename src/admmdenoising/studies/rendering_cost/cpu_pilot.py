@@ -50,7 +50,7 @@ def cpu_compat(b, pid, spp):
     folder = HIST_ROOT / pid
 
     def load(name):
-        """Load the requested data for E07 CPU pilot."""
+        """Load historical RGB and guide channels in double precision."""
         with np.load(folder / name, allow_pickle=False) as f:
             return {k: f[k].astype(float) for k in ("beauty", *GUIDES)}
 
@@ -61,7 +61,7 @@ def cpu_compat(b, pid, spp):
     side = thresholds["tile_side"]
 
     def tiles(x):
-        """Return tiles for E07 CPU pilot."""
+        """Average fixed spatial tiles to reduce sensitivity to individual noisy rays."""
         return x.reshape(256 // side, side, 256 // side, side, 3).mean((1, 3), dtype=float)
 
     y = b["beauty"].astype(float)
@@ -93,12 +93,12 @@ def cpu_compat(b, pid, spp):
 
 
 def seeds(spec, pid, stage, m):
-    """Return seeds for E07 CPU pilot."""
+    """Look up the seed list shared by methods at the same acquisition setting."""
     return spec["draws"][f"{pid}/{stage}/{m['spp']}/{m['mode']}"]
 
 
 def acquisition(engine, sc, spec, pid, spp):
-    """Return native_s, extract_s, stream_s, extra_extract_s, extra_stream_s and related fields for E07 CPU pilot."""
+    """Check fresh acquisition paths and their timing against the raw render control."""
     native = spec["methods"][f"raw@{spp}"]
     stack = spec["methods"][f"frozen/k2/firefly@{spp}"]
     nseeds = seeds(spec, pid, "pilot", native)
@@ -174,6 +174,8 @@ def acquisition(engine, sc, spec, pid, spp):
                     )
                 )
         rays = np.stack(full)
+        # Accumulate individual rays in double precision and round once, matching the observation
+        # used in the timed path.
         assert np.array_equal(rays.mean(axis=0, dtype=float).astype("f"), obs["beauty"])
         # Independently reduce the retained rays using the archived E05 definition.
         blank = np.zeros_like(rays[0])
@@ -189,7 +191,7 @@ def acquisition(engine, sc, spec, pid, spp):
             )
 
     def mid(v):
-        """Return mid for E07 CPU pilot."""
+        """Report the median across pilot repetitions."""
         return float(np.median(v))
 
     return dict(
@@ -205,7 +207,7 @@ def acquisition(engine, sc, spec, pid, spp):
 
 
 def methods_check(engine, spec):
-    """Return methods check for E07 CPU pilot using fixture.json."""
+    """Validate deterministic replays and the original method fixture."""
     result = {}
     with np.load(FIXTURE, allow_pickle=False) as f:
         for key in ("frozen", "oidn", "rgb"):
@@ -234,7 +236,7 @@ def methods_check(engine, spec):
 
 
 def historical(engine, spec, pid):
-    """Return historical for E07 CPU pilot using seeds, cpu_compat."""
+    """Check one historical scene for CPU compatibility and record the evidence."""
     scenes, load = engine.scenes(pid)
     record = dict(scene_init_s=load, checks={}, acquisition={}, warmups=[], first=[], utc=now())
     for s in (8, 32):
@@ -275,7 +277,7 @@ def historical(engine, spec, pid):
 
 
 def price(engine, spec, pid):
-    """Return price for E07 CPU pilot using acquisition, seeds."""
+    """Measure warmed pilot costs under the prescribed method ordering."""
     scenes, load = engine.scenes(pid)
     heavy = pid in C["pilot_cost"]
     keys = ["raw@8", "raw@32", "oidn/single@8", "frozen/k2/scalar@8"]
@@ -319,7 +321,7 @@ def price(engine, spec, pid):
 
 
 def run():
-    """Run the requested stage for E07 CPU pilot."""
+    """Complete compatibility and acquisition checks before fixing a workload."""
     spec = verify_design()
     assert not (OUT / "execution-plan.json").exists()
     sources = {k: sha256(source_file(f"e07cpu_{k}.py")) for k in ("engine", "plan", "pilot")}

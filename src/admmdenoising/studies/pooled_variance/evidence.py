@@ -14,7 +14,7 @@ from .pilot import display, page, release_check
 
 
 def project(rec, point):
-    """Return project for E05 evidence."""
+    """Project a world-space feature into the planned camera's pixel coordinates."""
     eye, aim, fov = rec["camera"]
     f = np.subtract(aim, eye)
     f /= np.linalg.norm(f)
@@ -30,12 +30,12 @@ def project(rec, point):
 
 
 def coordinates(x, y):
-    """Return coordinates for E05 evidence."""
+    """Clamp a 64-pixel crop around the feature to the 256-pixel frame."""
     return int(np.clip(x - 32, 0, 192)), int(np.clip(y - 32, 0, 192))
 
 
 def make():
-    """Process make for E05 evidence using split-seeds.json, pilot-coverage.csv."""
+    """Collect pilot coverage and visual examples from inputs and references alone."""
     release_check()
     plan = read_json(REPORT / "split-seeds.json")
     db = {v["id"]: v for v in read_json(ROOT / "dataset.json")["layouts"] if v["split"] == "dev-v2"}
@@ -79,11 +79,11 @@ def make():
         assert len(cases) == 6
 
         def count(k):
-            """Return count for E05 evidence."""
+            """Sum the number of qualifying pixels across pilot observations."""
             return sum(int(r[k]) for r in cases)
 
         def support(k):
-            """Return support for E05 evidence."""
+            """Count observations that contain at least one qualifying pixel."""
             return sum(int(r[k]) > 0 for r in cases)
 
         data, refs = read_inputs(rec, 8, 1, db[pid])
@@ -92,7 +92,7 @@ def make():
         views = []
 
         def sample(feature, xy, description, status="present", spp=8, repeat=1):
-            """Process sample for E05 evidence using -crops.png."""
+            """Record the example's location, input budget and evidence for the named feature."""
             x, y = map(int, xy)
             x0, y0 = coordinates(x, y)
             assert 0 <= x < 256 and 0 <= y < 256
@@ -231,6 +231,8 @@ def make():
             )
         if fam == "thin":
             a, b = data["normal"], data32["normal"]
+            # A short mean normal suggests rays hit differently oriented surfaces. Require that
+            # signal at both budgets before selecting a thin-feature example.
             mixed = (np.linalg.norm(a, axis=-1) < 0.92) & (np.linalg.norm(b, axis=-1) < 0.92)
             rr, cc = np.indices(t.shape)
             mixed &= (abs(cc - 128) < 80) & (abs(rr - 128) < 42)

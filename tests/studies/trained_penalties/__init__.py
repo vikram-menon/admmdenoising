@@ -1,1 +1,1 @@
-"""Tests for trained penalties (paper Section 7.1)."""
+"""Check the trained solver's cached predictions, event accounting and scene comparisons."""

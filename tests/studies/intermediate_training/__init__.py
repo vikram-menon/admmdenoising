@@ -1,1 +1,1 @@
-"""Tests for training on intermediate inputs (paper Section 5.3)."""
+"""Check matched training draws, cached solver inputs and the development penalty sweep."""

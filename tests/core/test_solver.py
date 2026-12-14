@@ -1,3 +1,5 @@
+"""Compare the solver with direct calculations on small RGB arrays."""
+
 import unittest
 
 import numpy as np
@@ -6,20 +8,24 @@ from admmdenoising.core.solver import solve
 
 
 class SolverTests(unittest.TestCase):
+    """Exercise the data update, residuals and denoiser contract."""
+
     def test_constant_map_matches_scalar_and_independent_scalar_recurrence(self):
-        """Check that constant map matches scalar and independent scalar recurrence."""
+        """Require scalar and uniform spatial penalties to agree with a separate recurrence."""
         rng = np.random.default_rng(12)
         y = rng.random((5, 7, 3), dtype=np.float32) * 4
         rho = 0.375
 
         def denoise(image):
-            """Apply the configured denoiser for test solver."""
+            """Mix neighboring rows so the solver must propagate a spatially varying result."""
             return (image + np.roll(image, 1, axis=0)) * np.float32(0.45)
 
         scalar = solve(y, rho, denoise, 9)
         diagonal = solve(y, np.full(y.shape[:2], rho), denoise, 9)
         np.testing.assert_array_equal(scalar.image, diagonal.image)
         self.assertEqual(scalar.history, diagonal.history)
+        # Recompute the updates without using the solver helpers so a shared arithmetic mistake
+        # cannot make both implementations agree.
         z, u = y, np.zeros_like(y)
         for _ in range(9):
             x = (y + rho * (z - u)) / (1 + rho)
@@ -28,7 +34,7 @@ class SolverTests(unittest.TestCase):
         np.testing.assert_array_equal(scalar.image, z)
 
     def test_larger_penalty_moves_second_input_towards_denoised_iterate(self):
-        """Check that larger penalty moves second input towards denoised iterate."""
+        """Check how two unequal weights affect the second call and the dual residual."""
         y = np.ones((1, 2, 3), dtype=np.float32)
         inputs = []
         result = solve(
@@ -46,7 +52,7 @@ class SolverTests(unittest.TestCase):
         )
 
     def test_rejects_invalid_penalties_and_denoiser_output(self):
-        """Check that rejects invalid penalties and denoiser output."""
+        """Reject invalid weight fields and malformed denoiser predictions."""
         y = np.zeros((1, 2, 3), dtype=np.float32)
         for penalty in (0, -2, np.nan, np.inf, np.zeros(y.shape)):
             with self.subTest(penalty=penalty), self.assertRaises(ValueError):

@@ -14,7 +14,7 @@ from .sweep_grid import GROUPS
 
 
 def check_crops(source, figures):
-    """Check crops for E09s visual check."""
+    """Independently recover each selected crop and validate its linear pixels."""
     selection = {
         r["group"]: r["rho"] for r in read_rows(source / "selection.csv") if r["solver"] == "S"
     }
@@ -44,6 +44,8 @@ def check_crops(source, figures):
             )
             for name in entries
         }
+        # Rank cases by the average change across the three training fits before choosing an
+        # individual prediction to display.
         key = sorted(entries, key=lambda p: (gaps[p].sum() / 3, p))[rank]
         seed = SEEDS[np.argmin(abs(gaps[key] - gaps[key].sum() / 3))]
         check(
@@ -66,7 +68,7 @@ def check_crops(source, figures):
         t = images["ref"]
 
         def squared(name):
-            """Return squared for E09s visual check."""
+            """Compute squared luminance error against the shared target."""
             return np.square(np.einsum("ijk,k->ij", images[name] - t, LUMA))
 
         y, x = np.unravel_index(np.argmax(abs(squared(m) - squared("scalar"))), t.shape[:2])
@@ -87,7 +89,7 @@ def check_crops(source, figures):
 
 
 def main(mode):
-    """Run the E09s visual check workflow from the command line."""
+    """Verify figure manifests and replay the recorded case choices."""
     source, figures = OUT / "analysis", OUT / "figures"
     if mode == "preview":
         source = max(WORK.glob("preview-*"), key=lambda p: p.stat().st_mtime)

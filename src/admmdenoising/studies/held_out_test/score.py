@@ -45,7 +45,7 @@ METRICS = ["q", "rgb_rmse", *REGIONS, *COUNTS]
 
 def independent(y, z, t):
     # Rebuild both signs, reference masks, error measures and counts without the E08 implementation.
-    """Return independent for E10 score."""
+    """Recalculate linear errors and outlier counts directly from RGB arrays."""
     from admmdenoising.core.weights import LUMA
 
     raw = y.astype(float) - t
@@ -85,7 +85,7 @@ def independent(y, z, t):
 
 
 def check_metrics(z, y, refs, r):
-    """Check metrics for E10 score."""
+    """Compare a score row with the independent calculation for that reference."""
     v = independent(y, z, refs[r["reference"]])
     for k, x in v.items():
         if x is None:
@@ -96,7 +96,7 @@ def check_metrics(z, y, refs, r):
 
 
 def score_case(e, y, refs, arrays, r, path, replay):
-    """Return results, traces, fresh for E10 score."""
+    """Validate prediction identity and score the same image against each reference."""
     assert r["inputs"]["beauty"] == digest(y)
     results = []
     traces = []
@@ -163,7 +163,7 @@ def score_case(e, y, refs, arrays, r, path, replay):
 
 
 def process(split, stage):
-    """Process process for E10 score using -plan.json, -complete.json."""
+    """Check a stage's receipts before scoring its cases on the requested split."""
     assert stage in ALL and split in (AUDIT, TEST)
     data = Reader(split)
     out = REP / split
@@ -247,7 +247,7 @@ def process(split, stage):
 
 
 def collect(split):
-    """Gather completed records for E10 score."""
+    """Combine stage exports and verify that serialization preserved every score."""
     data = Reader(split)
     out = REP / split
     root = ART / split / "scored"
@@ -311,6 +311,8 @@ def collect(split):
                     for k in SIGNS
                 )
                 n += 2
+    # Check uniqueness and the expected number of steps together so a duplicate cannot hide a
+    # missing solver update.
     assert (
         len(traces)
         == len({(v["case"], v["method"], v["step"]) for v in traces})

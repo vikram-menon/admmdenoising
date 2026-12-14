@@ -28,7 +28,7 @@ PACK = ART / "upload"
 
 
 def pack(item):
-    """Return name, sha256, bytes, members for E09 packages."""
+    """Pack one allowlisted group of files and record its archive digest and size."""
     name, members = item
     dest = PACK / name
     tmp = dest.with_suffix(".pending")
@@ -44,7 +44,7 @@ def pack(item):
 
 
 def prepare():
-    """Prepare input records for E09 packages."""
+    """Build the worker payload from verified training examples and their metadata."""
     train = entries("train-v2")
     plan = stage("pack", [source_file("e09_packages.py")], corpus=sha256(REPORT / "corpus.json"))
     verify(CORPUS / "corpus.json", sha256(REPORT / "corpus.json"))
@@ -81,6 +81,8 @@ def prepare():
             and not np.array_equal(values["3"], values["7"]),
             e,
         )
+    # Each layout contributes six observations with four arrays apiece. All six observations share
+    # a single high-sample target.
     for p, g in groups.items():
         t = m["targets"][p]
         check(len(g) == 24 and t["file"] == p + "/target.npy", p)

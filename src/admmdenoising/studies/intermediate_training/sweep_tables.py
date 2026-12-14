@@ -18,27 +18,27 @@ MAIN = ["S-O", "F-S", "P-S", "F-O", "P-O", "F-P"]
 
 
 def f(x, n=2):
-    """Return f for E09s tables."""
+    """Format a fixed-precision value with a typographic minus."""
     return format(float(x), f".{n}f").replace("-", "−")
 
 
 def signed(x, n=2):
-    """Return signed for E09s tables."""
+    """Preserve an explicit sign on small changes."""
     return format(float(x), f"+.{n}f").replace("-", "−")
 
 
 def interval(r, key="q_gain", n=2):
-    """Estimate interval bounds for E09s tables."""
+    """Combine the estimate and interval bounds at matching precision."""
     return signed(r[key], n) + " [" + ", ".join(signed(r[key + t], n) for t in ("_lo", "_hi")) + "]"
 
 
 def wtl(r, prefix):
-    """Return wtl for E09s tables."""
+    """Format wins, ties and losses for the named comparison."""
     return "/".join(r[prefix + k] for k in ("wins", "ties", "losses"))
 
 
 def put(path, text):
-    """Process put for E09s tables."""
+    """Write normalized UTF-8 text with a final newline."""
     data = (text.strip() + "\n").encode()
     if path.exists():
         check(path.read_bytes() == data, path)
@@ -49,29 +49,33 @@ def put(path, text):
 
 
 class Markdown:
+    """Accumulate readable report sections from verified table rows."""
+
     def __init__(self, title):
-        """Initialize Markdown with title."""
+        """Start the report with its top-level heading."""
         self.lines = ["# " + title]
 
     def paragraph(self, text):
-        """Process paragraph for E09s tables."""
+        """Separate the next passage from preceding Markdown blocks."""
         self.lines.extend(["", text])
 
     def table(self, header, rows):
-        """Assemble the comparison table for E09s tables."""
+        """Render column labels, separator and data rows."""
         self.lines.append("")
         for row in [header, ["---"] + ["---:"] * (len(header) - 1), *rows]:
             check(len(row) == len(header), row)
             self.lines.append("| " + " | ".join(map(str, row)) + " |")
 
     def save(self, path):
-        """Write the requested output for E09s tables."""
+        """Publish all sections in the order they were assembled."""
         put(path, "\n".join(self.lines))
 
 
 class Evidence:
+    """Resolve report values against verified main and optional placement exports."""
+
     def __init__(self, dest, placement=False):
-        """Initialize Evidence with dest, placement."""
+        """Check the table digests and index method means and effects."""
         self.dest = dest
         self.source = dest / "analysis"
         self.placement = placement
@@ -120,19 +124,19 @@ class Evidence:
                 self.costs[r["contrast"]].append(r)
 
     def rows(self, f):
-        """Process rows for E09s tables using read_rows."""
+        """Stream a table across the included analysis directories."""
         for d in self.files:
             if (d / f).exists():
                 yield from read_rows(d / f)
 
     def method(self, g, m, sel="S"):
-        """Return method for E09s tables."""
+        """Resolve a solver or direct call at the selected center."""
         if m == "O":
             return code(g, "O")
         return code(g, m, float(self.selected[g, sel]["rho"]))
 
     def solver_rows(self, keys):
-        """Yield solver rows for E09s tables using interval, signed."""
+        """Format paired effects for the requested solver comparisons."""
         for k in keys:
             r = self.effects[k]
             yield [
@@ -146,7 +150,7 @@ class Evidence:
             ]
 
     def table(self):
-        """Assemble the comparison table for E09s tables."""
+        """Write reconstruction, solver and interaction results."""
         a = Markdown("E09 supplement · reconstruction and interactions")
         a.paragraph(
             "Each estimate includes all 60 dev-v2 observations and all three fits. O means one pass, "
@@ -189,6 +193,8 @@ class Evidence:
             "Worst parent",
             "Max Δq",
         ]
+        # Compare each choice made on all scenes with its counterpart fitted without the scored
+        # scene. Both use the same error scale.
         gaps = list(read_rows(self.source / "full-vs-held.csv"))
         for g in GROUPS:
             a.paragraph(f"## {g} · {TITLE[g]}")
@@ -326,7 +332,7 @@ class Evidence:
         a.save(self.dest / "TABLES.md")
 
     def quality(self):
-        """Process quality for E09s tables using QUALITY.md."""
+        """Write regional error, display quality and artifact comparisons."""
         a = Markdown("E09 supplement · regional and display quality")
         a.paragraph(
             "[Findings](RESULTS.md) · [Reconstruction](TABLES.md) · [All differences, percentages and "
@@ -503,7 +509,7 @@ class Evidence:
         a.save(self.dest / "QUALITY.md")
 
     def robustness(self):
-        """Process robustness for E09s tables using ROBUSTNESS.md."""
+        """Summarize seed consistency and sensitivity to omitted scenes."""
         a = Markdown("E09 supplement · robustness")
         a.paragraph(
             "[Findings](RESULTS.md) · [Full seed statistics](analysis/seed-consistency.csv.gz) · "
@@ -560,7 +566,7 @@ class Evidence:
         a.save(self.dest / "ROBUSTNESS.md")
 
     def seed_table(self, a, pairs):
-        """Process seed table for E09s tables using signed."""
+        """Show corresponding contrasts across training fits."""
         a.table(
             ["Comparison", *map(str, SEEDS), "Mean", "SD", "W/T/L", "8 spp", "32 spp"],
             (
@@ -577,10 +583,10 @@ class Evidence:
         )
 
     def omit_table(self, a, pairs):
-        """Process omit table for E09s tables using signed."""
+        """Compare the effects of dropping a seed or a scene."""
 
         def line(k, mode):
-            """Return line for E09s tables using signed."""
+            """Collect both omission ranges for one contrast and fitting policy."""
             out = [k, mode]
             for what in ("seed", "parent"):
                 r = self.ranges[k, mode, what]
@@ -602,7 +608,7 @@ class Evidence:
 
 
 def main():
-    """Run the E09s tables workflow from the command line."""
+    """Build the reader tables, including placement only when verified."""
     data = Evidence(OUT, (OUT / "placement" / "replay.json").exists())
     data.table()
     data.robustness()

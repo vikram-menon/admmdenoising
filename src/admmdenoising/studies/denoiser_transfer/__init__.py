@@ -1,1 +1,1 @@
-"""Denoiser transfer (paper Section 5.2)."""
+"""Test whether the same penalty comparisons carry across denoiser families in Section 5.2."""

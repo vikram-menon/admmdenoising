@@ -26,7 +26,7 @@ from .sources import REFS, SEEDS, TEST, C, load, path
 
 
 def compare_table(p, expected):
-    """Compare table for E11 verify."""
+    """Require exported rows to match the regenerated fields in the same order."""
     n = 0
     for a, b in zip(rows(p), expected, strict=True):
         assert set(b) <= set(a)
@@ -107,7 +107,7 @@ def contrasts(out, entries):
     gap, comparisons, intervals = 0.0, 0, 0
 
     def same(x, y):
-        """Process same for E11 verify."""
+        """Check differences against the numerical replay tolerance."""
         nonlocal gap, comparisons
         delta = abs(float(x) - float(y))
         assert delta <= 1e-9, (x, y, delta)
@@ -176,6 +176,8 @@ def contrasts(out, entries):
                         )
                     if k in ("q", "rgb_rmse"):
                         same(100 * (point[b][j] - point[a][j]) / point[b][j], r["gain_pct"])
+                        # Use each draw's own baseline for percentage gain. Dividing by the overall
+                        # mean would omit variation in the denominator.
                         ratio = -100 * changes[:, j] / bootstrap[b][:, j]
                         assert np.isfinite(ratio).all() and int(r["undefined_draws"]) == 0
                         l, u = np.quantile(ratio, [0.025, 0.975])
@@ -205,7 +207,7 @@ def contrasts(out, entries):
 
 
 def verify(run, offline=False):
-    """Verify the recorded inputs and outputs for E11 verify."""
+    """Validate coverage, archive evidence and paired results for the recorded run."""
     start = time.perf_counter()
     out = path(run)
     h, v = load(run)

@@ -1,1 +1,1 @@
-"""Tests for pilot ffdnet checkpoints (paper Section 5.1)."""
+"""Check the pilot FFDNet matrix, raw-input invariants and safe reuse of saved predictions."""

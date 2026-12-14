@@ -1,3 +1,5 @@
+"""Verify scene reductions and reproducible example choices for the placement study."""
+
 from unittest import TestCase
 
 import numpy as np
@@ -19,8 +21,12 @@ from admmdenoising.studies.spatial_placement.stats import (
 
 
 class Analysis(TestCase):
+    """Exercise paired effects and ranking on fabricated observations."""
+
     def test_count_distinct_images(self):
-        """Check that count distinct images."""
+        """Average fitted predictions' counts before accumulating distinct frames."""
+        # The axes are scene, sample budget, render repeat, fit and metric. Vary one fit so
+        # counting it as an extra image changes the expected total.
         data = np.ones((10, 2, 3, 3, len(METRICS)))
         data[:, :, :, 1, :] *= 4
         _, p = aggregate(data)
@@ -32,7 +38,7 @@ class Analysis(TestCase):
         self.assertEqual(stats["output_neg_per_mp"], 1e6)
 
     def test_bootstrap(self):
-        """Check that bootstrap."""
+        """Compare gain and difference intervals with explicit matched scene draws."""
         for n in (10, 20):
             ids = list(map(str, range(n)))
             weights = boot(ids)
@@ -48,7 +54,7 @@ class Analysis(TestCase):
             self.assertEqual(r["q_wins"], n)
 
     def test_undefined(self):
-        """Check that undefined."""
+        """Leave zero-baseline gains undefined and count the affected bootstrap samples."""
         self.assertIsNone(ratio(1, 0))
         row = {}
         differences(row, "e", np.ones(2), np.zeros(2), np.ones(2), ["a", "b"], boot(["a", "b"]))
@@ -57,7 +63,7 @@ class Analysis(TestCase):
         self.assertEqual(counts(np.array([1e-7, -1e-7, 2e-7, -2e-7])), (1, 2, 1))
 
     def test_order(self):
-        """Check that order."""
+        """Preserve the transfer comparison order and replica membership."""
         for k, v in REPS.items():
             self.assertEqual(v, replica(k))
         self.assertEqual(comparisons(TEST)[0], ["spatial", "P", "shift-64-64"])
@@ -65,11 +71,11 @@ class Analysis(TestCase):
         self.assertAllUnique(comparisons(TEST))
 
     def assertAllUnique(self, rows):
-        """Process assertAllUnique for test e12 analysis."""
+        """Reject duplicate ordered contrast definitions."""
         self.assertEqual(len(rows), len(set(map(tuple, rows))))
 
     def test_case_selection(self):
-        """Check that case selection."""
+        """Resolve ties among scenes, fitted networks and shifted controls deterministically."""
         rows = {}
         for case in ["c", "b", "a", "d"]:
             for seed in SEEDS:
@@ -84,7 +90,7 @@ class Analysis(TestCase):
         self.assertAlmostEqual(out[0]["case_delta"], 0.3)
 
     def test_ties(self):
-        """Check that ties."""
+        """Treat differences at the tolerance boundary as ties."""
         self.assertEqual(direction(-1e-7), "tie")
         self.assertEqual(direction(1.1e-7), "loss")
         self.assertEqual(direction(-1.1e-7), "win")

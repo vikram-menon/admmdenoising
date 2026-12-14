@@ -38,12 +38,12 @@ PROVENANCE = OUT / TEST / "sources.json"
 
 
 def labels(settings):
-    """Return labels for E13 transfer."""
+    """Translate reusable half-penalty methods to their archived training labels."""
     return {"mixed-spatial/" + ARMS[k[0]] + "@0.5": k for k in settings if k.endswith("@0.5")}
 
 
 def prepare(run):
-    """Prepare input records for E13 transfer."""
+    """Check the transfer plan and return approved cases and prediction counts."""
     h = gate()
     from admmdenoising.studies.spatial_placement.transfer import (
         H,
@@ -139,8 +139,10 @@ def prepare(run):
 
 
 class Transfer:
+    """Provide test inputs and cached predictions under the frozen transfer plan."""
+
     def __init__(self, run):
-        """Initialize Transfer with run."""
+        """Index locked test cases and reusable trained model outputs."""
         h = gate()
         from admmdenoising.studies.held_out_test.data import Reader, locked
         from admmdenoising.studies.spatial_placement.transfer import H, R, index_rows
@@ -182,7 +184,7 @@ class Transfer:
         self.current = None
 
     def load(self, e):
-        """Load the requested data for E13 transfer."""
+        """Reject cases outside the transfer reader's test inventory."""
         check(e in self.cases and e["split"] == TEST, "Test observations only")
         bundle = self.reader.load(e)
         self.inputs[e["case"]] = {
@@ -192,12 +194,12 @@ class Transfer:
         return bundle
 
     def targets(self, e):
-        """Return targets for E13 transfer."""
+        """Read both references and their mean through the locked reader."""
         check(e in self.cases and e["split"] == TEST, "Test references only")
         return self.reader.targets(e)
 
     def source(self, e, seed, arm, doc, z, receipt, path, archive):
-        """Return source for E13 transfer using digest."""
+        """Validate an inherited prediction against its receipt and training lineage."""
         from admmdenoising.studies.spatial_placement.transfer import H, R
 
         e11 = arm in self.hits
@@ -308,7 +310,7 @@ class Transfer:
         )
 
     def cached(self, e, seed, block):
-        """Return cached for E13 transfer using linear.npz, receipt.json."""
+        """Collect the allowed direct and iterative controls for one case and fit."""
         from admmdenoising.studies.spatial_placement.transfer import E11_LOCK, H, R
 
         case = e["case"]
@@ -344,6 +346,8 @@ class Transfer:
                     / "trained"
                     / case
                 )
+                # Check the enclosing archive against the training-stage receipt before validating
+                # individual arrays and their conditioning fields.
                 rh = verify(d / "receipt.json", self.trained["receipts"][case])
                 doc = read_json(d / "receipt.json")
                 check(

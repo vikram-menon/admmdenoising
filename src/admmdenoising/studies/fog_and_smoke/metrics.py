@@ -32,8 +32,10 @@ def ratio(value, n):
 
 
 def shares(deltas, selected):
-    """Return net, sum_abs_parent, signed_share, abs_share for E14 metrics."""
+    """Compare a group's net error change with its share of absolute scene changes."""
     signed = sum(deltas.values())
+    # Opposite changes can cancel in the net total. The absolute share measures how much movement
+    # came from these scenes regardless of sign.
     absolute = sum(abs(x) for x in deltas.values())
     part = sum(deltas[k] for k in selected)
     magnitude = sum(abs(deltas[k]) for k in selected)
@@ -261,6 +263,8 @@ def score_frame(y, images, targets, score, rse, cfg):
 
 def extrema(change, size=64):
     """Sum all windows. Resolve floating-point near-ties with direct accurate sums."""
+    # A zero border lets four cumulative sums describe every
+    # crop, including those touching an edge.
     p = np.pad(change, ((1, 0), (1, 0))).cumsum(0).cumsum(1)
     sums = p[size:, size:] - p[:-size, size:] - p[size:, :-size] + p[:-size, :-size]
     bound = 16 * np.finfo(float).eps * sum(change.shape) * np.abs(change).sum()

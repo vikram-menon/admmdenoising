@@ -33,7 +33,7 @@ from .pilot import release_check
 def footprint(plan, coarse):
     # Translation, rotation and mirror invariant. Keep all dimensions for
     # the principal comparison. Coarse occupancy is a cautionary diagnostic.
-    """Return footprint for E05 audit using canonical."""
+    """Canonicalize floor plans under translation, rotation and reflection."""
     codes = {"g": "r42", "o": "r38", "b": "r55"}
     coords = [
         (x, y, "occupied" if coarse else codes.get(tag, tag))
@@ -51,7 +51,7 @@ def footprint(plan, coarse):
 
 
 def parents(plan):
-    """Return typed_unique, occupancy_unique, occupancy_matches, templates, v1_exact_matches and related fields for E05 audit."""
+    """Check scene uniqueness and flag repeated coarse occupancy patterns."""
     seen = defaultdict(list)
     complete = {}
     for p in plan["parents"]:
@@ -76,13 +76,13 @@ def parents(plan):
 
 
 def read(path):
-    """Read the input record for E05 audit."""
+    """Stream the archived audit ledger by column name."""
     with path.open(encoding="utf-8", newline="") as f:
         yield from csv.DictReader(f)
 
 
 def review(phase):
-    """Process review for E05 audit using coverage.json, figures.json."""
+    """Reconcile the fixed method subset, receipts and paired results for this phase."""
     release_check()
     plan = read_json(REPORT / "split-seeds.json")
     write_json(REPORT / "parent-checks.json", parents(plan))
@@ -120,10 +120,12 @@ def review(phase):
         for k, rho in ((2, 0.5), (8, 0.75)):
 
             def row(name):
-                """Return row for E05 audit."""
+                """Find a fixed-budget comparison through its method alias."""
                 return rows[labels[f"pool/fixed/k{k}/" + name]]
 
             w = maps.weight("pooled", rho, 0.9)
+            # All variants use the same FFDNet noise field. Recompute that digest once, then check
+            # each solver penalty separately.
             hashed = digest(maps.conditioning("spatial", 15)[0])
             for variant in (
                 "scalar",

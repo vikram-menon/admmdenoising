@@ -14,8 +14,10 @@ from admmdenoising.studies.sample_statistics.engine import digest
 
 
 class OptixControls(unittest.TestCase):
+    """Exercise staged OptiX plans without a GPU."""
+
     def test_identity_calls_and_input_isolation(self):
-        """Check that identity calls and input isolation."""
+        """Check unit-penalty calls and exactly which inputs reach the adapter."""
         y = np.random.default_rng(74006).random((256, 256, 3), dtype=np.float32)
         w = np.ones(y.shape[:2], "f")
         jobs = [
@@ -25,12 +27,14 @@ class OptixControls(unittest.TestCase):
         observed = []
 
         class TestFilter:
+            """Record filter arguments and emulate deterministic denoising."""
+
             def __init__(self, obs, mode):
-                """Initialize TestFilter with obs, mode."""
+                """Capture the observation field names passed to the backend."""
                 observed.append(set(obs))
 
             def __call__(self, x):
-                """Apply TestFilter with its bound parameters."""
+                """Save a copy of each input and return a predictable attenuation."""
                 observed.append(x.copy())
                 return x * np.float32(0.68)
 
@@ -54,6 +58,8 @@ class OptixControls(unittest.TestCase):
             )
             worker.run_case(Path(temp), spec, "guided")
             self.assertEqual(observed[0], {"beauty", "camera", "normal", "albedo"})
+            # The first entry records the adapter's field names. Two eight-call trajectories share
+            # the first prediction, leaving fifteen input snapshots.
             self.assertEqual(len(observed), 16)
             for inp in observed[1:9]:
                 np.testing.assert_array_equal(inp, y)
@@ -67,7 +73,7 @@ class OptixControls(unittest.TestCase):
                     worker.run_case(Path(temp), dict(spec, **{key: change}), "guided")
 
     def test_locked_worker_needs_lock(self):
-        """Check that locked worker needs lock."""
+        """Reject locked worker execution when the required lock is missing."""
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "batch.json"
             path.write_text(json.dumps(dict(stage="locked", lock="")))

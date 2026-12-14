@@ -41,7 +41,7 @@ SMOKE = [("glossy-gallery", 8, 1), ("indirect-underpass", 32, 1)]
 
 
 def entry(rec, s, r, db):
-    """Return run, dataset, split, family, parent and related fields for E05."""
+    """Build a case identity from the planned layout and the verified file index."""
     row = db[rec["id"]]
     return dict(
         run=CFG["id"],
@@ -66,12 +66,12 @@ def entry(rec, s, r, db):
 
 
 def numerical(trace):
-    """Return numerical for E05."""
+    """Remove runtime fields before comparing deterministic replay traces."""
     return [{k: v for k, v in t.items() if not k.endswith("seconds")} for t in trace]
 
 
 def replay(record, bundle, methods, models, oidn):
-    """Recompute the recorded comparisons for E05."""
+    """Recompute an observation and compare saved step diagnostics and scores."""
     rows = {r["method"]: r for r in record["results"]}
     count = 0
     for row, z, trace, _ in predict(bundle, methods, models, oidn):
@@ -86,7 +86,7 @@ def replay(record, bundle, methods, models, oidn):
 
 
 def process(folder, metadata, rec, db, methods, models, oidn, *, save, smoke=False):
-    """Return process for E05 using receipt.json."""
+    """Resume an accepted case or save a new prediction bundle and receipt."""
     if (folder / "receipt.json").exists():
         saved = read_case(folder, metadata)
         assert {m["method"] for m in methods} == {row["method"] for row in saved["results"]}
@@ -130,7 +130,7 @@ def process(folder, metadata, rec, db, methods, models, oidn, *, save, smoke=Fal
 
 
 def verify_arrays(folder, record, rec, db):
-    """Verify arrays for E05."""
+    """Reopen the saved predictions and check scores against all three references."""
     info = record["metadata"]["entry"]
     bundle, targets = read_inputs(rec, info["spp"], info["repeat"], db[rec["id"]])
     with np.load(folder / "arrays.npz", allow_pickle=False) as data:
@@ -148,7 +148,7 @@ def verify_arrays(folder, record, rec, db):
 
 def parity(methods, models, oidn):
     # A previously published development observation only, never v2 test.
-    """Return counts, max_abs for E05."""
+    """Check shared pilot predictions and metrics against historical controls."""
     c = next(c for c in cases(ROOT.parent, "development") if c.key == "glossy-dev/08spp-r1")
     bundle = c.observation()
     bundle["valid"] = bundle["depth"] > 0
@@ -160,7 +160,7 @@ def parity(methods, models, oidn):
     results = []
 
     def compare(source, label, v):
-        """Compare the paired values for E05."""
+        """Track the largest difference after translating the historical method alias."""
         name = aliases.get(label, label)
         diff = abs(measured[name] - float(v))
         results.append(
@@ -231,7 +231,7 @@ def parity(methods, models, oidn):
 
 
 def run_stage(stage, items, db, methods, context, *, save=False, lock=None, smoke=False):
-    """Run stage for E05."""
+    """Execute a fixed case schedule and gather verified completion receipts."""
     models, oidn, h = context
     entries = [entry(p, s, r, db) for p, s, r in items]
     assert all(e["split"] == "dev-v2" or (e["split"] == "audit-v2" and lock) for e in entries)
@@ -311,7 +311,7 @@ def run_stage(stage, items, db, methods, context, *, save=False, lock=None, smok
 
 
 def start(phase):
-    """Process start for E05 using split-seeds.json, dataset.json."""
+    """Check the required pilot, development or lock evidence before each phase."""
     import scipy
     import torch
 
@@ -492,7 +492,7 @@ def start(phase):
 
 
 def advance(registry, dev):
-    """Return advance for E05 using read_case."""
+    """Apply the prespecified development thresholds for pooled and capped methods."""
     quality = defaultdict(list)
     for rec, s, r in dev:
         record = read_case(ART / "development" / rec["id"] / f"{s:02d}spp-r{r}", verify=False)
@@ -500,7 +500,7 @@ def advance(registry, dev):
             quality[m["method"]].append(m["scores"]["mean"]["q"])
 
     def mean(alias):
-        """Return mean for E05."""
+        """Average normalized error only after all 60 development observations are present."""
         values = quality[registry["aliases"][alias]]
         assert len(values) == 60
         return float(np.mean(values))
@@ -510,6 +510,8 @@ def advance(registry, dev):
         for k in (2, 8):
             name = f"pool/{label}/k{k}/"
             q = {v: mean(name + v) for v in ("pooled", "scalar", "firefly")}
+            # The pooled rule advances only if it beats the better of the two controls by more than
+            # the numerical tie tolerance.
             result[name] = dict(
                 q=q, advance=q["pooled"] + CFG["tie"] < min(q["scalar"], q["firefly"])
             )

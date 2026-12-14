@@ -7,6 +7,8 @@ from admmdenoising import paths
 
 
 class FileLookupTests(unittest.TestCase):
+    """Resolve archived names after reorganizing the source and test packages."""
+
     def test_source_and_test_records(self):
         """Find both common and study-specific dependencies from their recorded filenames."""
         self.assertEqual(paths.source_file("solver.py"), Path("src/admmdenoising/core/solver.py"))
@@ -23,6 +25,8 @@ class FileLookupTests(unittest.TestCase):
         """A historical checksum must still identify the same held-out protocol input."""
         study = Path("results/records/pooled_variance")
         run = paths.archive_run_id(study)
+        # Construct the old path exactly as it appears in the archived record, before lookup
+        # translates it to the submission layout.
         old = Path("report/followups/E05") / run / "split-seeds.json"
         self.assertEqual(paths.recorded_file(old), study / old.name)
         self.assertTrue(paths.recorded_file(old).is_file())

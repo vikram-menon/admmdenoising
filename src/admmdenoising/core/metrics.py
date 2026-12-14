@@ -11,13 +11,16 @@ def rms(value):
 
 
 class HDRMetrics:
+    """Hold region membership fixed across methods evaluated on one observation."""
+
     def __init__(self, reference, samples, config):
-        """Initialize HDRMetrics with reference, samples, config."""
+        """Derive brightness regions from the reference and variance from the noisy samples."""
         self.reference = reference
         self.luma = reference @ LUMA
         self.dim = self.luma <= np.quantile(self.luma, config["dim_quantile"])
         self.highlight = self.luma >= np.quantile(self.luma, config["highlight_quantile"])
         variance = (samples @ LUMA).var(axis=0, ddof=1, dtype=np.float64)
+        # Compute the variance cutoff within the dim region so highlights cannot move it.
         self.dim_low_variance = self.dim & (
             variance <= np.quantile(variance[self.dim], config["low_variance_quantile"])
         )

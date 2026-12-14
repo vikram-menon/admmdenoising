@@ -73,6 +73,7 @@ def placement(assets):
         score = sample_scores(b["samples"], b["normal"], b["depth"], b["albedo"], 0.01)
         w = penalty_map(score["pooled-relative"], 0.5, 0.9)
         coeff.append((1 / (1 + w.astype(float))).mean())
+    # Use the same scene draws across methods so each difference stays paired.
     draws = np.random.default_rng(74011).integers(0, 20, (10000, 20))
     rows = []
     for key in ["S", "shuffle-12026", "shift-64-64", "P"]:

@@ -8,9 +8,11 @@ from .design import CFG, GRID, SEEDS, TEST
 
 
 def plan_roles(s, p):
-    """Return scalar, pooled, roles, settings, comparisons and related fields for E13 roles."""
+    """Map scientific roles onto the distinct settings permitted at the two centers."""
     check(s in GRID and p in GRID, "Noncanonical or extra center")
     roles = dict(zip(CFG["test_roles"], ["O", "S@" + s, "P@" + s, "P@" + p], strict=True))
+    # If both solvers select the same center, two scientific roles share one pooled prediction.
+    # Schedule that computation once per seed.
     settings = list(dict.fromkeys(roles.values()))
     comparisons = []
     used = {}
@@ -48,7 +50,7 @@ def plan_roles(s, p):
 
 
 def cache(settings, available):
-    """Return E11, compute, new, reused, logical_steps and related fields for E13 roles."""
+    """Identify available half-penalty controls and the predictions still needed."""
     hits = [k for k in settings if k in {"S@0.5", "P@0.5"} and k in available]
     missing = [k for k in settings if k != "O" and k not in hits]
     return dict(

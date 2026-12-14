@@ -12,7 +12,7 @@ from .run import run_stage
 
 
 def fixed():
-    """Process fixed for E05 fixed using split-seeds.json, dataset.json."""
+    """Bind a smaller development-only run to the verified pilot and fixed settings."""
     release_check()
     plan = read_json(REPORT / "split-seeds.json")
     completed = read_json(ROOT / "dataset.json")
@@ -20,6 +20,8 @@ def fixed():
     assert read_json(REPORT / "smoke-local.json")["receipts"] == sha256(
         REPORT / "smoke-local-receipts.json"
     )
+    # Only complete development layouts enter this fallback. Each must still contribute both
+    # budgets and all three repeats.
     db = {r["id"]: r for r in completed["layouts"] if r["split"] == "dev-v2"}
     items = [
         (p, s, r)

@@ -1,1 +1,1 @@
-"""Separate penalty tuning (paper Section 7.4)."""
+"""Test separate tuning of scalar and spatial penalties in Section 7.4."""

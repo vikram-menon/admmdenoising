@@ -1,1 +1,1 @@
-"""Spatial placement and the RGB rule (paper Section 7.2–7.3)."""
+"""Isolate where penalties are placed and whether RGB alone can predict that placement."""

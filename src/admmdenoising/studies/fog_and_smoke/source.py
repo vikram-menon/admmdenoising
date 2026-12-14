@@ -22,11 +22,11 @@ REGISTRY = d.REP / "method-registry.json"
 
 
 def protocol():
-    """Return schedule, e14 for E14 source."""
+    """Fingerprint only the roadmap passages that define this analysis."""
     text = Path(ROADMAP).read_text(encoding="utf8")
 
     def section(start, end):
-        """Return section for E14 source."""
+        """Hash the text delimited by the two protocol markers."""
         part = text.split(start, 1)[1].split(end, 1)[0]
         assert part and end in text
         return hashlib.sha256(part.strip().encode()).hexdigest()
@@ -41,7 +41,7 @@ def protocol():
 
 
 def history():
-    """Return lock, historical_roadmap, pre_closeout_hash_in_seal, current_file_checks, disjoint_seeds and related fields for E14 source."""
+    """Check inherited locks and evidence against the configured source digests."""
     pins = C["sources"]
     lock = d.locked()
     assert lock == pins["e10_lock"]
@@ -96,7 +96,7 @@ def history():
 
 
 def indexed(records, keys):
-    """Return indexed for E14 source."""
+    """Build a unique lookup keyed by the specified ledger columns."""
     out = {}
     for row in records:
         key = tuple(row[k] for k in keys)
@@ -106,7 +106,7 @@ def indexed(records, keys):
 
 
 def compare(value, expected, name):
-    """Compare the paired values for E14 source."""
+    """Compare exported values while preserving the distinction between missing and zero."""
     if value is None:
         assert expected in (None, ""), (name, value, expected)
     elif isinstance(value, (str, bool)) or isinstance(expected, bool):
@@ -118,8 +118,10 @@ def compare(value, expected, name):
 
 
 class Archives:
+    """Join the three archived methods to their inputs and original score ledgers."""
+
     def __init__(self):
-        """Initialize Archives."""
+        """Verify the source history and index both splits by observation and method."""
         self.history = history()
         assert SPLITS == (d.TEST, d.AUDIT)
         self.readers = {s: d.Reader(s) for s in SPLITS}
@@ -199,11 +201,11 @@ class Archives:
         assert len({e["case"] for e in self.cases}) == 240
 
     def row(self, e, a, ref="mean"):
-        """Return row for E14 source."""
+        """Look up the original score for one case, arm and reference."""
         return self.ledger[e["split"], e["case"], self.registry[a]["method"], ref]
 
     def identity(self):
-        """Return history, files, registry, cases, receipts and related fields for E14 source."""
+        """Describe the exact inputs and method assignments bound to this run."""
         return dict(
             history=self.history,
             files=d.hashes(self.paths),
@@ -223,7 +225,7 @@ class Archives:
         )
 
     def audit(self, e, images):
-        """Process audit for E14 source."""
+        """Reconcile reused audit pixels with the earlier prediction archive."""
         old = self.old_files[e["case"],]
         p = Path(old["path"])
         d.check(p, old["archive"])
@@ -260,7 +262,7 @@ class Archives:
                         )
 
     def load(self, e):
-        """Return images, target, score, rse for E14 source."""
+        """Verify and load the noisy frame, predictions, targets and sample diagnostics."""
         s, case = e["split"], e["case"]
         assert s in SPLITS
         reader = self.readers[s]
@@ -287,6 +289,8 @@ class Archives:
                 item = record["predictions"][name]
                 assert all(item[k] == v for k, v in spec.items())
                 assert item["status"] == "ok" and item["input_digest"] == record["inputs"]["beauty"]
+                # These frozen predictions use uniform noise conditioning. Their archived records
+                # have no spatial noise digest even when the solver uses a weight map.
                 assert item["w_sha256"] == weights[a] and item["c_sha256"] is None
                 assert [v["step"] for v in item["trace"]] == list(range(1, spec["step"] + 1))
                 for t in item["trace"]:
@@ -325,7 +329,7 @@ class Archives:
         return y, images, target, score, rse, w
 
     def check_scores(self, e, result):
-        """Check scores for E14 source."""
+        """Match the three arms under all three references to the upstream scores."""
         assert len(result["scores"]) == 9
         for row in result["scores"]:
             r = self.row(e, row["arm"], row["reference"])

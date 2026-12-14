@@ -44,12 +44,12 @@ from .cpu_plan import (
 
 
 def elapsed(start):
-    """Return elapsed for E07 CPU engine."""
+    """Convert the monotonic nanosecond interval to seconds."""
     return (ns() - start) / 1e9
 
 
 def memory():
-    """Return rss_bytes, peak_bytes, available_bytes for E07 CPU engine."""
+    """Sample resident and related process memory counters."""
     stat = psutil.Process().memory_info()
     return dict(
         rss_bytes=stat.rss,
@@ -60,7 +60,7 @@ def memory():
 
 def process_sample():
     # Command lines are checked only for the E09 marker. Do not save unrelated arguments.
-    """Return cpu, e09 for E07 CPU engine."""
+    """Read competing CPU times and identify concurrent training workers."""
     cpu = {}
     e09 = []
     for p in psutil.process_iter():
@@ -81,7 +81,7 @@ def process_sample():
 def e09_active():
     # The full pre-block check includes per-process load. Within a block we only
     # need to identify new Python workers in addition to the CPU time counters.
-    """Return e09 active for E07 CPU engine."""
+    """Detect a newly started supplementary worker between timed rounds."""
     listing = subprocess.check_output(
         ["tasklist.exe", "/FI", "IMAGENAME eq python.exe", "/FO", "CSV", "/NH"],
         text=True,
@@ -99,11 +99,12 @@ def e09_active():
 
 
 class Competition(RuntimeError):
+    """Signal an interrupted timing block due to competing CPU work."""
     pass
 
 
 def quiet(seconds=3):
-    """Return utc, system_percent, processes, busiest_other_cores, e09_pids and related fields for E07 CPU engine."""
+    """Measure background utilization over a fixed observation window."""
     proc, e09 = process_sample()
     if len(proc) < 15:
         raise RuntimeError("Workstation-wide process visibility required before timing")
@@ -123,7 +124,7 @@ def quiet(seconds=3):
 
 
 def quiet_gate(status, seconds=3):
-    """Process quiet gate for E07 CPU engine using clock_state, quiet."""
+    """Wait for a quiet interval without consuming the reserved analysis time."""
     while True:
         st = clock_state()
         if st["stop_measurements_remaining_s"] <= 30:
@@ -140,13 +141,13 @@ def quiet_gate(status, seconds=3):
 
 
 def cpu_tick():
-    """Return cpu tick for E07 CPU engine."""
+    """Sample elapsed, process and machine CPU clocks together."""
     s = psutil.cpu_times()
     return time.perf_counter(), time.process_time(), s.user + s.system
 
 
 def cpu_usage(start):
-    """Return wall_s, process_cores, system_cores, external_cores for E07 CPU engine."""
+    """Estimate concurrent CPU demand by subtracting this process's work."""
     t, own, all_cpu = cpu_tick()
     dt = t - start[0]
     cores = (own - start[1]) / dt
@@ -159,7 +160,7 @@ def cpu_usage(start):
 
 
 def setup_env():
-    """Process setup env for E07 CPU engine using require."""
+    """Apply the registered threading settings before backend initialization."""
     for k, v in ENV.items():
         os.environ[k] = v
     require(LLVM, LLVM_SHA)
@@ -168,8 +169,10 @@ def setup_env():
 
 
 class Machine:
+    """Own the CPU renderer, models and synchronization needed for matched timing."""
+
     def __init__(self):
-        """Initialize Machine."""
+        """Check the LLVM backend and prepare the local denoisers and render recipes."""
         setup_env()
         t = ns()
         import drjit as dr
@@ -242,12 +245,12 @@ class Machine:
         )
 
     def close(self):
-        """Process close for E07 CPU engine."""
+        """Synchronize queued work and release native resources."""
         self.dr.sync_thread()
         self.dev.__exit__()
 
     def hardware(self):
-        """Return cpu, power, platform, pools for E07 CPU engine."""
+        """Record processor and backend details for the timing report."""
         import winreg
 
         from threadpoolctl import threadpool_info
@@ -272,7 +275,7 @@ class Machine:
         )
 
     def scene(self, pid, guides):
-        """Return scene for E07 CPU engine using scene_dict, build."""
+        """Construct an approved audit scene with the requested guide channels."""
         mi = self.mi
         if pid in C["historical"]:
             h = self.design["pilot"][pid]
@@ -306,7 +309,7 @@ class Machine:
         return scene
 
     def scenes(self, pid):
-        """Return scenes for E07 CPU engine using elapsed."""
+        """Prepare the required scene variants and time their setup separately."""
         t = ns()
         result = {g: self.scene(pid, g) for g in (False, True)}
         self.dr.sync_thread()
@@ -365,7 +368,7 @@ class Machine:
         )
 
     def infer(self, bundle, maps, m):
-        """Return infer for E07 CPU engine using ExitStack, RGBFilter."""
+        """Apply the configured denoiser or solver and separate map and setup costs."""
         y = bundle["beauty"]
         if not m["step"]:
             return y, [], None, None, 0.0, 0.0
@@ -380,7 +383,7 @@ class Machine:
                 outputs = []
 
                 def denoise(image):
-                    """Apply the configured denoiser for E07 CPU engine."""
+                    """Round-trip one linear RGB frame through the encoded CPU network."""
                     x = th.from_numpy(image).permute(2, 0, 1)[None]
                     encoded = self.net(self.hdr.encode(x), noise)
                     outputs.append(encoded)
@@ -395,7 +398,9 @@ class Machine:
         return z, h, outputs, w, (b - a) / 1e9, (c - b) / 1e9
 
     def measure(self, scene, m, draws):
-        """Return info, arrays, traces for E07 CPU engine."""
+        """Time the complete pipeline before computing hashes and diagnostics."""
+        # Drain pending renderer work on both sides of the timer
+        # so a trial pays for its own execution.
         self.dr.sync_thread()
         cpu = time.process_time()
         start = ns()

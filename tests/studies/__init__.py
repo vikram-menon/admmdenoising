@@ -1,1 +1,1 @@
-"""Study tests organized by the same paper topics as the source modules."""
+"""Mirror the source study directories so each experiment's checks can be located by topic."""

@@ -126,7 +126,7 @@ PLANS = {
 
 
 def recipe(family, i):
-    """Return id, parent, index, family, template and related fields for E05 scenes."""
+    """Build a deterministic layout from a family and its numbered floor plan."""
     name, plan, x, y, yaw, lx, lz = PLANS[family][i]
     pid = family + "-" + name.lower()
     outdoor = family == "outdoor"
@@ -140,11 +140,11 @@ def recipe(family, i):
     shapes = []
 
     def box(p, half, mat, angle=0, roll=0):
-        """Process box for E05 scenes."""
+        """Append a transformed box with the requested material and half-extents."""
         shapes.append(["cube", list(p), list(half), mat, angle, roll])
 
     def ball(p, radius, mat):
-        """Process ball for E05 scenes."""
+        """Append a spherical object in world coordinates."""
         shapes.append(["sphere", list(p), radius, mat, 0, 0])
 
     box([0, -0.075, 0], [12 if outdoor else 4.6, 0.075, 9], "floor")
@@ -223,15 +223,17 @@ def recipe(family, i):
 
 
 def rgb(x):
-    """Return type, value for E05 scenes."""
+    """Represent a linear RGB triple as a Mitsuba color specification."""
     return {"type": "rgb", "value": list(x)}
 
 
 def sky(mi, param):
     # Original floating-point lat/long panoramas, lower hemisphere and sun included.
-    """Return type, bitmap for E05 scenes."""
+    """Generate the environment map from light position and intensity."""
     x, z, power = param
     v, u = np.mgrid[0:256, 0:512]
+    # Sample at texel centers and convert the panorama's downward row direction to latitude
+    # increasing toward the sky.
     lat = (0.5 - (v + 0.5) / 256) * pi
     lon = (u + 0.5) * 2 * pi / 512
     field = np.maximum(np.sin(lat), 0)[..., None]
@@ -245,7 +247,7 @@ def sky(mi, param):
 
 
 def build(mi, rec, root, depth=12):
-    """Return build for E05 scenes using material."""
+    """Translate a stored recipe and its meshes into a Mitsuba scene."""
     T = mi.ScalarTransform4f
     i, f = rec["index"], rec["family"]
     eye, aim, fov = rec["camera"]
@@ -281,7 +283,7 @@ def build(mi, rec, root, depth=12):
     )
 
     def material(m):
-        """Return type, reflectance for E05 scenes."""
+        """Map a recipe material label to its optical properties."""
         if m == "glass":
             return {"type": "dielectric", "int_ior": 1.47, "ext_ior": 1.0}
         if m == "pattern" or (f == "texture" and m in ("floor", "wall")):

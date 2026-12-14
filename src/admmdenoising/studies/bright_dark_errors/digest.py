@@ -19,7 +19,7 @@ NAMES = {"single": "Direct", "scalar": "Scalar", "firefly": "Firefly", "pooled":
 
 
 def name(arm):
-    """Return name for E08 digest."""
+    """Shorten archive arm names for the comparison tables."""
     if arm == "raw":
         return "Raw"
     m, s = arm.split("/")
@@ -27,22 +27,22 @@ def name(arm):
 
 
 def score(r, k, n=5):
-    """Compute evaluation metrics for E08 digest."""
+    """Format a numeric field at the requested display precision."""
     return f"{float(r[k]):.{n}f}"
 
 
 def effect(r):
-    """Return effect for E08 digest."""
+    """Show the signed paired difference and its interval together."""
     return f"{float(r['delta']):+.5f} [{float(r['lo_delta']):+.5f}, {float(r['hi_delta']):+.5f}]"
 
 
 def change(r):
-    """Return change for E08 digest."""
+    """Format relative improvement with an explicit sign."""
     return f"{float(r['gain_pct']):+.2f}%"
 
 
 def chart(data):
-    """Process chart for E08 digest using tradeoffs.png."""
+    """Plot quality changes alongside artifact tradeoffs for matched comparisons."""
     width, rowh, top = 1610, 48, 215
     img = Image.new("RGB", (width, top + 16 * rowh + 135), "white")
     d = ImageDraw.Draw(img)
@@ -127,7 +127,7 @@ def chart(data):
 
 
 def tables():
-    """Process tables for E08 digest using map-summary.csv, reference-sensitivity.csv."""
+    """Summarize the checked score, penalty and reference-sensitivity exports."""
     data = {
         (r["candidate"], r["baseline"], r["metric"], int(r["spp"])): r
         for r in read_rows(REPORT / "effects.csv")
@@ -239,6 +239,7 @@ def tables():
             "|---|---:|---:|---:|",
         ]
     )
+    # The stored sample count "0" denotes the combined 8 and 32 spp summary.
     for r in read_rows(REPORT / "map-summary.csv"):
         if r["scope"] in ("all", "parent") and r["spp"] == "0" and r["reference"] == "mean":
             lines.append(

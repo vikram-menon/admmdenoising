@@ -33,7 +33,7 @@ from .sweep_preflight import archived, settings
 
 
 def stage():
-    """Return stage for E09s  CPU using inference.json, preflight.json."""
+    """Bind the CPU sweep to the verified preflight and development case list."""
     pre = read_json(OUT / "preflight.json")
     verify(OUT / "run.json", pre["run"])
     run = read_json(OUT / "run.json")
@@ -55,7 +55,7 @@ def stage():
 
 
 def init(lock):
-    """Process init for E09s  CPU using inference.json, run.json."""
+    """Load the locked run once per worker process."""
     global LOCK, LEDGERS, RUN, ASSETS
     settings()
     verify(OUT / "inference.json", lock)
@@ -67,27 +67,27 @@ def init(lock):
 
 @lru_cache(maxsize=6)
 def models(tag):
-    """Return models for E09s  CPU using lru_cache, verified_pair."""
+    """Restore the two conditioning arms for a training tag."""
     obj, info = verified_pair(tag)
     check(info["sha256"] == LEDGERS[tag]["checkpoint"], tag)
     return model_pair(obj)
 
 
 def directory(e, tag, rho, shuffled):
-    """Return directory for E09s  CPU."""
+    """Separate shuffled controls from the main sweep on disk."""
     stage_id = "shuffle" if shuffled else "sweep"
     return WORK / stage_id / str(rho) / e["case"] / tag
 
 
 def options(shuffled):
-    """Return options for E09s  CPU."""
+    """List solver and permutation choices for this stage."""
     if shuffled:
         return [("fire-shuffled", seed) for seed in PLAN["shuffle_seeds"]]
     return [(s, None) for s in SOLVERS]
 
 
 def build_maps(bundle, rho, shuffled):
-    """Return weights, info for E09s  CPU."""
+    """Construct penalty maps and retain their preparation costs and identities."""
     m = Maps(bundle, need_pool=not shuffled)
     weights = {}
     info = {}
@@ -140,7 +140,7 @@ def infer(y, nets, firsts, maps, shuffled):
         enc = []
 
         def hook(module, args, output):
-            """Process hook for E09s  CPU."""
+            """Save the encoded prediction before the HDR inverse transform."""
             enc[:] = [output.detach().numpy()]
 
         with ExitStack() as stack, np.errstate(over="raise", invalid="raise", divide="raise"):
@@ -201,7 +201,7 @@ def infer(y, nets, firsts, maps, shuffled):
 
 
 def read_job(e, tag, rho, shuffled, lock, pixels=True):
-    """Return receipt, rec for E09s  CPU."""
+    """Check saved case inputs, model identity and optionally prediction pixels."""
     d = directory(e, tag, rho, shuffled)
     receipt = read_json(d / "receipt.json")
     verify(d / "record.json", receipt["record"])
@@ -244,7 +244,7 @@ def read_job(e, tag, rho, shuffled, lock, pixels=True):
 
 
 def compute(args):
-    """Return compute for E09s  CPU using linear.npz, linear.pending.npz."""
+    """Resume a verified case or compute and score both conditioning arms."""
     index, tag, rho, shuffled, replay = args
     e = RUN["entries"][index]
     case = e["case"]
@@ -328,7 +328,7 @@ def compute(args):
 
 
 def tasks(rho, shuffled=False):
-    """Return tasks for E09s  CPU."""
+    """Enumerate all development case and fit jobs for this penalty."""
     return [
         (i, t, rho, shuffled, False)
         for i in range(60)
@@ -338,7 +338,7 @@ def tasks(rho, shuffled=False):
 
 
 def pilot(pool, lock, dev):
-    """Run the small validation pass for E09s  CPU."""
+    """Check scalar and spatial predictions before launching complete blocks."""
     jobs = [
         (i, tag, rho, False, rho == CENTERS[0])
         for rho in CENTERS
@@ -360,6 +360,8 @@ def pilot(pool, lock, dev):
             if m["solver"] == "scalar":
                 diffs[f"{dev[i]['case']}/{tag}/{rho}/{k}"] = m["direct_rms_difference"]
     check(len(diffs) == 12 and min(diffs.values()) > 5e-6, "Pilot scalar update")
+    # Exclude the first pair of jobs from the steady-state estimate so startup costs are not
+    # charged on every observation.
     rate = np.mean([r["elapsed_s"] for r in receipts[2:]]) / PLAN["windows_workers"]
     stats = dict(
         projected_s=rate * 1080,
@@ -385,7 +387,7 @@ def pilot(pool, lock, dev):
 
 
 def run_block(pool, lock, dev, rho, shuffled=False):
-    """Run block for E09s  CPU."""
+    """Finish all fits and observations at one penalty before accepting the block."""
     jobs = tasks(rho, shuffled)
     key = "shuffle" if shuffled else str(rho)
     path = OUT / (key + "-block.json")
@@ -438,7 +440,7 @@ def run_block(pool, lock, dev, rho, shuffled=False):
 
 
 def main(action):
-    """Run the E09s  CPU workflow from the command line."""
+    """Run the requested CPU stage under the verified development plan."""
     lock, dev = stage()
     budget()
     with ProcessPoolExecutor(PLAN["windows_workers"], initializer=init, initargs=(lock,)) as pool:

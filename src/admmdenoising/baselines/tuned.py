@@ -24,7 +24,7 @@ from .training import ARMS
 
 
 def main():
-    """Run the tuned workflow from the command line."""
+    """Compare trained and frozen models with the same pilot solver settings."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, default=Path("data/renders"))
     parser.add_argument("--settings", type=Path, required=True)
@@ -101,16 +101,17 @@ def main():
     transform = HDRTransform(selection["knee"], config["ffdnet_white"])
 
     def evaluate(case, bundle, hdr):
-        """Return results, images for tuned."""
+        """Compare frozen and tuned weights under both noise inputs with one solver penalty."""
         raw = bundle["beauty"]
 
         def weights():
-            """Return weights for tuned."""
+            """Rebuild the development-selected map from this frame's low-sample guides."""
             return penalty_map(make_scores(bundle, config)[kind], rho, strength)
 
         weight, weight_seconds = timed(weights)
         spatial, spatial_seconds = timed(lambda: spatial_sigma(weight, rho, sigma))
         results, images = {}, {"raw": raw, "weight": weight}
+        # Reuse the computed map but charge each arm for the preparation it would need alone.
         for arm, noise, extra in (("uniform", sigma, 0), ("spatial", spatial, spatial_seconds)):
             for name, model in ((f"frozen-{arm}", frozen), (f"tuned-{arm}", tuned[arm])):
                 denoise, adapter_seconds = timed(lambda: FFDNetDenoiser(model, transform, noise))

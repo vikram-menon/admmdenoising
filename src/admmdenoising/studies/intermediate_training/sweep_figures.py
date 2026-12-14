@@ -64,13 +64,13 @@ plt.rcParams.update(
 
 
 def heading(fig, title, subtitle):
-    """Process heading for E09s figures."""
+    """Place the title and subtitle in fixed figure coordinates."""
     fig.text(0.035, 0.965, title, va="top", fontsize=17, weight="bold")
     fig.text(0.035, 0.902, subtitle, va="top", fontsize=10.8, color=MUTED)
 
 
 def finish(fig, name, dest):
-    """Finalize the recorded outputs for E09s figures."""
+    """Stage the rendered plot and record its identity for later checks."""
     tmp = WORK / ("plot-" + name + ".png")
     fig.savefig(tmp, dpi=145, metadata={"Software": "E09 supplementary CPU evaluation"})
     plt.close(fig)
@@ -85,7 +85,7 @@ def finish(fig, name, dest):
 
 
 def sweep(grid, means, chosen, dest):
-    """Return sweep for E09s figures using heading, finish."""
+    """Plot error across the penalty grid and mark the selected settings."""
     fig, axs = plt.subplots(2, 2, figsize=(11.2, 7.4))
     heading(
         fig,
@@ -123,14 +123,14 @@ def sweep(grid, means, chosen, dest):
 
 
 def forest(ax, y, row, color, offset=0):
-    """Process forest for E09s figures."""
+    """Draw one gain estimate with its paired interval."""
     v, l, h = [float(row["q_gain" + suffix]) for suffix in ("", "_lo", "_hi")]
     ax.plot([l, h], [y + offset] * 2, c=color, lw=1.9, solid_capstyle="round")
     ax.scatter(v, y + offset, color=color, ec=BG, lw=0.65, s=40, zorder=3)
 
 
 def base_axis(ax):
-    """Process base axis for E09s figures."""
+    """Mark zero gain as the common reference for the interval plots."""
     ax.axvline(0, lw=1, color=INK, alpha=0.65)
     ax.set_axisbelow(True)
     ax.grid(axis="x", color=RULE, lw=0.7)
@@ -138,7 +138,7 @@ def base_axis(ax):
 
 
 def matched(rows, means, choice, dest):
-    """Return matched for E09s figures using heading, base_axis."""
+    """Compare algorithms at matched penalty settings for each training group."""
     fig, (ax, table) = plt.subplots(1, 2, figsize=(12, 6), gridspec_kw={"width_ratios": [1.1, 1]})
     heading(
         fig,
@@ -174,7 +174,7 @@ def matched(rows, means, choice, dest):
 
 
 def interactions(grid, rows, dest):
-    """Return interactions for E09s figures using heading, finish."""
+    """Plot how training distribution and conditioning change loop effects."""
     fig, axs = plt.subplots(2, 2, figsize=(11.8, 7.3), sharex=True)
     heading(
         fig,
@@ -210,7 +210,7 @@ def interactions(grid, rows, dest):
 
 
 def heat(ax, x, cols, ylabels, limit, decimals=1):
-    """Process heat for E09s figures."""
+    """Color signed values symmetrically and annotate with the original magnitudes."""
     ax.imshow(np.clip(x, -limit, limit), aspect="auto", cmap=PALETTE, vmin=-limit, vmax=limit)
     for (i, j), v in np.ndenumerate(x):
         text = "—" if not np.isfinite(v) else format(v, f"+.{decimals}f").replace("-", "−")
@@ -230,7 +230,7 @@ def heat(ax, x, cols, ylabels, limit, decimals=1):
 
 
 def diagnostics(source, dest):
-    """Return diagnostics for E09s figures using artifact-effects.csv.gz, seed-consistency.csv.gz."""
+    """Show regional tradeoffs and variation across training seeds."""
     artifacts = {
         (r["contrast"], r["metric"]): float(r["change_pct"]) if r["change_pct"] else np.nan
         for r in read_rows(source / "artifact-effects.csv.gz")
@@ -298,7 +298,7 @@ def diagnostics(source, dest):
 
 
 def held(rows, dest):
-    """Return held for E09s figures using heading, finish."""
+    """Compare full-data choices with choices made without the scored scene."""
     fig, axs = plt.subplots(2, 2, figsize=(11.3, 7), sharex=True)
     heading(
         fig,
@@ -341,7 +341,7 @@ def held(rows, dest):
 
 
 def placement(rows, rho, dest):
-    """Return placement for E09s figures using heading, base_axis."""
+    """Contrast aligned and permuted maps at the chosen penalty."""
     fig, ax = plt.subplots(figsize=(9.4, 4.5))
     heading(
         fig,
@@ -380,7 +380,7 @@ def example(grid, g, s, c):
 
 
 def crops(grid, choice, dest):
-    """Return crops for E09s figures using inference.json, crops.csv."""
+    """Render registered examples with matched crops and error views."""
     from .models import PAIRS
     from .sweep_cpu import read_job
     from .sweep_design import original
@@ -476,6 +476,8 @@ def crops(grid, choice, dest):
                     name = ("raw", "ref", "once", "scalar", "firefly", "pooled")[j]
                     log[name + "_sha256"] = digest(im)
                     log[name + "_crop_mae"] = float(a[box].mean())
+                    # Preserve the exact displayed pixels as a separate check from the linear
+                    # arrays used to select the example.
                     log[name + "_crop_display"] = digest(np.rint(d[box] * 255).astype("uint8"))
                 ledger.append(log)
             # Absolute error scale is identical for every method, observation and panel.
@@ -501,7 +503,7 @@ def crops(grid, choice, dest):
 
 
 def main(mode):
-    """Run the E09s figures workflow from the command line."""
+    """Build the requested figures from verified main and optional placement results."""
     preview = mode == "preview"
     source = OUT / "analysis"
     placed = mode == "placement"

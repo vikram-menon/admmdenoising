@@ -51,7 +51,7 @@ check(
 
 
 def protocol():
-    """Return protocol for E13 design."""
+    """Fingerprint the roadmap sections defining the penalty sweep."""
     text = ROAD.read_text(encoding="utf8")
     bounds = {
         "shared": ('<a id="final-protocol">', '<a id="e11">'),
@@ -66,7 +66,7 @@ def protocol():
 
 
 def checked_run():
-    """Return checked run for E13 design using run.json, run-sha256.json."""
+    """Validate the stored development run and its execution prerequisites."""
     check(__debug__, "Assertions must be enabled")
     verify(OUT / "run.json", read_json(OUT / "run-sha256.json")["run"])
     r = read_json(OUT / "run.json")
@@ -84,7 +84,7 @@ def checked_run():
 
 
 def plan():
-    """Build the execution plan for E13 design."""
+    """Bind the development cases and source records before launching the grid."""
     from admmdenoising.studies.spatial_placement.dev import SUP, audit_sources
 
     stats = progress("initialization")
@@ -93,6 +93,8 @@ def plan():
     proof["ledgers"].update(
         hashes([SUP / r / "per-case.csv.gz" for r in OLD] + [SUP / "analysis/method-means.csv.gz"])
     )
+    # Validate complete historical blocks before adding centers. Each prediction has scores against
+    # both independent references and their mean.
     for r in OLD:
         checks = read_json(SUP / r / "checks.json")
         verify(SUP / (r + "-block.json"), checks["block"])
@@ -170,7 +172,7 @@ def plan():
 
 
 def progress(label, n=0, total=5400, seconds=0.0, used=0, remaining=None):
-    """Return progress for E13 design using timedelta."""
+    """Estimate processing rate and remaining work from completed jobs."""
     rate = n * 60 / seconds if n and seconds else 0.0
     eta = (total - n if remaining is None else remaining) / (rate or 100) + CFG["reserve_minutes"]
     disk = shutil.disk_usage(".")

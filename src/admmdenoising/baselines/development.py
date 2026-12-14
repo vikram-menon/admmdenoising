@@ -32,7 +32,7 @@ def timed(predict):
 
 
 def identity(case):
-    """Return case, layout, family, spp, repeat and related fields for development."""
+    """Record the observation key, sampling budget and input digest alongside its timing."""
     return {
         "case": case.key,
         "layout": case.layout,
@@ -45,7 +45,7 @@ def identity(case):
 
 
 def measure(metrics, image, seconds, history=()):
-    """Return method_seconds, history for development."""
+    """Attach elapsed time and per-iteration diagnostics to the image scores."""
     return {
         **metrics.measure(image),
         "method_seconds": seconds,
@@ -77,7 +77,7 @@ def rank(entries, candidates):
 
 
 def run_phase(output, name, data, config, process, *, save=False):
-    """Run phase for development."""
+    """Resume a sweep by case, saving the raw baseline alongside every candidate."""
     rows = []
     for case in data:
         path = output / name / case.key / "metrics.json"
@@ -118,7 +118,7 @@ def make_scores(bundle, config):
 
 
 def main():
-    """Run the development workflow from the command line."""
+    """Calibrate encoding and noise, rank penalties, then save the matched controls."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, default=Path("data/renders"))
     parser.add_argument("--output", type=Path, default=Path("artifacts/development"))
@@ -227,8 +227,9 @@ def main():
     winner, strength = selected_maps[0]
 
     def controls(case, bundle, hdr):
-        """Return results, predictions for development."""
+        """Compare the winning map with a shuffle, a single blend and constant penalties."""
         raw = bundle["beauty"]
+        # Warm the network before timing the baselines.
         denoise(raw)
         scores, score_seconds = timed(lambda: make_scores(bundle, config))
         weight, map_seconds = timed(lambda: penalty_map(scores[winner], rho, strength))

@@ -49,7 +49,7 @@ from .maps import Observation, condition, flat_score, image_weights
 
 
 def save(path, rows):
-    """Write the requested output for E12 verify."""
+    """Write a verified score table to its absolute destination."""
     check(path.resolve().is_relative_to(OUT.resolve()), path)
     path.parent.mkdir(parents=True, exist_ok=True)
     return table(str(path.resolve()), rows)
@@ -111,7 +111,7 @@ def independent(images, y, refs, rows):
 
 
 def check_job(reader, run, e, block, pin):
-    """Return receipt, independent_max, scores, new, reused and related fields for E12 verify."""
+    """Rebuild a case's maps, validate conditioning and rescore its predictions."""
     split = e["split"]
     signed, record, images, maps = read_job(split, block, e, pin)
     bundle = reader.load(e)
@@ -223,7 +223,7 @@ def check_job(reader, run, e, block, pin):
 
 
 def stream(split, reader, run, pin, wait):
-    """Return stream for E12 verify using rescore.json, -block.json."""
+    """Verify case receipts as the designated development or transfer blocks finish."""
     blocks = ["A", "B"] if split == DEV else ["C"]
     start = time.perf_counter()
     verified = {}
@@ -288,7 +288,7 @@ def stream(split, reader, run, pin, wait):
 
 
 def records(split, reader, run, pin, info):
-    """Process records for E12 verify using per-case.csv.gz, traces.csv.gz."""
+    """Collect predictions, traces, map histograms and reuse evidence into linked tables."""
     out = OUT / split
     maps, traces, ledgers, reuse = [], [], [], []
     sizes, steps = Counter(), Counter()
@@ -357,6 +357,8 @@ def records(split, reader, run, pin, info):
                     )
                 sizes[arm] += 1
                 steps["reused" if cached else "new"] += n
+                # Group by input, conditioning and training seed. Only the penalty assignment may
+                # vary between matched predictions.
                 group = e["case"], g, s
                 first = (
                     m["input_digest"],
@@ -489,7 +491,7 @@ def records(split, reader, run, pin, info):
 
 
 def main():
-    """Run the E12 verify workflow from the command line."""
+    """Select the authorized split and run the requested verification stage."""
     action, split = sys.argv[1:]
     check(split in ROLES and action in ("stream", "offline"), "Expected stream/offline and split")
     cv2.setNumThreads(1)

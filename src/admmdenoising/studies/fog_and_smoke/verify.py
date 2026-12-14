@@ -23,7 +23,7 @@ KEYS = ("split", "case", "reference")
 
 
 def rebuild_effects(folder, scores):
-    """Return rebuild effects for E14 verify using effects.csv."""
+    """Recompute paired scene intervals from the exported frame scores."""
     effects = indexed(
         d.rows(folder / "effects.csv"), ("split", "reference", "spp", "contrast", "metric")
     )
@@ -89,7 +89,7 @@ def rebuild_effects(folder, scores):
 
 def independent_crops(change, rows):
     # A second sliding-window calculation avoids the original integral-image formula.
-    """Process independent crops for E14 verify using compare, windows."""
+    """Check extreme crops by sliding a window over the original change map."""
     windows = np.lib.stride_tricks.sliding_window_view
     horizontal = windows(change, 64, axis=1).sum(-1)
     sums = windows(horizontal, 64, axis=0).sum(-1)
@@ -99,7 +99,7 @@ def independent_crops(change, rows):
         options = np.argwhere(mult * sums >= np.max(mult * sums) - 1e-11)
 
         def exact(y, x):
-            """Return exact for E14 verify."""
+            """Resolve a candidate window with an accurate direct sum."""
             return fsum(change[y : y + 64, x : x + 64].ravel())
 
         y, x = min(options, key=lambda t: (-mult * exact(*t), *t))
@@ -109,7 +109,7 @@ def independent_crops(change, rows):
 
 
 def verify_regions(folder, scores, pairs):
-    """Return partitions, empty_bins, rows for E14 verify."""
+    """Verify that region bins reconstruct full-frame counts, including empty bins."""
     bins = defaultdict(list)
     for r in d.rows(folder / "regions.csv.gz"):
         bins[r["split"], r["case"], r["reference"], r["partition"]].append(r)
@@ -146,7 +146,7 @@ def verify_regions(folder, scores, pairs):
 
 
 def replay(src, folder, scores, pairs):
-    """Return scores, transition_matrices, windows, independent_q_e_counts, rebuilt_weight_hashes and related fields for E14 verify."""
+    """Recalculate pixel states and crop choices from archived images."""
     crops = indexed(d.rows(folder / "crops.csv"), ("case", "window"))
     assert len(crops) == 16
     cases = {case for case, _ in crops}
@@ -192,6 +192,9 @@ def replay(src, folder, scores, pairs):
                     assert mat[:, j].sum() == np.count_nonzero(states[b] == j)
                 if a != "raw":
                     for j, sig in SIGNS:
+                        # In the transition matrix, rows describe the baseline
+                        # and columns the candidate. Their marginal difference
+                        # must equal entries minus exits for this sign.
                         assert mat[:, j].sum() - mat[j].sum() == int(row["enter_" + sig]) - int(
                             row["exit_" + sig]
                         )
@@ -229,7 +232,7 @@ def replay(src, folder, scores, pairs):
 
 
 def verify_coverage(folder, job, src, scores, pairs):
-    """Return run, expected, verified, splits, paired_percent and related fields for E14 verify."""
+    """Require every expected case, method and contrast exactly once."""
     matches = indexed(d.rows(folder / "paired.csv.gz"), (*KEYS, "contrast"))
     raw = indexed(d.rows(folder / "raw-transitions.csv.gz"), (*KEYS, "arm"))
     recon = indexed(d.rows(folder / "reconciliation.csv"), ("split", "case", "arm"))
@@ -296,7 +299,7 @@ def verify_coverage(folder, job, src, scores, pairs):
 
 
 def validate(stage, folder, job, src):
-    """Check the input contract for E14 verify."""
+    """Coordinate coverage, replay and table checks for the requested verification stage."""
     t0 = perf_counter()
     analysis = d.read(folder / "analysis.json")
     d.checked(analysis["sources"])

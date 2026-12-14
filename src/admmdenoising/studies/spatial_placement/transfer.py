@@ -47,7 +47,7 @@ PROVENANCE = OUT / TEST / "sources-v2.json"
 
 
 def e10_inputs(run):
-    """Return e10 inputs for E12 transfer using trained-plan.json, closeout.json."""
+    """Verify the E10 plan and obtain its approved observations and file identities."""
     from admmdenoising.studies.held_out_test import data as e10
 
     check(e10.REP == R and e10.locked() == CFG["E10_plan"], "E10 lock")
@@ -115,7 +115,7 @@ def e10_inputs(run):
 
 
 def pooled_inputs(run, cases):
-    """Return closeout, run, verification, files for E12 transfer."""
+    """Check whether completed E11 pooled predictions are available for reuse."""
     if not (H.parent / "HANDOFF.md").is_file() or not (H / "closeout.json").is_file():
         return None
     verify(H / "closeout.json", E11_CLOSE)
@@ -172,7 +172,7 @@ def pooled_inputs(run, cases):
 
 def index_rows(p, selection):
     # Retain identity columns only. Primary scores come from decoding the predictions again.
-    """Return index rows for E12 transfer using per-case.csv.gz."""
+    """Index selected archival methods by case, training seed and conditioning."""
     out = defaultdict(dict)
     for r in read_rows(p / "per-case.csv.gz"):
         if r["group"] not in selection:
@@ -227,13 +227,15 @@ def index_rows(p, selection):
 
 
 def plan_reuse(reader, pooled):
-    """Return available, missing for E12 transfer."""
+    """Separate complete pooled archives from predictions requiring fresh evaluation."""
     available, missing = [], []
     index = index_rows(H, {"mixed-spatial/pooled@0.5": "P"}) if pooled else {}
     for e in reader.cases:
         for s in SEEDS:
             key = e["case"], s, "spatial", "P"
             if key in index:
+                # Reusing pixels requires a complete score history for
+                # both references and their mean.
                 check(set(index[key]) == set(REFS), "Partial E11 references")
                 p = Path(index[key]["mean"]["prediction"])
                 if all(
@@ -247,7 +249,7 @@ def plan_reuse(reader, pooled):
 
 
 def prepare(run):
-    """Prepare input records for E12 transfer."""
+    """Bind the transfer source inventory and count missing computations."""
     h = gate()
     reader, e10 = e10_inputs(run)
     pooled = pooled_inputs(run, reader.cases)
@@ -311,7 +313,7 @@ class Transfer:
     """Read a single paired E10/E11 archive per observation. References have their own method."""
 
     def __init__(self, run):
-        """Initialize Transfer with run."""
+        """Open the locked test reader and index inherited model and completion records."""
         h = gate()
         from admmdenoising.studies.held_out_test.data import Reader, locked
 
@@ -353,7 +355,7 @@ class Transfer:
         self.current = None
 
     def load(self, e):
-        """Load the requested data for E12 transfer."""
+        """Restrict inference inputs to the approved test observation list."""
         check(e in self.cases and e["split"] == TEST, "Test only")
         bundle = self.reader.load(e)
         self.current = None
@@ -364,7 +366,7 @@ class Transfer:
         return bundle
 
     def targets(self, e):
-        """Return targets for E12 transfer."""
+        """Keep reference loading separate from model inputs."""
         check(e in self.cases and e["split"] == TEST, "Test only")
         return self.reader.targets(e)
 
@@ -476,7 +478,7 @@ class Transfer:
         )
 
     def cached(self, e, seed, parity=False):
-        """Return cached for E12 transfer using linear.npz, receipt.json."""
+        """Recover a training seed's matched controls from the current case archive."""
         case = e["case"]
         check(
             e in self.cases

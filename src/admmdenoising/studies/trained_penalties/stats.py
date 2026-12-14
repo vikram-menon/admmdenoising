@@ -88,22 +88,22 @@ BASIC = (
 
 
 def gain(a, b):
-    """Return gain for E11 stats."""
+    """Return percentage error reduction for a nonzero baseline."""
     return float(100 * (1 - a / b)) if b else None
 
 
 def sign(d):
-    """Return sign for E11 stats."""
+    """Apply the study's tie tolerance to a signed difference."""
     return int(d > C["tie"]) - int(d < -C["tie"])
 
 
 def outcome(d):
-    """Return outcome for E11 stats."""
+    """Translate candidate-minus-baseline error into a win, tie or loss."""
     return {-1: "win", 0: "tie", 1: "loss"}[sign(d)]
 
 
 def joint(ds, do):
-    """Return joint for E11 stats."""
+    """Classify simultaneous improvements over scalar and direct denoising."""
     if not sign(ds) or not sign(do):
         return "tie"
     return {
@@ -153,13 +153,18 @@ def read_matrix(out, entries):
 
 
 def indices(spp, n=20):
-    """Return indices for E11 stats."""
+    """Select complete repeat blocks at the requested sampling budget."""
     x = np.arange(n * 6).reshape(n, 2, 3)
     return (x if spp == "both" else x[:, ("8", "32").index(spp)]).reshape(n, -1)
 
 
 def reduce_cases(x, idx):
-    """Return one row per parent. Sum counts after any fit reduction, average the error metrics."""
+    """Reduce selected frames to one row per parent scene.
+
+    Each row of idx selects the same set of sample budgets and repeats for one scene. The
+    caller has already chosen a fit or averaged over fits. Average the errors across frames
+    and sum the counts so every rendered pixel contributes once.
+    """
     selected = x[idx]
     out = selected.mean(axis=1)
     out[:, len(ERRORS) :] = selected[:, :, len(ERRORS) :].sum(axis=1)
@@ -167,14 +172,14 @@ def reduce_cases(x, idx):
 
 
 def combine(parents):
-    """Return combine for E11 stats."""
+    """Average scene errors while pooling their event counts."""
     x = parents.mean(axis=0)
     x[len(ERRORS) :] = parents[:, len(ERRORS) :].sum(axis=0)
     return x
 
 
 def metrics(x):
-    """Return metrics for E11 stats."""
+    """Report per-megapixel counts and rates over eligible pixels."""
     r = dict(zip(FIELDS, x, strict=True))
     for f in COUNTS[1:]:
         r[f + "_per_mp"] = r[f] * 1e6 / r["pixels"]
@@ -191,26 +196,28 @@ def metrics(x):
 
 
 def draw_counts(n):
-    """Draw counts for E11 stats."""
+    """Count how often each scene appears in every bootstrap draw."""
     b = C["bootstrap"]
     indices = np.random.Generator(np.random.PCG64(b["seed"])).integers(n, size=(b["draws"], n))
     return (indices[..., None] == np.arange(n)).sum(axis=1).astype(float)
 
 
 def resample(parents, counts):
-    """Return resample for E11 stats."""
+    """Rebuild means and totals using the same resampled scenes."""
     draws = counts @ parents
+    # Multiplicities already produce totals. Only the error
+    # columns need division by the number of sampled scenes.
     draws[:, : len(ERRORS)] /= len(parents)
     return draws
 
 
 def bounds(sample):
-    """Return bounds for E11 stats."""
+    """Extract the configured percentile bounds along the draw axis."""
     return tuple(np.percentile(sample, C["bootstrap"]["percentiles"], axis=0))
 
 
 def spread(arm, other, b1, b0, scene_ids, case_ids, case_effect):
-    """Yield spread for E11 stats using bounds, combine."""
+    """Summarize between-scene variation and extreme paired changes."""
     a, b = combine(arm), combine(other)
     lower, upper = bounds(b1 - b0)
     for f in TESTED:
@@ -249,7 +256,7 @@ def spread(arm, other, b1, b0, scene_ids, case_ids, case_effect):
 
 
 def match(a, b):
-    """Return match for E11 stats using outcome."""
+    """Compute paired metric differences and normalized and absolute gains."""
     r = {f + "_delta": a[I[f]] - b[I[f]] for f in TESTED}
     for f in ("q", "rgb_rmse"):
         r[f + "_candidate"], r[f + "_baseline"] = a[I[f]], b[I[f]]
@@ -262,7 +269,7 @@ def match(a, b):
 
 
 def pair_rows(values, entries):
-    """Yield pair rows for E11 stats using match."""
+    """Emit matched observations for each registered method contrast."""
     for contrast in CONTRASTS:
         a, b = contrast.split("-")
         for j, ref in enumerate(REFS):
@@ -297,7 +304,7 @@ def pair_rows(values, entries):
 
 
 def sensitivity(values):
-    """Yield sensitivity for E11 stats using indices, reduce_cases."""
+    """Measure the effects of varying reference and training seed inclusion."""
     variants = [("all", "all", [0, 1, 2])]
     for i, s in enumerate(SEEDS):
         variants.extend([("single", s, [i]), ("omit", s, [k for k in range(3) if k != i])])
@@ -336,7 +343,7 @@ def sensitivity(values):
 
 
 def development(summary):
-    """Yield development for E11 stats using analysis/method-means.csv.gz."""
+    """Align the trained test results with their earlier development summaries."""
     names = {"S": "MS/S@0.5", "O": "MS/O", "P": "MS/P@0.5", "F": "MS/F@0.5", "F1": "MS/F@1"}
     dev = {
         (r["method"], r["reference"], r["spp"]): r
@@ -394,7 +401,7 @@ def development(summary):
 
 
 def analyze(values, entries):
-    """Summarize the recorded observations for E11 stats."""
+    """Reduce matched observations by scene and generate the study comparisons."""
     parents = [e["parent"] for e in entries[::6]]
     families = [e["family"] for e in entries[::6]]
     assert parents == sorted(set(parents)) and list(Counter(families).values()) == [2] * 10
@@ -543,7 +550,7 @@ def analyze(values, entries):
 
 
 def main(run):
-    """Run the E11 stats workflow from the command line."""
+    """Write analysis tables after verifying the input manifest."""
     h, v = load(run)
     out = path(run)
     checked(read(out / "archive-checks.json")["result"]["hashes"])

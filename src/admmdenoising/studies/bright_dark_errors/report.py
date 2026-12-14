@@ -90,7 +90,7 @@ def table(name):
         writer = None
 
         def append(row):
-            """Process append for E08 report."""
+            """Take the column order from the first row and stream subsequent records."""
             nonlocal writer
             if writer is None:
                 writer = csv.DictWriter(stream, fieldnames=list(row), lineterminator="\n")
@@ -104,7 +104,7 @@ def table(name):
 
 
 def comparisons(models):
-    """Yield comparisons for E08 report."""
+    """Yield matched candidate and baseline arms, including direct denoiser controls."""
     for m in models:
         direct, scalar, fire, pool = [
             m + "/" + s for s in ("single", "scalar", "firefly", "pooled")
@@ -123,7 +123,7 @@ def comparisons(models):
 
 
 def key(e):
-    """Return run, split, case, parent, family and related fields for E08 report."""
+    """Copy observation identifiers into the score and provenance tables."""
     return dict(
         run=ID,
         split=SPLIT,
@@ -136,7 +136,7 @@ def key(e):
 
 
 def collect(run, index):
-    """Return arms, tensor, maps for E08 report."""
+    """Align method scores and map diagnostics by case while checking saved receipts."""
     arms = [m["arm"] for m in run["methods"]]
     cases = run["cases"]
     tensor = np.full((len(cases), 3, len(arms), len(METRICS)), np.nan)
@@ -227,7 +227,7 @@ def collect(run, index):
 
 
 def groups(cases):
-    """Yield groups for E08 report using slice."""
+    """Slice the same cases by scene, family and sample budget for paired summaries."""
     parents = sorted({e["parent"] for e in cases})
     ix = {(e["parent"], e["spp"], e["repeat"]): i for i, e in enumerate(cases)}
     idx = np.array([[[ix[p, s, r] for r in (1, 2, 3)] for s in (8, 32)] for p in parents])
@@ -248,9 +248,10 @@ def groups(cases):
 
 
 def boot(n):
-    """Return boot for E08 report."""
+    """Encode each bootstrap sample as normalized counts of its scene IDs."""
     rng = np.random.default_rng(CFG["bootstrap"]["seed"])
     idx = rng.integers(n, size=(CFG["bootstrap"]["draws"], n))
+    # Multiplying by these weights reuses the same sampled scenes for every method and metric.
     return np.stack([(idx == j).sum(1) for j in range(n)], axis=1) / n
 
 
@@ -272,7 +273,7 @@ def intervals(weights, a, b):
 
 
 def stats(metric, left, right, labels):
-    """Return candidate_mean, baseline_mean, delta, gain_pct, direction and related fields for E08 report."""
+    """Report the paired effect, relative gain and direction across labeled scenes."""
     d = left - right
     higher = metric in HIGHER
     signed = metric in SIGNED
@@ -296,12 +297,12 @@ def stats(metric, left, right, labels):
 
 
 def sign(x):
-    """Return sign for E08 report."""
+    """Classify a difference as positive, negative or tied within numerical tolerance."""
     return int(x > EPS) - int(x < -EPS)
 
 
 def totals(block):
-    """Return totals for E08 report."""
+    """Sum transition counts before deriving rates over the pooled pixels."""
     sums = {
         k: int(round(v))
         for k, v in zip(METRICS, block.sum(0))
@@ -349,7 +350,7 @@ def totals(block):
 
 
 def summarize(run, arms, x, maps):
-    """Aggregate the measurements for E08 report."""
+    """Write balanced method summaries and paired effects for every reporting group."""
     cases = run["cases"]
     pairs = list(comparisons(CFG["models"]))
     left, right = np.array([(arms.index(a), arms.index(b)) for a, b in pairs]).T
@@ -359,7 +360,7 @@ def summarize(run, arms, x, maps):
     with ExitStack() as stack:
 
         def open_csv(name):
-            """Return open csv for E08 report using table."""
+            """Keep each table open until the entire set of comparisons has been written."""
             return stack.enter_context(table(name))
 
         overall = open_csv("summary.csv")
@@ -451,7 +452,7 @@ def summarize(run, arms, x, maps):
 
 
 def main():
-    """Run the E08 report workflow from the command line."""
+    """Collect verified case scores and publish analysis tables with coverage counts."""
     run = read_plan()
     index = ledger(run["cases"], run["methods"])
     arms, x, maps, counts, errors = collect(run, index)

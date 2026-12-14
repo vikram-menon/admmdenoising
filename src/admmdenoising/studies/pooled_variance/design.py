@@ -22,7 +22,7 @@ RULES = {"config": {"paired_tie_atol": CFG["tie"]}, "e02_config": AXES}
 
 
 def config(model, solver, k, rho=None, sigma=15, alpha=None, seed=None, mode=None):
-    """Return conditioning, permutation, trajectory_id, step, method for E05 design."""
+    """Normalize model, solver and conditioning options into a physical method record."""
     if model == "oidn":
         sigma = None
     if solver == "scalar":
@@ -47,28 +47,28 @@ def config(model, solver, k, rho=None, sigma=15, alpha=None, seed=None, mode=Non
 
 
 def from_job(j, k):
-    """Return from job for E05 design using config."""
+    """Convert a trajectory prefix to the corresponding transfer configuration."""
     return config(j["model"], j["solver"], k, j["rho"], j["sigma_255"], j["alpha"])
 
 
 def expand(jobs):
-    """Return expand for E05 design using from_job."""
+    """Flatten each scheduled trajectory into its requested step counts."""
     return [from_job(j["trajectory"], k) for j in jobs for k in j["steps"]]
 
 
 def grid():
-    """Return grid for E05 design using expand, grid_jobs."""
+    """Reuse the iteration study's full development grid."""
     return expand(grid_jobs(AXES))
 
 
 def boundaries(rows):
-    """Return boundaries for E05 design using boundary_jobs, expand."""
+    """Identify grid extensions triggered by a boundary winner."""
     jobs, why = boundary_jobs(RULES, rows)
     return expand(jobs.registry()), why
 
 
 def select(rows):
-    """Select among the candidate configurations for E05 design."""
+    """Choose settings at each budget and schedule spatial-strength comparisons."""
     choices = pick_by_k(RULES, rows)
     return choices, expand(strength_jobs(RULES, choices).registry())
 
@@ -76,11 +76,11 @@ def select(rows):
 def transfer(choices=None, strengths=None):
     # Every alias references the same physical configuration. Only one prediction
     # is counted for each distinct method at each observation.
-    """Return methods, aliases, pairs for E05 design."""
+    """Build the transfer registry with aliases for shared predictions and paired controls."""
     methods, aliases, pairs = {}, {}, {}
 
     def add(name, *args):
-        """Append an entry for E05 design."""
+        """Register a physical method once and attach its scientific label."""
         obj = args[0] if isinstance(args[0], dict) else config(*args)
         key = obj["method"]
         assert key not in methods or methods[key] == obj
@@ -90,16 +90,16 @@ def transfer(choices=None, strengths=None):
         return key
 
     def pair(label, a, b):
-        """Process pair for E05 design."""
+        """Link a candidate to one baseline or a list of matched shuffle controls."""
         assert label not in pairs
         pairs[label] = [aliases.get(a, a), b if isinstance(b, list) else aliases.get(b, b)]
 
     def pick(name, item):
-        """Return pick for E05 design using from_job."""
+        """Resolve a selected trajectory and step to an execution method."""
         return add(name, from_job(item["trajectory"], item["step"]))
 
     def center(tag, model, k, rho, sigma, *, shuffle=False):
-        """Process center for E05 design."""
+        """Construct matched controls at one model, budget and mean penalty."""
         a = add(tag + "/scalar", model, "scalar", k, rho, sigma)
         b = add(tag + "/firefly", model, "firefly", k, rho, sigma)
         direct = add(tag + "/direct", model, "single", 1, None, sigma)
@@ -111,10 +111,12 @@ def transfer(choices=None, strengths=None):
             pair(tag + "/placement", b, shuffled)
 
     def pooled(label, k, rho):
-        """Process pooled for E05 design using center."""
+        """Add the pooled method and its neighborhood and histogram controls."""
         tag = f"pool/{label}/k{k}"
         center(tag, "1k-spatial", k, rho, 15, shuffle=True)
         native = add(tag + "/pooled", "1k-spatial", "pooled", k, rho)
+        # Flat pooling removes surface guidance. Histogram matching keeps the dominance weights but
+        # places them in pooled-variance order.
         for variant in ("flat", "histogram"):
             add(
                 tag + "/" + variant,

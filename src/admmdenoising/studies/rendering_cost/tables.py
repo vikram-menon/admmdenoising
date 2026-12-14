@@ -9,18 +9,18 @@ from .plan import OUT, C
 
 
 def read(folder, name):
-    """Read the input record for E07 tables."""
+    """Read the named measurement CSV from a report directory."""
     with (folder / (name + ".csv")).open(encoding="utf8", newline="") as f:
         return list(csv.DictReader(f))
 
 
 def num(x):
-    """Return num for E07 tables."""
+    """Parse a measured field before applying display precision."""
     return float(x)
 
 
 def label(k):
-    """Return label for E07 tables."""
+    """Convert a pipeline key into a method label with its sample count."""
     alias, _, s = k.partition("@")
     if alias == "raw":
         title = "Raw"
@@ -34,7 +34,7 @@ def label(k):
 
 
 def table(lines, head, body):
-    """Assemble the comparison table for E07 tables."""
+    """Append a Markdown table after checking each row against the header."""
     cells = head.split("|")
     lines.extend(
         [
@@ -49,30 +49,30 @@ def table(lines, head, body):
 
 
 def signed(x):
-    """Return signed for E07 tables."""
+    """Preserve the direction of very small changes with significant digits."""
     return f"{num(x):+.5f}" if abs(num(x)) >= 0.000005 else f"{num(x):+.2g}"
 
 
 def interval(r):
-    """Estimate interval bounds for E07 tables."""
+    """Show an error difference together with its paired interval."""
     return f"{signed(r['delta'])} [{signed(r['lo'])}, {signed(r['hi'])}]"
 
 
 def pct(r):
-    """Return pct for E07 tables."""
+    """Display percentage gain with its direction."""
     return f"{num(r['gain_pct']):+.2f}%"
 
 
 def wtl(r):
-    """Return wtl for E07 tables."""
+    """List scene wins, ties and losses in reporting order."""
     return "/".join(r[v] for v in ("wins", "ties", "losses"))
 
 
 def make(folder=OUT):
-    """Process make for E07 tables using TABLES.md."""
+    """Render the matched time, quality and budget comparisons from checked results."""
 
     def load(name):
-        """Load the requested data for E07 tables."""
+        """Read a supporting table from the current run."""
         return read(folder, name)
 
     summary = {r["key"]: r for r in load("summary") if r["reference"] == "mean"}
@@ -86,6 +86,8 @@ def make(folder=OUT):
         for r in load("equivalent-spp")
         if r["parent"] == "ALL" and r["reference"] == "mean"
     }
+    # Use only complete matched comparisons. A partial estimate would change which scenes
+    # contribute to the reported effect.
     effects = {
         (r["contrast"], r["candidate"], r["baseline"], r["metric"], r["spp"], r["reference"]): r
         for r in load("effects")
@@ -160,7 +162,7 @@ def make(folder=OUT):
             b = f"matched/{m['model']}/k8/scalar" if kind == "penalty" else m["model"] + "/first"
 
             def find(metric, ref="mean"):
-                """Return find for E07 tables."""
+                """Find the combined-budget effect for the active method pair and target."""
                 return effects[kind, c, b, metric, "both", ref]
 
             if (kind, c, b, "q", "both", "mean") not in effects:
@@ -188,7 +190,7 @@ def make(folder=OUT):
             continue
 
         def get(metric, reference):
-            """Return get for E07 tables."""
+            """Retrieve the specified reference check for the current contrast."""
             return effects[kind, c, b, metric, "both", reference]
 
         body.append(

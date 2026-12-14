@@ -1,3 +1,5 @@
+"""Validate paired transfer statistics with synthetic differences and control groups."""
+
 import unittest
 
 import numpy as np
@@ -15,8 +17,10 @@ from admmdenoising.studies.pooled_variance.report import ci
 
 
 class E06StatsTests(unittest.TestCase):
+    """Check matching, bootstrap intervals and cross-family conclusions."""
+
     def test_bootstrap_implementation_matches_e05(self):
-        """Check that bootstrap implementation matches e05."""
+        """Compare the transfer bootstrap with the earlier pooled-variance implementation."""
         rng = np.random.default_rng(11)
         a, b = (rng.random((20, 3)) + 0.1 for _ in range(2))
         bounds = interval(a, b)
@@ -26,7 +30,7 @@ class E06StatsTests(unittest.TestCase):
             )
 
     def test_two_levels_of_pairing_and_strict_ties(self):
-        """Check that two levels of pairing and strict ties."""
+        """Preserve both levels of pairing and apply the numerical tie boundary."""
         entries = [
             dict(parent=p, spp=s, repeat=i) for p in ("b", "a") for s in (32, 8) for i in (3, 2, 1)
         ]
@@ -38,8 +42,10 @@ class E06StatsTests(unittest.TestCase):
         self.assertEqual(verdict(0, -1, 1), "tie")
 
     def test_matched_interaction_and_shuffle_average(self):
-        """Check that matched interaction and shuffle average."""
+        """Calculate a matched interaction after averaging the shuffle controls."""
         keys = {str(i): i for i in range(8)}
+        # Use the method index as its score so each operand and the mean of the five shuffled
+        # controls can be checked by hand.
         metrics = np.arange(8, dtype=float)[None, :, None] * np.ones((3, 8, BASE))
         defs = [
             dict(candidate=["2"], baseline=["5"], interaction=["1", "7"]),
@@ -52,7 +58,7 @@ class E06StatsTests(unittest.TestCase):
         np.testing.assert_array_equal(spread[1][1], 7.0)
 
     def test_votes_require_coverage_and_distinct_families(self):
-        """Check that votes require coverage and distinct families."""
+        """Allow votes only from distinct families with complete scene coverage."""
         a = dict(
             family="a",
             status="complete",

@@ -1,1 +1,1 @@
-"""Held-out test (paper Section 6)."""
+"""Freeze development choices and evaluate the held-out comparison in Section 6."""

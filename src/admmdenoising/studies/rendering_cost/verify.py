@@ -36,12 +36,12 @@ def rows(name):
 
 
 def close(x, y, atol=1e-11):
-    """Process close for E07 verify."""
+    """Check an exported value against its reconstruction within tolerance."""
     assert abs(float(x) - float(y)) < atol, (x, y)
 
 
 def check_plan_sources():
-    """Return key, plan, spec for E07 verify."""
+    """Verify the plan and worker source records against the active session."""
     key, plan, spec = check_plan()
     assert plan["seeds"] == corrected_draws(spec["draws"])
     for p, h in plan["files"].items():
@@ -90,7 +90,7 @@ def check_plan_sources():
 
 
 def exports():
-    """Return times, coverage for E07 verify."""
+    """Reopen completed blocks and recover measured times and method coverage."""
     key, plan, spec = check_plan_sources()
     time_rows = rows("timings")
     traces = rows("traces")
@@ -166,7 +166,7 @@ def exports():
 
 
 def metrics(times):
-    """Return scores, fresh_metrics, first_scene, parent_summaries, aggregate_summaries for E07 verify."""
+    """Recompute quality from archived pixels and match it to the timing records."""
     cases = rows("per-case")
     checks = {}
     parents = rows("quality")
@@ -203,7 +203,7 @@ def metrics(times):
             raw = f[r["input_sha256"]] - target
 
         def rmse(z):
-            """Return rmse for E07 verify."""
+            """Calculate RMS directly over all residual components."""
             return np.sqrt(np.sum(z**2) / z.size)
 
         lum = np.einsum("ijk,k->ij", diff, coeff)
@@ -240,7 +240,7 @@ def metrics(times):
 
 
 def pair_check():
-    """Return paired_rows, effects, independent_intervals for E07 verify."""
+    """Reconstruct paired effects and uncertainty from the exported observations."""
     pairs = rows("paired")
     assert len(pairs) == 11700
     assert len(
@@ -279,10 +279,12 @@ def pair_check():
         assert sorted(group) == C["parents"]
         size = 6 if x["spp"] == "both" else 3
         assert all(len(g) == size for g in group.values())
+        # Reconstruct each method's median time within budget before subtracting. The median of
+        # paired differences generally gives another result.
         if x["metric"] == "total_s":
 
             def cost(v, arm):
-                """Return cost for E07 verify."""
+                """Reduce an arm's timing records within each sample budget."""
                 levels = sorted({z["spp"] for z in v})
                 return sum(
                     sorted(float(z["total_s_" + arm]) for z in v if z["spp"] == s)[1]
@@ -313,7 +315,7 @@ def pair_check():
 
 
 def budgets():
-    """Return budget_rows, equivalent_rows for E07 verify."""
+    """Verify time-budget comparisons and equivalent-quality alternatives."""
     points = rows("quality") + rows("summary")
     by_id = {(v["reference"], v["parent"], v["key"]): v for v in points}
     options = defaultdict(list)
@@ -358,7 +360,7 @@ def budgets():
 
 
 def main():
-    """Run the E07 verify workflow from the command line."""
+    """Combine plan, export, replay and analysis checks into the verification record."""
     times, cov = exports()
     out = dict(metrics=metrics(times), pairs=pair_check(), budgets=budgets())
     replay = read_json(OUT / "replay.json")

@@ -122,17 +122,19 @@ def time_sensitivity(timings, keys):
 
 
 def stats(values):
-    """Return min, median, mean, max for E07 CPU diagnostics."""
+    """Summarize the observed range and central tendency of a diagnostic."""
     v = list(map(float, values))
     return dict(min=min(v), median=median(v), mean=fmean(v), max=max(v))
 
 
 def overhead():
-    """Return drift_s, drift_change_pct, flagged, peak_rss_bytes, process_cores and related fields for E07 CPU diagnostics."""
+    """Track timing drift for the same input throughout the run."""
     x = rows("drift")
     d = rows("drift-by-block")
     assert len({r["input_sha256"] for r in x}) == 1
     assert len(x) == 2 * len(d)
+    # The before and after probes use the same input. Their change measures timing drift across the
+    # block rather than differences between scenes.
     for a, b, w in zip(x[::2], x[1::2], d, strict=True):
         assert (
             a["side"] == "before"
@@ -157,7 +159,7 @@ def overhead():
 
 
 def component_check(times):
-    """Return component check for E07 CPU diagnostics using median, fmean."""
+    """Reconcile reported subtotals with individual timed components."""
     m = defaultdict(lambda: defaultdict(list))
     for r in times:
         m[r["key"], r["parent"]][r["repeat"]].append(r)
@@ -203,7 +205,7 @@ def component_check(times):
 
 def check_grid(timings, keys):
     # Same draw IDs alone cannot certify matching when the renderer changes output channels.
-    """Return identical_input_groups, total_s, trace_ranges, w_min, w_max and related fields for E07 CPU diagnostics."""
+    """Check matched input identity and completeness across timed methods."""
     groups = defaultdict(list)
     for v in timings:
         k = v["key"]
@@ -243,7 +245,7 @@ def check_grid(timings, keys):
 
 
 def main():
-    """Run the E07 CPU diagnostics workflow from the command line."""
+    """Run diagnostics only on measurements covered by the verified plan."""
     h, plan = locked()
     verified = read_json(OUT / "verification.json")
     assert verified["lock"] == h and verified["status"] == "passed"

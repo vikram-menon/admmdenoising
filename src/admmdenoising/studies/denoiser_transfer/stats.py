@@ -48,7 +48,7 @@ def parent_groups(entries):
 
 
 def subsets(entries):
-    """Yield subsets for E06 stats using parent_groups."""
+    """Yield indices for the full split and each scene family."""
     parents, idx = parent_groups(entries)
     families = np.array([entries[i]["family"] for i in idx[:, 0, 0]])
     all_ids = np.arange(len(idx))
@@ -60,7 +60,7 @@ def subsets(entries):
 
 
 def balances(entries):
-    """Yield balances for E06 stats using parent_groups, subsets."""
+    """Keep repeat and sample axes matched when selecting a reporting group."""
     parents, idx = parent_groups(entries)
     for scope, name, ids in subsets(entries):
         for spp, columns in ((0, slice(None)), (8, slice(0, 1)), (32, slice(1, 2))):
@@ -68,7 +68,7 @@ def balances(entries):
 
 
 def win_counts(delta):
-    """Return wins, losses for E06 stats."""
+    """Count improvements, ties and regressions using the declared tolerance."""
     wins = (delta < -EPS).sum(0)
     losses = (delta > EPS).sum(0)
     return wins, len(delta) - wins - losses, losses
@@ -76,7 +76,7 @@ def win_counts(delta):
 
 @lru_cache(None)
 def bootstrap_weights(n):
-    """Return bootstrap weights for E06 stats using lru_cache."""
+    """Convert sampled scene IDs to a reusable matrix of bootstrap weights."""
     rng = np.random.default_rng(CFG["bootstrap"]["seed"])
     ids = rng.integers(n, size=(CFG["bootstrap"]["draws"], n))
     return np.array([(ids == k).sum(1) for k in range(n)], dtype=float).T / n
@@ -105,7 +105,7 @@ def interval(a, b):
 
 
 def verdict(delta, lo, hi):
-    """Return verdict for E06 stats."""
+    """Distinguish a directional difference from one whose interval excludes zero."""
     if abs(delta) <= EPS:
         return "tie"
     if delta < 0:
@@ -114,12 +114,13 @@ def verdict(delta, lo, hi):
 
 
 def transfer_vote(rows):
-    """Return eligible, positive, negative, tied, intervals_below_zero and related fields for E06 stats."""
+    """Count independent denoiser families with complete audit coverage and lower error."""
     eligible = [
         r
         for r in rows
         if r["status"] == "complete" and r["observations"] == 120 and r["parents"] == 20
     ]
+    # A family contributes one vote even when several adapters implement it.
     assert len(set(r["family"] for r in eligible)) == len(eligible)
     count = len(eligible)
     win = sum(float(r["delta_q"]) < -EPS for r in eligible)
@@ -145,7 +146,13 @@ def transfer_vote(rows):
 
 
 def pair_values(data, cols, definitions):
-    """n × methods × metrics. Average scores for controls, never images."""
+    """Align candidate and baseline scores for every registered comparison.
+
+    Input axes are observation, physical method and metric. Multiple control IDs denote
+    shuffle realizations whose scores are averaged within each observation. For an
+    interaction, subtract each side's own control first so the final difference compares two
+    effects.
+    """
     left = np.empty((len(data), len(definitions), BASE))
     right = np.empty_like(left)
     spread = {}
@@ -166,7 +173,7 @@ def pair_values(data, cols, definitions):
 
 
 def gains(a, b):
-    """Return gains for E06 stats."""
+    """Express candidate error reduction as a percentage of baseline error."""
     val = np.full_like(a, np.nan)
     np.divide(a, b, out=val, where=b != 0)
     return 100 * (1 - val)

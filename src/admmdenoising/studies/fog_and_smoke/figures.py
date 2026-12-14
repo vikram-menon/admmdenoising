@@ -32,19 +32,19 @@ CFG = C["diagnostics"]
 
 @lru_cache(None)
 def font(size, bold):
-    """Return font for E14 figures using lru_cache."""
+    """Load the shared panel typeface at the requested size and weight."""
     return ImageFont.truetype(
         str(Path("C:/Windows/Fonts") / ("segoeuib.ttf" if bold else "segoeui.ttf")), size
     )
 
 
 def text(draw, x, y, label, size=17, color=NAVY, bold=False, align="lt"):
-    """Process text for E14 figures."""
+    """Position a label in the panel coordinate system."""
     draw.text((x, y), label, font=font(size, bold), fill=color, anchor=align)
 
 
 def scale(x, negative, zero, positive):
-    """Return scale for E14 figures."""
+    """Interpolate from the neutral color toward the appropriate signed endpoint."""
     f = np.clip(x, -1, 1)[..., None]
     return np.rint(
         zero + np.maximum(f, 0) * (positive - zero) + np.maximum(-f, 0) * (negative - zero)
@@ -52,27 +52,27 @@ def scale(x, negative, zero, positive):
 
 
 def signed(errors):
-    """Return signed for E14 figures using scale."""
+    """Map signed errors onto a common diverging scale."""
     return scale(errors / CFG["error_display_limit"], LOW, ZERO, HIGH)
 
 
 def weights(w):
-    """Return weights for E14 figures using scale."""
+    """Map penalties to the fixed purple-to-green display range."""
     return scale((w - 0.075) / 1.35, PURPLE, PURPLE, GREEN)
 
 
 def rgb(v):
-    """Return rgb for E14 figures using display_rgb."""
+    """Quantize display RGB only when preparing the figure."""
     return np.rint(display_rgb(v) * 255).astype("uint8")
 
 
 def tile(canvas, v, x, y, n=192):
-    """Process tile for E14 figures."""
+    """Enlarge pixels by replication so small artifacts remain visible."""
     canvas.paste(Image.fromarray(v).resize((n, n), Image.Resampling.NEAREST), (x, y))
 
 
 def write_figure(folder, name, im, verify):
-    """Return path, width, height, sha256 for E14 figures."""
+    """Save a panel or compare every pixel with its earlier rendering."""
     from io import BytesIO
 
     b = BytesIO()
@@ -86,7 +86,7 @@ def write_figure(folder, name, im, verify):
 
 
 def panels(folder, src, cases, split, parent, spp, verify):
-    """Return panels for E14 figures using spp.png."""
+    """Build matched panels for one scene and retain the selected crop coordinates."""
     rows = {
         (r["repeat"], r["arm"]): r
         for r in cases
@@ -104,6 +104,8 @@ def panels(folder, src, cases, split, parent, spp, verify):
     target = targets["mean"]
     tau = np.maximum(0.02, 0.5 * (target @ LUMA))
     errors = {k: (v - target) @ LUMA for k, v in dict(raw=y, **z).items()}
+    # Show only the magnitude outside the common tolerance band. Small errors inside it contribute
+    # zero excess regardless of sign.
     excess = {k: np.maximum(np.abs(v) - tau, 0) for k, v in errors.items()}
     change = excess["F"] - excess["O"]
     assert abs(fsum(change.ravel()) - changes[rep]) < 1e-9
@@ -138,7 +140,7 @@ def panels(folder, src, cases, split, parent, spp, verify):
     text(draw, 1440, 19, "POST HOC     /     E14", 17, "#B5E1DA", True, "rt")
 
     def trio(k, fmt):
-        """Return trio for E14 figures."""
+        """Format the same field in fixed arm order for this repeat."""
         return "  /  ".join(format(rows[rep, a][k], fmt) for a in ARMS)
 
     text(
@@ -264,7 +266,7 @@ def panels(folder, src, cases, split, parent, spp, verify):
 
 
 def plot(folder, contributions, verify):
-    """Return plot for E14 figures using contributions.png."""
+    """Show each scene's contribution separately within its split."""
     vals = {
         (r["split"], r["group"], r["contrast"], r["sign"]): r["net"]
         for r in contributions
@@ -351,7 +353,7 @@ def plot(folder, contributions, verify):
 
 
 def figures(folder, src, cases, contributions, verify=False):
-    """Export the comparison figures for E14 figures."""
+    """Produce or verify panels, plots and the crop manifest together."""
     manifest = [plot(folder, contributions, verify)]
     selections = []
     for split in SPLITS:

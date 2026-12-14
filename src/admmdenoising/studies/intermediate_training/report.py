@@ -5,22 +5,22 @@ from .stats import GROUPS, MODES, SEEDS
 
 
 def f(n, places=5, signed=False):
-    """Return f for E09 report."""
+    """Format a report value with optional sign and fixed precision."""
     return format(float(n), ("+" if signed else "") + "." + str(places) + "f").replace("-", "−")
 
 
 def diff(n, places=5):
-    """Return diff for E09 report."""
+    """Make both directions of a change explicit in the table."""
     return f(n, places, True)
 
 
 def interval(r, key, lo, hi, places=5):
-    """Estimate interval bounds for E09 report."""
+    """Show a signed estimate and its lower and upper limits."""
     return f"{diff(r[key], places)} [{diff(r[lo], places)}, {diff(r[hi], places)}]"
 
 
 def name(m):
-    """Return name for E09 report."""
+    """Translate an internal method ID into its report label."""
     return (
         m.replace("raw-only-", "Raw ")
         .replace("mixed-", "Mixed ")
@@ -32,12 +32,13 @@ def name(m):
 
 
 def mean_rows(file):
-    """Return mean rows for E09 report using read_rows."""
+    """Filter a table to the primary paired-reference summary."""
+    # Use the same reference and budget slice for all columns of the main comparison.
     return [r for r in read_rows(REPORT / file) if r["reference"] == "mean" and r["spp"] == "both"]
 
 
 def main():
-    """Run the E09 report workflow from the command line."""
+    """Generate the training comparison tables from the checked CSV exports."""
     methods = [m + "/" + t for m in GROUPS + ["frozen"] for t in MODES]
     summary = {
         r["method"]: r for r in mean_rows("summary.csv") if r["training_seed"] in ("mean", "frozen")
@@ -69,7 +70,7 @@ def main():
     ]
 
     def wtl(r, k="q"):
-        """Return wtl for E09 report."""
+        """Format wins, ties and losses for the requested metric."""
         return "/".join(r[k + "_" + x] for x in ("wins", "ties", "losses"))
 
     for s in [*map(str, SEEDS), "mean"]:

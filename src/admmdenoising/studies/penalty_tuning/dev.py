@@ -24,8 +24,10 @@ SUP = REPORT.parent / "e09s-20261212"
 
 
 class Development:
+    """Join mixed-spatial development predictions to their original E09 records."""
+
     def __init__(self, run):
-        """Initialize Development with run."""
+        """Index allowed cases and the relevant trained model scores."""
         self.cases = run["entries"]
         self.models = run["models"]
         check(len(self.cases) == 60 and all(e["split"] == DEV for e in self.cases), "Dev only")
@@ -35,6 +37,7 @@ class Development:
         self.blocks = {r: read_json(SUP / (r + "-block.json")) for r in OLD}
         self.ledger = defaultdict(dict)
         for rho in [""] + OLD:
+            # One-call results have no penalty center and live in the shared control ledger.
             file = SUP / rho / "per-case.csv.gz" if rho else SUP / "controls.csv.gz"
             for r in read_rows(file):
                 if (r["distribution"], r["conditioning"]) != ("mixed", "spatial") or (
@@ -59,14 +62,14 @@ class Development:
         )
 
     def load(self, e):
-        """Load the requested data for E13 dev."""
+        """Load a verified development observation without its references."""
         check(e in self.cases and e["split"] == DEV, "Dev observation")
         b = load(e, DEV)
         check(digest(b["beauty"]) == self.assets[e["case"]]["raw"], e["case"])
         return b
 
     def targets(self, e):
-        """Return targets for E13 dev using targets, digest."""
+        """Read the scoring targets only for a registered development case."""
         check(e in self.cases and e["split"] == DEV, "Dev targets")
         t = targets(e, DEV)
         check(
@@ -77,7 +80,7 @@ class Development:
 
     @lru_cache(maxsize=180)
     def first(self, index, seed):
-        """Return first for E13 dev using receipt.json, predictions.npz."""
+        """Recover the direct call and its provenance for a particular fit."""
         e = self.cases[index]
         tag = f"mixed-{seed}"
         d = ART / "development" / tag / e["case"]
@@ -88,7 +91,7 @@ class Development:
         return z, self.join(e, seed, "O", rec, d / "predictions.npz", h, digest(z))
 
     def join(self, e, seed, arm, rec, path, receipt, first):
-        """Return source, prediction, array, archive_sha256, receipt_sha256 and related fields for E13 dev."""
+        """Reconcile a cached prediction with the source ledger and receipt."""
         case = e["case"]
         direct = arm == "O"
         model = self.models[f"mixed-{seed}-spatial"]
@@ -151,7 +154,7 @@ class Development:
         )
 
     def cached(self, e, seed, block):
-        """Return cached for E13 dev using receipt.json, linear.npz."""
+        """Select the reusable penalty settings for this case, fit and block."""
         check(e in self.cases and e["split"] == DEV and seed in SEEDS, "Dev cache allowlist")
         tag = f"mixed-{seed}"
         result = {"O": self.first(self.cases.index(e), seed)}

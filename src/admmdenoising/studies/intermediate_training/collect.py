@@ -113,6 +113,8 @@ def replay_pair(tag, dev, h, stream):
             if i == 0:
                 cutoff = np.maximum(0.02, 0.5 * (t @ LUMA))
                 before, after = (raw - t) @ LUMA, (a - t) @ LUMA
+                # Multiplying by the sign lets one positive-threshold test check both too-bright
+                # and too-dark residuals.
                 for sign, f in (("pos", 1), ("neg", -1)):
                     hit = f * before > cutoff
                     changed = f * after > cutoff
@@ -157,7 +159,7 @@ def replay_pair(tag, dev, h, stream):
 
 
 def join(e, s, m, tag, source, path, checkpoint, model, archive, times):
-    """Return run, dataset, layout, method, model and related fields for E09 collect."""
+    """Link a score to its fit, checkpoint, prediction array and timing record."""
     old = tag == "frozen"
     dist, seed = ("frozen", "") if old else identity(tag)
     c, solver = m["conditioning"], m["solver"]
@@ -202,7 +204,7 @@ def join(e, s, m, tag, source, path, checkpoint, model, archive, times):
 
 
 def collect(dev, h):
-    """Gather completed records for E09 collect."""
+    """Combine verified trained and frozen results into case and trajectory tables."""
     rows, traces, scalars, frozen = [], [], [], []
     registry = read_json(REPORT / "model-registry.json")
     models = {m["id"]: m for m in registry["models"]}

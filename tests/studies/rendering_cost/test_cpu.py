@@ -34,14 +34,16 @@ from admmdenoising.studies.rendering_cost.cpu_plan import (
 
 
 class Contracts(unittest.TestCase):
+    """Check the CPU measurement schedule and cost analysis without timing hardware."""
+
     @classmethod
     def setUpClass(cls):
-        """Process setUpClass for test e07 CPU."""
+        """Load the method roster and registered CPU design once for the test class."""
         cls.methods = registry()
         cls.spec = read_json(DESIGN)
 
     def test_tiers(self):
-        """Check that tiers."""
+        """Verify control coverage, call counts and backend settings at every workload tier."""
         for idx, (n, controls) in enumerate(
             ((8, 1), (14, 2), (17, 3), (19, 4), (21, 5), (23, 5)), 1
         ):
@@ -62,7 +64,7 @@ class Contracts(unittest.TestCase):
         )
 
     def test_draws(self):
-        """Check that draws."""
+        """Keep independent draws disjoint while matching seeds across eligible methods."""
         plan = design_draws()
         self.assertEqual(plan, self.spec["draws"])
         values = [x for v in plan.values() for x in v]
@@ -85,7 +87,7 @@ class Contracts(unittest.TestCase):
         self.assertTrue(all(s["split"] == "audit-v2" for s in spec["recipes"].values()))
 
     def test_order(self):
-        """Check that order."""
+        """Check reproducible scheduling of the interleaved measurement blocks."""
         b = schedule(self.methods)
         self.assertEqual(b, self.spec["blocks"])
         self.assertEqual(len(b), 30)
@@ -99,14 +101,16 @@ class Contracts(unittest.TestCase):
             self.assertNotEqual(block["rounds"][0], block["rounds"][1])
 
     def test_tier_forecast(self):
-        """Check that tier forecast."""
+        """Reduce the selected workload as the remaining time shrinks."""
+        # Give every job unit cost to isolate the effect of the
+        # two time limits on the selected tier.
         costs = {p: {k: 1.0 for k in self.methods} for p in PARENTS}
         state = dict(
             free_gib=50.0, target_remaining_s=20000.0, stop_measurements_remaining_s=21000.0
         )
 
         def decision():
-            """Return decision for test e07 CPU."""
+            """Apply the unchanged cost model to the current synthetic clock state."""
             return choose(self.spec, costs, 0.1, self.spec["blocks"], state=state)["level"]
 
         self.assertEqual(decision(), 6)
@@ -120,7 +124,7 @@ class Contracts(unittest.TestCase):
         self.assertEqual(decision(), 0)
 
     def synthetic(self):
-        """Return methods, rows, first, timing for test e07 CPU."""
+        """Generate matched timing, quality and direct-control records for six methods."""
         keys = [
             "raw@8",
             "raw@16",
@@ -163,7 +167,7 @@ class Contracts(unittest.TestCase):
         return methods, rows, first, timing
 
     def test_equal_parent_and_budget(self):
-        """Check that equal parent and budget."""
+        """Give each parent equal weight when comparing time budgets."""
         methods, rows, first, timing = self.synthetic()
         d = summaries(rows, methods)
         self.assertAlmostEqual(d["mean", "ALL", "raw@16"]["total_s"], 0.21)
@@ -187,7 +191,7 @@ class Contracts(unittest.TestCase):
         self.assertIsNone(unstable["estimated_extra_spp"])
 
     def test_paired_and_missing(self):
-        """Check that paired and missing."""
+        """Check case pairing and the treatment of unavailable alternatives."""
         methods, rows, first, _ = self.synthetic()
         records, groups, effects = pair_tables(rows, first, methods)
         effect = next(e for e in effects if e["contrast"] == "weight" and e["metric"] == "q")

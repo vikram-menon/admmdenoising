@@ -64,7 +64,9 @@ def predict(bundle, methods, models, oidn, *, prefix_check=False):
                 if solver == "product":
 
                     def product():
-                        """Return product for E05 engine using penalty_map, _scaled_score."""
+                        """Scale dominance by the relative one-call residual."""
+                        # Normalize by local RGB magnitude with a floor so a dark pixel cannot
+                        # create an unbounded relative change.
                         g = np.sqrt(rgb2(y, d)) / np.maximum(
                             np.sqrt(np.square(y, dtype=float).mean(-1)), 0.01
                         )
@@ -84,7 +86,7 @@ def predict(bundle, methods, models, oidn, *, prefix_check=False):
                 whash = digest(w) if w is not None else None
 
                 def outputs():
-                    """Yield outputs for E05 engine using forward, timed."""
+                    """Yield predictions and the cumulative cost at each requested step."""
                     if model == "none":
                         yield 0, x, [], 0.0
                     elif solver == "single" or solver in caps or solver == "blend":

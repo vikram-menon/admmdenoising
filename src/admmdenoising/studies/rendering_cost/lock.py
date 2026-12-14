@@ -27,7 +27,7 @@ from .plan import (
 
 
 def pilot_check():
-    """Return pilot, spec for E07 lock."""
+    """Verify the pilot measurements against the planned device and session."""
     receipt = read_json(OUT / "pilot-receipt.json")
     path = ART / "exports" / receipt["file"]
     require(path, receipt["sha256"])
@@ -77,7 +77,7 @@ def pilot_check():
 
 
 def project(pilot, spec):
-    """Return block_seconds, per_run, warm_and_measured_s, bm3d_s, volume_s and related fields for E07 lock."""
+    """Estimate scheduled runtime and resource use from the pilot costs."""
     cost = {}
     vols = {k: x["timing"]["total_s"] for k, x in pilot["volume"].items()}
     duration = {}
@@ -85,6 +85,8 @@ def project(pilot, spec):
         t = [p[str(m["spp"])]["cost"][k] for p in pilot["historical"].values()]
         s = float(np.mean([v["total_s"] for v in t]))
         spp = m["spp"]
+        # Use direct volume timings where available. Estimate missing points from the corresponding
+        # acquisition path and measured surface cost.
         if k in vols:
             v = vols[k]
         elif m["mode"] == "stack":
@@ -119,7 +121,7 @@ def project(pilot, spec):
 
 
 def freeze():
-    """Process freeze for E07 lock using execution-plan.json, session.json."""
+    """Seal measurement settings and hardware before accepting any audit block."""
     pilot, spec = pilot_check()
     forecast = project(pilot, spec)
     print({k: v for k, v in forecast.items() if not isinstance(v, dict)}, checkpoint())

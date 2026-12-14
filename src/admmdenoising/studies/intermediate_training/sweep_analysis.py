@@ -41,7 +41,7 @@ class Tables:
     """Build each table by streaming complete contrasts. Publish deterministic output on success."""
 
     def __init__(self, dest):
-        """Initialize Tables with dest."""
+        """Track open streams, row counts and digests by table name."""
         self.dest = dest
         self.stack = ExitStack()
         self.writers = {}
@@ -49,12 +49,12 @@ class Tables:
         self.rows = Counter()
 
     def __enter__(self):
-        """Acquire the Tables resources for this context."""
+        """Prepare the destination before opening any output streams."""
         self.dest.mkdir(parents=True, exist_ok=True)
         return self
 
     def add(self, label, records):
-        """Append an entry for E09s analysis."""
+        """Open a table on its first row and append records in that column order."""
         for row in records:
             if label not in self.writers:
                 f = self.stack.enter_context((self.dest / (label + ".tmp")).open("wb"))
@@ -72,7 +72,7 @@ class Tables:
             self.rows[label] += 1
 
     def __exit__(self, exc, val, tb):
-        """Release the Tables resources even if processing failed."""
+        """Close all streams and publish completed tables only on success."""
         self.stack.close()
         if exc:
             return False
@@ -88,7 +88,7 @@ class Tables:
 
 
 def full_held(rows):
-    """Yield full held for E09s analysis using compare."""
+    """Compare full-data and leave-one-scene-out estimates and flag reversals."""
     by_name = {r["contrast"]: r for r in rows}
     for k, r in by_name.items():
         if not k.startswith("held-"):
@@ -141,7 +141,7 @@ def gate(grid, choices, dest):
 
 
 def analyze(grid, dest, subset=None):
-    """Summarize the recorded observations for E09s analysis."""
+    """Stream the requested contrasts and record coverage and computation costs."""
     cpu, start = time.process_time(), time.perf_counter()
     choices, fits = grid.fit()
     refits, other = {}, []
@@ -221,7 +221,7 @@ def analyze(grid, dest, subset=None):
 
 
 def main(mode):
-    """Run the E09s analysis workflow from the command line."""
+    """Check available blocks and run the corresponding analysis plan."""
     start = time.perf_counter()
     check(mode in ("history", "sweep", "placement", "gate", "preview"), mode)
     shuffle = mode == "placement"
@@ -259,6 +259,7 @@ def main(mode):
     )
     if not (dest / "plan.json").exists():
         immutable(dest / "plan.json", dict(command=sys.orig_argv, policy=policy, **clock()))
+    # A resumed analysis must use the same centers and selection rules as its earlier exports.
     check(read_json(dest / "plan.json")["policy"] == policy, "Analysis inputs changed")
     grid = Grid(centers, shuffle)
     if mode == "gate":

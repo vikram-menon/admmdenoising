@@ -19,7 +19,7 @@ from .plan import (
 
 
 def corrected_draws(original):
-    """Return corrected draws for E07 relock using deepcopy."""
+    """Replace high-budget native seed lists while preserving every other draw."""
     from copy import deepcopy
 
     draws = deepcopy(original)
@@ -28,6 +28,8 @@ def corrected_draws(original):
         for spp in (64, 128, 256):
             for r in C["repeats"]:
                 row = draws[pid][f"{spp}-{r}"]
+                # Each native render contributes 32 samples. Longer acquisitions need multiple
+                # distinct seeds to avoid repeating the same rays.
                 n = spp // 32
                 row["native"] = list(range(next_seed, next_seed + n))
                 next_seed += n
@@ -38,7 +40,7 @@ def corrected_draws(original):
 
 
 def correct():
-    """Process correct for E07 relock using execution-plan.json, execution-plan-sha256.json."""
+    """Record the sampling correction and its predecessor before scoring starts."""
     lock = OUT / "execution-plan.json"
     key = OUT / "execution-plan-sha256.json"
     old = OUT / "attempts"

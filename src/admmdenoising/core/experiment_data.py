@@ -42,6 +42,8 @@ def save_images(path, **images):
 
 @dataclass(frozen=True)
 class RenderCase:
+    """Pair one noisy render with the independent references for its layout."""
+
     layout: str
     family: str
     spp: int
@@ -93,6 +95,7 @@ def cases(root, split):
             for r in records
             if r["identity"]["kind"] == "input"
         }
+        # Missing repeats would give some scenes less influence in the paired averages.
         if set(references) != {1, 2} or set(inputs) != {(s, r) for s in (8, 32) for r in (1, 2, 3)}:
             raise ValueError(f"Incomplete layout: {path}")
         for (spp, repeat), record in sorted(inputs.items()):

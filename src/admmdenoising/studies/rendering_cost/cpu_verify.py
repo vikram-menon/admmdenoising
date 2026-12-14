@@ -65,24 +65,24 @@ def rows(name):
 
 
 def same(a, b, atol=2.0e-11):
-    """Process same for E07 CPU verify."""
+    """Compare recomputed numeric fields within absolute and relative tolerances."""
     if not math.isclose(float(a), float(b), abs_tol=atol, rel_tol=1.0e-10):
         raise AssertionError((a, b))
 
 
 def yes(value):
-    """Return yes for E07 CPU verify."""
+    """Decode the CSV representation of a Boolean flag."""
     assert value in ("True", "False"), value
     return value == "True"
 
 
 def image_hash(array):
-    """Return image hash for E07 CPU verify."""
+    """Hash image bytes in row-major order for comparison with worker receipts."""
     return hashlib.sha256(array.tobytes(order="C")).hexdigest()
 
 
 def references(pid):
-    """Return references for E07 CPU verify using require, linear_y."""
+    """Rebuild target images and masks for eligible evaluation scenes."""
     assert pid in PARENTS and pid not in C["historical"]
     reference = []
     for i in (1, 2):
@@ -102,17 +102,17 @@ def references(pid):
 
 
 def linear_y(x):
-    """Return linear y for E07 CPU verify."""
+    """Independently convert linear RGB to luminance."""
     return np.einsum("ijk,k->ij", x, np.asarray([0.2126, 0.7152, 0.0722], dtype=np.float32))
 
 
 def rmse(x):
-    """Return rmse for E07 CPU verify."""
+    """Calculate RMS using a double-precision sum over all elements."""
     return float(np.sqrt((x * x).sum(dtype="d") / x.size))
 
 
 def score(arr, y, z, target, record):
-    """Compute evaluation metrics for E07 CPU verify."""
+    """Recompute quality fields from the retained arrays and scoring masks."""
     t, d, h = target
     err = arr[z] - t
     gray = linear_y(err)
@@ -127,23 +127,23 @@ def score(arr, y, z, target, record):
 
 
 def time_key(row):
-    """Return time key for E07 CPU verify."""
+    """Distinguish timing repetitions within a method and seed block."""
     return row["block"], row["key"], int(row["rep"])
 
 
 def case_key(row):
-    """Return case key for E07 CPU verify."""
+    """Identify a quality observation independently of timing repetitions."""
     return row["reference"], row["parent"], int(row["repeat"]), row.get("key", row.get("source"))
 
 
 def clear_load(gate):
-    """Process clear load for E07 CPU verify."""
+    """Require evidence of a quiet machine before the block started."""
     assert gate["clear"] and not gate["e09_pids"] and gate["processes"] >= 15
     assert gate["system_percent"] < 12.5 and gate["busiest_other_cores"] < 0.85
 
 
 def activity(meta, rec, count):
-    """Process activity for E07 CPU verify using clear_load, require."""
+    """Check clock boundaries and measured external CPU load."""
     clear_load(meta["precheck"])
     assert meta["begin"] == rec["started"] and meta["end"] == rec["ended"]
     assert meta["load"]["external_cores"] <= 1.65 and rec["load"] == meta["load"]
@@ -182,7 +182,7 @@ def activity(meta, rec, count):
 
 
 def records(h, plan):
-    """Return cases, first, duration, complete for E07 CPU verify."""
+    """Reconcile block archives, trial identities, retained pixels and method coverage."""
     design = verify_design()
     manifest = read_json(OUT / "coverage.json")
     assert h == manifest["execution_plan"]
@@ -199,6 +199,8 @@ def records(h, plan):
     first = {case_key(r): r for r in once}
     cases = {case_key(r): r for r in full}
     trials = {time_key(r): r for r in timed}
+    # Dictionary construction silently replaces duplicate keys. Compare lengths before relying on
+    # the indexes for coverage.
     assert (len(first), len(cases), len(trials)) == (len(once), len(full), len(timed))
     assert len(timed) == len(full)
     trace = rows("traces")
@@ -421,7 +423,7 @@ def records(h, plan):
 
 
 def verify_pilot_and_host(h, plan):
-    """Verify pilot and host for E07 CPU verify."""
+    """Validate host identity and reproduce the pilot compatibility checks."""
     pilot = read_json(OUT / "pilot.json")
     hw = read_json(OUT / "hardware.json")
     assert hw["torch_device"] == "cpu" and hw["torch_dtype"] == "torch.float32"
@@ -463,7 +465,7 @@ def verify_pilot_and_host(h, plan):
             avg = {name: sum(values) / 3 for name, values in legacy.items()}
 
             def tile(a):
-                """Return tile for E07 CPU verify."""
+                """Rebuild spatial averages directly from image patches."""
                 return np.asarray(
                     [
                         a[i : i + 16, j : j + 16].mean(axis=(0, 1))
@@ -530,7 +532,7 @@ def verify_pilot_and_host(h, plan):
 
 
 def check_aggregates(cases, complete):
-    """Check aggregates for E07 CPU verify."""
+    """Recompute scene and overall score reductions from accepted cases."""
     quality = rows("quality")
     summary = rows("summary")
     points = {(r["reference"], r["parent"], r["key"]): r for r in quality + summary}
@@ -559,12 +561,12 @@ weights = np.column_stack([(indices == j).sum(1) for j in range(10)]) / 10.0
 
 
 def interval(x):
-    """Estimate interval bounds for E07 CPU verify."""
+    """Take paired percentile limits using independently reconstructed scene weights."""
     return np.quantile(weights @ x, [0.025, 0.975])
 
 
 def check_paired(r, x, y, prefix=""):
-    """Check paired for E07 CPU verify."""
+    """Check paired means, differences, interval limits and direction counts."""
     x = np.asarray(x)
     y = np.asarray(y)
     delta = x - y
@@ -593,7 +595,7 @@ def check_paired(r, x, y, prefix=""):
 
 
 def check_effects(cases, first):
-    """Return contrasts, rows, intervals for E07 CPU verify."""
+    """Match the published contrast ledger to the original cases and first calls."""
     raw = rows("paired")
     assert len(raw) == len(
         {
@@ -652,7 +654,7 @@ def check_effects(cases, first):
 
 
 def check_frontiers(points, complete):
-    """Return budgets, budget_intervals, equivalents for E07 CPU verify."""
+    """Rebuild efficient sets and budget comparisons from observed time and error."""
     groups = defaultdict(list)
     for (ref, p, k), x in points.items():
         groups[ref, p].append(x)
@@ -746,7 +748,7 @@ def check_frontiers(points, complete):
 
 
 def check_breaks(points, duration):
-    """Check breaks for E07 CPU verify."""
+    """Verify the break-even sample calculation against recorded render durations."""
     breaks = rows("break-even")
     for r in breaks:
         p, k = r["parent"], r["key"]
@@ -778,7 +780,7 @@ def check_breaks(points, duration):
 
 
 def main():
-    """Run the E07 CPU verify workflow from the command line."""
+    """Require agreement across the plan, pilot, replay and analysis before sign-off."""
     h, plan = locked()
     n, cases, first, duration, complete = records(h, plan)
     report = dict(lock=h, checked=n, complete=complete)

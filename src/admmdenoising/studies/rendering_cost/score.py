@@ -43,7 +43,7 @@ INTERVALS = (
 
 
 def audit_file(pid, spp, repeat):
-    """Return audit file for E07 score using filename, require."""
+    """Restrict file lookup to the authorized audit parents and sample streams."""
     if pid not in C["parents"] or C["split"] != "audit-v2":
         raise ValueError("Outside the ten-scene E07 scope")
     entry = inventory()[pid]
@@ -56,16 +56,16 @@ def audit_file(pid, spp, repeat):
 
 @lru_cache(None)
 def inventory():
-    """Return inventory for E07 score using run.json."""
+    """Read the recorded input identities for local scoring."""
     return read_json(OUT / "run.json")["inputs"]
 
 
 @lru_cache(2)
 def references(pid):
-    """Return references for E07 score using lru_cache, audit_file."""
+    """Build independent targets and a mean target from verified references."""
 
     def load(i):
-        """Load the requested data for E07 score."""
+        """Check and read one high-sample reference for the current scene."""
         path = audit_file(pid, 0, i)
         with np.load(path, allow_pickle=False) as f:
             x = f["beauty"].astype(float)
@@ -78,13 +78,13 @@ def references(pid):
 
 
 def target(t):
-    """Return target for E07 score."""
+    """Compute the dim and highlight masks for this scoring target."""
     light = t @ LUMA
     return t, light <= np.quantile(light, 0.25), light >= np.quantile(light, 0.99)
 
 
 def metrics(y, z, ref):
-    """Return rgb_rmse, raw_rgb_rmse, q, zero_denominator, dim_rmse and related fields for E07 score."""
+    """Measure linear reconstruction error and regional quality against fixed masks."""
     t, lo, hi = ref
     delta = z - t
     err = delta @ LUMA
@@ -106,7 +106,7 @@ def metrics(y, z, ref):
 
 
 def block_values(block, plan, spec):
-    """Return quality, first, traces, timings, replay and related fields for E07 score."""
+    """Verify a returned block before joining its retained pixels with local references."""
     name = block["id"]
     pid = block["parent"]
     receipt = read_json(RECEIPTS / (name + ".json"))
@@ -275,7 +275,9 @@ def block_values(block, plan, spec):
 
 
 def cache(path, block, plan, spec):
-    """Return cache for E07 score using execution-plan.json."""
+    """Reuse a scored block only when its input fingerprints still agree."""
+    # The score depends on the implementation as well as the archive. A valid result checksum alone
+    # cannot establish that it belongs to this run.
     fingerprint = {
         f: sha256(source_file(f))
         for f in ("e07_score.py", "e07_blocks.py", "e05_metrics.py", "weights.py")
@@ -298,7 +300,7 @@ def cache(path, block, plan, spec):
 
 
 def collect(publish=False):
-    """Gather completed records for E07 score."""
+    """Combine completed blocks and optionally publish the full measurement tables."""
     _, plan, spec = check_plan()
     completed = []
     combined = defaultdict(list)

@@ -29,7 +29,7 @@ from .scenes import PLANS, build, recipe
 
 
 def external(name, asset):
-    """Return parts, asset_sha256, source, attribution, scale and related fields for E05 plan."""
+    """Verify an external scene asset and prepare its geometry for rendering."""
     import trimesh
 
     src = ROOT / "assets" / (name + ".glb")
@@ -96,12 +96,14 @@ def external(name, asset):
 
 
 def allocate(recipes, cfg):
-    """Return items, cursor for E05 plan."""
+    """Allocate disjoint input and reference seed ranges in reproducible split order."""
     cursor = cfg["seed_start"]
     items = sorted(recipes, key=lambda w: (w["split"], w["parent"], w["id"]))
     for r in items:
         slots = {}
         for spp, rep in INPUTS + [(0, 1), (0, 2)]:
+            # Reserve all 256 reference batches in advance so extending one scene cannot move
+            # another scene's seeds.
             count = spp or 256
             slots[filename(spp, rep)] = [cursor, count]
             cursor += count
@@ -113,7 +115,7 @@ def allocate(recipes, cfg):
 
 def geometry(scene, parts=()):
     # Camera, material and radiance are deliberately absent. PLY hashes identify assemblies.
-    """Return geometry for E05 plan using canonical."""
+    """Fingerprint geometry and mesh contents independently of the rendered colors."""
     descriptors = []
     for ob in scene.values():
         if not isinstance(ob, dict) or ob.get("type") not in ("cube", "rectangle", "sphere", "ply"):
@@ -130,7 +132,7 @@ def geometry(scene, parts=()):
 
 
 def plan():
-    """Return version, config, config_sha256, code, parents and related fields for E05 plan."""
+    """Construct the scene split and check it against earlier layouts."""
     import mitsuba as mi
     import trimesh
 
@@ -196,7 +198,7 @@ def plan():
 
 
 def main():
-    """Run the E05 plan workflow from the command line."""
+    """Write the validated split, sampling plan and supporting audit evidence."""
     assert __debug__
     if shutil.disk_usage(".").free < 12 * 2**30:
         raise ValueError("Insufficient disk space for renders")

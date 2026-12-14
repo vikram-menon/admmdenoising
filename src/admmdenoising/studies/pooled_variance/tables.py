@@ -10,7 +10,7 @@ from .data import REPORT, read_json, sha256, write_json
 
 
 def checksum(stream):
-    """Return checksum for E05 tables."""
+    """Digest a table stream incrementally to avoid loading it into memory."""
     h = hashlib.sha256()
     while chunk := stream.read(1024**2):
         h.update(chunk)
@@ -18,7 +18,7 @@ def checksum(stream):
 
 
 def pack():
-    """Process pack for E05 tables using coverage.json, compressed.json."""
+    """Compress large report tables while preserving the original CSV digests."""
     coverage = read_json(REPORT / "coverage.json")
     registry = {}
     for name, digest in coverage["hashes"].items():
@@ -33,6 +33,8 @@ def pack():
                 filename="", mode="wb", fileobj=output, mtime=0, compresslevel=6
             ) as compressed:
                 shutil.copyfileobj(src, compressed, length=1024**2)
+        # Verify the bytes after decompression against the
+        # original CSV before publishing the compressed copy.
         with gzip.open(tmp, "rb") as f:
             assert checksum(f) == digest
         tmp.replace(dest)
@@ -58,7 +60,7 @@ def pack():
 
 
 def restore():
-    """Process restore for E05 tables using coverage.json, compressed.json."""
+    """Recover each indexed CSV and check its uncompressed bytes against the ledger."""
     coverage = read_json(REPORT / "coverage.json")
     for name, item in read_json(REPORT / "compressed.json").items():
         assert name == Path(name).name and name.endswith(".csv")

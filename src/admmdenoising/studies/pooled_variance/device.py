@@ -14,19 +14,21 @@ from admmdenoising.studies.pilot_checkpoints.run import load_assets, require_has
 
 def dxgi_names():
     # IDXGIFactory1::EnumAdapters1, IDXGIAdapter1::GetDesc1, IUnknown::Release.
-    """Return dxgi names for E05 device using OSError."""
+    """Enumerate DXGI adapter names in the order used by DirectML."""
     factory = ct.c_void_p()
     guid = uuid.UUID("770aae78-f26f-4dba-a829-253c83d1b387").bytes_le
     if ct.windll.dxgi.CreateDXGIFactory1(ct.c_char_p(guid), ct.byref(factory)):
         raise OSError("CreateDXGIFactory1 failed")
 
     def call(obj, index, *argtypes):
-        """Return call for E05 device."""
+        """Bind a COM virtual-table slot with the required argument types."""
         vt = ct.cast(obj, ct.POINTER(ct.POINTER(ct.c_void_p))).contents
         return ct.WINFUNCTYPE(ct.c_long, ct.c_void_p, *argtypes)(vt[index])
 
     names = []
     try:
+        # Keep the enumeration order because DirectML identifies an adapter by index even when the
+        # experiment records it by name.
         for i in range(32):
             adapter = ct.c_void_p()
             hr = call(factory, 12, ct.c_uint, ct.c_void_p)(factory, i, ct.byref(adapter))
@@ -47,7 +49,7 @@ def dxgi_names():
 
 
 def device(name):
-    """Return dxgi, adapter, driver, name for E05 device."""
+    """Resolve the requested adapter name to its index and driver metadata."""
     names = dxgi_names()
     assert names.count(name) == 1, names
     result = subprocess.check_output(
@@ -63,7 +65,7 @@ def device(name):
 
 
 def backend(cfg):
-    """Return models, setup for E05 device."""
+    """Check the selected GPU, runtime and graph files before initializing inference."""
     import torch
 
     gpu = device(cfg["adapter"])

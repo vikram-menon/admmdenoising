@@ -8,7 +8,7 @@ from .verify import read
 
 
 def digest():
-    """Compute a content fingerprint for E06 digest."""
+    """Extract concise comparison tables from the full transfer results."""
     lock = verify_lock()
     registry = read_json(REPORT / "method-registry.json")
     ids = registry["aliases"]
@@ -28,7 +28,7 @@ def digest():
                         continue
 
                     def row(key):
-                        """Return row for E06 digest."""
+                        """Look up the current split, sample budget and contrast together."""
                         return rows[split, spp, name + key]
 
                     out = dict(
@@ -142,6 +142,8 @@ def digest():
     for r in read(REPORT / "per-case.csv.gz"):
         if r["reference"] == "mean" and r["method"] in tags:
             results[r["split"], r["spp"], tags[r["method"]]].append(r)
+            # The zero key pools both sample counts for reporting. Keep the same rows in the
+            # separate budget summaries above.
             results[r["split"], "0", tags[r["method"]]].append(r)
     out = []
     for (split, spp, alias), vals in sorted(results.items()):

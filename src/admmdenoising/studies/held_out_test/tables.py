@@ -31,44 +31,44 @@ SHORT = dict(
 
 
 def num(v, n=5):
-    """Return num for E10 tables."""
+    """Format a measurement without converting missing values to zero."""
     if v == "" or v is None:
         return "—"
     return f"{float(v):.{n}f}".replace("-", "−")
 
 
 def delta(r, n=5):
-    """Return delta for E10 tables."""
+    """Show the signed difference and its scene interval."""
     return f"{num(r['delta'], n)} [{num(r['lower'], n)}, {num(r['upper'], n)}]"
 
 
 def gain(r):
-    """Return gain for E10 tables."""
+    """Show percentage gain and its interval on the same scale."""
     return f"{num(r['gain_pct'], 2)} [{num(r['gain_lower'], 2)}, {num(r['gain_upper'], 2)}]"
 
 
 def triple(r):
-    """Return triple for E10 tables."""
+    """List wins, ties and losses in a consistent order."""
     return "/".join(r[k] for k in ("wins", "ties", "losses"))
 
 
 def pair(r, n=5):
-    """Return pair for E10 tables."""
+    """Place candidate and baseline means side by side."""
     return f"{num(r['candidate_mean'], n)} / {num(r['baseline_mean'], n)}"
 
 
 def pstring(v):
-    """Return pstring for E10 tables."""
+    """Keep small p-values visible with significant-digit formatting."""
     return f"{float(v):.6g}" if v else "—"
 
 
 def count(v):
-    """Return count for E10 tables."""
+    """Group thousands and retain fractional counts averaged over fits."""
     return f"{float(v):,.1f}".removesuffix(".0")
 
 
 def markdown(file, lines):
-    """Process markdown for E10 tables."""
+    """Normalize the final newline before writing the Markdown table."""
     text = "\n".join(lines).strip() + "\n"
     if file.exists():
         assert file.read_text(encoding="utf8") == text, file
@@ -79,7 +79,9 @@ def markdown(file, lines):
 
 
 def tables(out, title):
-    """Process tables for E10 tables using TABLES.md, selection.json."""
+    """Build quality and regional tables from full-precision comparison rows."""
+    # Index both metrics with the same fit, target and sample budget to avoid mixing different sets
+    # of observations in one row.
     ix = {
         (r["contrast"], r["training_seed"], r["reference"], r["spp"], r["metric"]): r
         for r in rows(out / "effects.csv")
@@ -89,7 +91,7 @@ def tables(out, title):
     keys = read(out / "analysis.json")["contrasts"]
 
     def values(k, seed="all", ref="mean", spp="both"):
-        """Return values for E10 tables."""
+        """Retrieve normalized and absolute error for the same comparison."""
         return [ix[k, str(seed), ref, spp, n] for n in ("q", "rgb_rmse")]
 
     lines = [
@@ -241,7 +243,7 @@ def tables(out, title):
             v = regions[g, ref]
 
             def sign(k):
-                """Return sign for E10 tables using count."""
+                """Show output, persistent and newly introduced flags with their excess."""
                 return (
                     " / ".join(count(v[x + "_" + k]) for x in ("output", "persistent", "new"))
                     + " | "
@@ -272,7 +274,7 @@ def tables(out, title):
 
 
 def replay(out, title):
-    """Recompute the recorded comparisons for E10 tables."""
+    """Present replay timings, individual trials and budget checks."""
     t = out / "timing"
     info = read(t / "verification.json")
     summary = [r for r in rows(t / "summary.csv") if r["reference"] == "mean"]
@@ -284,7 +286,7 @@ def replay(out, title):
     scenes = [v for v in rows(t / "scenes.csv") if v["reference"] == "mean"]
 
     def ms(x):
-        """Return ms for E10 tables."""
+        """Convert recorded seconds to milliseconds for display."""
         return num(1000 * float(x), 2)
 
     lines = [
@@ -341,7 +343,7 @@ def replay(out, title):
     ]
 
     def seq(v, k):
-        """Return seq for E10 tables."""
+        """Show all three repetition times in acquisition order."""
         return " / ".join(ms(v[k + "_rep" + str(j)]) for j in (1, 2, 3))
 
     for v in rows(t / "drift.csv"):
@@ -371,7 +373,7 @@ def replay(out, title):
         by = {v["key"]: v for v in scenes if v["parent"] == p}
 
         def entry(v):
-            """Return entry for E10 tables."""
+            """Pair a total-time difference with its budget status."""
             status = ("T" if int(v["time_miss"]) else "") + ("E" if int(v["error_miss"]) else "")
             return ms(v["delta_total_s"]) + " " + (status or "–")
 

@@ -38,7 +38,7 @@ from .store import process, read_case
 
 
 def source():
-    """Return source for E06 using sha256."""
+    """Identify the local source files used to reproduce a stage."""
     folder = Path(__file__).parent
     return {
         p.name: sha256(p)
@@ -53,7 +53,7 @@ def source():
 
 
 def compute(state, args):
-    """Process compute for E06 using failure.json."""
+    """Execute one planned observation and return its key and receipt digest."""
     model, stage, methods, e, h = args
     try:
         return e["case"], process(state, model, stage, methods, e, h)
@@ -66,13 +66,13 @@ def compute(state, args):
 
 
 def bm_case(args):
-    """Process bm case for E06 using backend, compute."""
+    """Run one BM3D job with worker-local backend state."""
     with backend("bm3d") as (state, _):
         return compute(state, args)
 
 
 def run_stage(m, stage, methods, state, workers=1):
-    """Run stage for E06."""
+    """Resume a stage by validating its plan and collecting per-case receipts."""
     folder = REPORT / "stages"
     label = f"{m}-{stage}"
     reporting = folder / (label + ".json")
@@ -104,7 +104,7 @@ def run_stage(m, stage, methods, state, workers=1):
     print(now(), label, "start", len(args), len(methods), "workers", workers, flush=True)
 
     def receive(results):
-        """Process receive for E06."""
+        """Associate each completed worker result with its observation."""
         for case, digest in results:
             records[case] = digest
             if len(records) % 5 == 0 or len(records) == 1:
@@ -132,7 +132,7 @@ def run_stage(m, stage, methods, state, workers=1):
 
 
 def summarize(m, stage):
-    """Aggregate the measurements for E06."""
+    """Require full development coverage before ranking a stage's settings."""
     root = REPORT / "stages"
     log = read_json(root / f"{m}-{stage}.json")
     plan = root / f"{m}-{stage}-plan.json"
@@ -152,6 +152,8 @@ def summarize(m, stage):
         for e, r in pairs:
             assert r["status"] == "ok"
             by[e["parent"]][e["spp"]].append(r["scores"]["mean"]["q"])
+        # Require both budgets and all three repeats per scene. A row count alone cannot detect a
+        # missing repeat replaced by another scene's result.
         assert len(by) == 10 and all(
             sorted(v) == [8, 32] and all(len(a) == 3 for a in v.values()) for v in by.values()
         )
@@ -178,7 +180,7 @@ def summarize(m, stage):
 
 
 def development(m, state, n):
-    """Process development for E06 using -sigma.json, -extend.json."""
+    """Calibrate direct noise levels before searching and extending the penalty grid."""
     direct = run_stage(m, "direct", [single(m, s) for s in CFG["sigma_255"][m]], state, n)
     pick = rank(direct)
     immutable(REPORT / "stages" / (m + "-sigma.json"), pick)
@@ -202,7 +204,7 @@ def development(m, state, n):
 
 
 def main():
-    """Run the E06 workflow from the command line."""
+    """Run the requested model stage after checking inherited files and audit eligibility."""
     p = argparse.ArgumentParser()
     p.add_argument("stage", choices=["dev", "matched", "locked"])
     p.add_argument("models", nargs="+", choices=[*LOCAL, "none"])

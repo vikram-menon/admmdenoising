@@ -21,12 +21,12 @@ from admmdenoising.core.weights import LUMA, _pool, _scaled_score, penalty_map, 
 
 
 def utc():
-    """Timestamp a timing record in UTC."""
+    """Timestamp worker progress in UTC."""
     return datetime.now(timezone.utc).isoformat()
 
 
 def digest(x):
-    """Compute a content fingerprint for E07 worker."""
+    """Fingerprint contiguous array contents for comparison on the scoring host."""
     return hashlib.sha256(np.ascontiguousarray(x).view(np.uint8)).hexdigest()
 
 
@@ -47,7 +47,7 @@ def sync():
 
 
 def monitor():
-    """Return utc, rss_peak_kib, torch_peak_bytes, gpu, free_bytes for E07 worker."""
+    """Sample GPU activity and resource usage during measurement."""
     import resource
 
     v = sh(
@@ -65,7 +65,7 @@ def monitor():
 
 
 def setup(models):
-    """Return cold, python, platform, versions, gpu and related fields for E07 worker."""
+    """Validate the CUDA environment and initialize the requested backends."""
     global torch, mi, dr, CFG, PLAN, TOL, LIB, DEV, NET, TRANSFORM
     tick = clock()
     import drjit as dr
@@ -158,7 +158,7 @@ def setup(models):
 
 
 def scene(pid, guides):
-    """Return scene for E07 worker using scene_dict, build."""
+    """Build a permitted pilot or audit scene with optional guide channels."""
     from admmdenoising.rendering.scenes import scene_dict
     from admmdenoising.studies.pooled_variance.scenes import build
 
@@ -193,7 +193,7 @@ def scene(pid, guides):
 
 
 def camera_for(pid):
-    """Return camera for for E07 worker."""
+    """Look up the camera associated with the selected render recipe."""
     if pid in PLAN["pilot"]:
         return [
             [0.43 * 0.4, 1.43 + 0.32 * 0.3, -2.8],
@@ -206,7 +206,7 @@ class Stats:
     """FP64 streaming RGB/AOV means and luminance moments, using only requested statistics."""
 
     def __init__(self, fire, pool):
-        """Initialize Stats with fire, pool."""
+        """Allocate running statistics only for the requested weight estimators."""
         self.fire = fire
         self.pool = pool
         self.n = 0
@@ -216,7 +216,7 @@ class Stats:
         self.maximum = 0.0
 
     def add(self, a):
-        """Append an entry for E07 worker."""
+        """Update channel sums, peak luminance and the optional centered second moment."""
         if self.n == 0:
             self.total = a.astype(float)
         else:
@@ -226,6 +226,8 @@ class Stats:
             lum = a[..., :3] @ LUMA
             self.maximum = np.maximum(self.maximum, lum)
             if self.pool and self.n > 1:
+                # Update the centered sum of squares from the previous mean before adding this ray
+                # to the luminance sum. This avoids retaining the sample stack.
                 delta = lum - self.sum_lum / (self.n - 1)
                 self.m2 += delta * delta * ((self.n - 1) / self.n)
             if self.n == 1:
@@ -241,6 +243,8 @@ class Stats:
         score = self.maximum / np.maximum(self.sum_lum, 0.01 * self.n) - 1 / self.n
         out = {"firefly": _scaled_score(np.maximum(score, 0))}
         if self.pool:
+            # The first divisor gives the unbiased ray variance. The
+            # second converts it to variance of the pixel mean.
             var = self.m2 / (self.n - 1) / self.n
             pooled = _pool(var, b["normal"], b["depth"], b["albedo"])
             out["pooled"] = _scaled_score(np.sqrt(pooled) / np.maximum(mean, 0.01))
@@ -319,7 +323,7 @@ def weights(m, maps):
 
 
 def adapter(stack, b, model, c):
-    """Return denoise, outputs for E07 worker."""
+    """Bind a backend to this observation and retain encoded outputs for later checks."""
     from admmdenoising.models.ffdnet import sigma_tensor
 
     if model == "oidn":
@@ -333,7 +337,7 @@ def adapter(stack, b, model, c):
         from admmdenoising.studies.denoiser_transfer.bm3d import color
 
         def denoise(x):
-            """Apply the configured denoiser for E07 worker."""
+            """Run color BM3D in the compressed domain and return linear RGB."""
             z = color(TRANSFORM.encode(torch.from_numpy(x)).numpy(), c)
             v = torch.as_tensor(z, dtype=torch.float32)
             outputs.append(v)
@@ -343,7 +347,7 @@ def adapter(stack, b, model, c):
         sigma = sigma_tensor(c, "cuda")
 
         def denoise(x):
-            """Apply the configured denoiser for E07 worker."""
+            """Prepare channel-first CUDA tensors and decode the model output to host RGB."""
             v = torch.from_numpy(x).cuda().permute(2, 0, 1)[None]
             z = TRANSFORM.encode(v)
             if model == "drunet":
@@ -366,6 +370,8 @@ def solve(y, w, m, call):
     if a is not None:
         denom = 1 + a
     for i in range(m["step"]):
+        # Use the raw array for the exact first call so floating-point cancellation cannot perturb
+        # comparisons with the direct baseline.
         nx = y if i == 0 else (y + a * (z - u)) / denom
         v = y if i == 0 else nx + u
         if m["solver"] == "scalar" and m["rho"] == 1:
@@ -384,7 +390,7 @@ def solve(y, w, m, call):
 
 
 def diagnostics(history, w, outputs):
-    """Return diagnostics for E07 worker."""
+    """Reduce saved solver states to residuals and check the unit-penalty invariant."""
     rows = []
     for i, (x, z, u, nx, nz, nu, v, cost, check) in enumerate(history):
         assert np.isfinite(v).all() and np.isfinite(nz).all() and np.isfinite(nu).all()
@@ -415,7 +421,7 @@ def diagnostics(history, w, outputs):
 
 
 def infer(b, maps, m):
-    """Run the selected solver and retain intermediate states for diagnostics."""
+    """Separate map and adapter setup from the denoiser trajectory."""
     t = clock()
     c, w = weights(m, maps)
     t1 = clock()
@@ -476,7 +482,7 @@ def measure(sc, cam, m, draws):
 
 
 def save(name, data, images):
-    """Write the requested output for E07 worker."""
+    """Stage measurement metadata and retained arrays in a single compressed bundle."""
     p = Path(name + ".npz")
     temp = Path(name + ".pending.npz")
     meta = json.dumps(data, allow_nan=False, separators=(",", ":"))
@@ -488,12 +494,12 @@ def save(name, data, images):
 
 
 def progress(**kwargs):
-    """Process progress for E07 worker using progress.json."""
+    """Publish a timestamped status record for the local controller."""
     write_json(Path("progress.json"), dict(utc=utc(), **kwargs))
 
 
 def pilot():
-    """Run the small validation pass for E07 worker."""
+    """Check device parity and gather costs before freezing the full workload."""
     hw = setup({m["model"] for m in read_json(Path("design.json"))["methods"].values()})
     data = {"hardware": hw, "adapter": {}, "historical": {}, "volume": {}, "utc": utc()}
     images = {}
@@ -629,7 +635,7 @@ def benchmark(block, lock, hw):
     methods = {k: PLAN["methods"][k] for k, _, _ in block["jobs"]}
 
     def guided(m):
-        """Return guided for E07 worker."""
+        """Decide whether this acquisition must render auxiliary channels."""
         return m["guides"] or m["model"] in lock["use_aov_for_model"]
 
     scenes = {g: scene(pid, g) for g in sorted(set(map(guided, methods.values())))}
@@ -641,7 +647,7 @@ def benchmark(block, lock, hw):
     records = []
 
     def bench(k, r):
-        """Return bench for E07 worker using measure, TimeoutError."""
+        """Measure the scheduled method and repetition within the allowed time window."""
         if time.time() >= lock["work_end_epoch"]:
             raise TimeoutError("Stop for E07 closeout")
         m = methods[k]

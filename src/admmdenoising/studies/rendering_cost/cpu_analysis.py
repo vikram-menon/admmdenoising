@@ -52,7 +52,7 @@ TIE = C["tie"]
 
 
 def write(name, rows, base=OUT):
-    """Write the output record for E07 CPU analysis."""
+    """Write a named analysis table when measurements are available."""
     if rows:
         # DictWriter takes a single fixed column list, including where a measure is unavailable.
         keys = list(dict.fromkeys(k for r in rows for k in r))
@@ -60,17 +60,17 @@ def write(name, rows, base=OUT):
 
 
 def mdn(a):
-    """Return mdn for E07 CPU analysis."""
+    """Reduce repeated timings to a scalar median."""
     return float(np.median(a))
 
 
 def avg(a):
-    """Return avg for E07 CPU analysis."""
+    """Return the arithmetic mean of the supplied measurements."""
     return float(np.mean(a))
 
 
 def level_coverage(plan, all_rows, h):
-    """Return level coverage for E07 CPU analysis using pilot.json, load-audit.json."""
+    """Reconcile planned workload tiers with completed blocks, interruptions and load checks."""
     spec = read_json(DESIGN)
     times = all_rows["timings"]
     keys = set((r["key"], r["parent"], r["repeat"], r["rep"]) for r in times)
@@ -112,7 +112,7 @@ def level_coverage(plan, all_rows, h):
     )
 
     def counts(role):
-        """Return possible_settings, complete_settings, planned, attempted_settings, timed and related fields for E07 CPU analysis."""
+        """Summarize available measurements for one scheduled role."""
         selected = [r for r in coverage if r["role"] == role]
         n = sum(r["timed"] for r in selected)
         return dict(
@@ -131,7 +131,7 @@ def level_coverage(plan, all_rows, h):
     }
 
     def lines(path):
-        """Return lines for E07 CPU analysis."""
+        """Count recorded events, allowing a missing log for an unused stage."""
         return len(path.read_bytes().splitlines()) if path.exists() else 0
 
     retry = []
@@ -228,7 +228,7 @@ def level_coverage(plan, all_rows, h):
 
 
 def summaries(rows, methods):
-    """Return summaries for E07 CPU analysis using product, draws."""
+    """Combine repeats by scene before comparing methods across the full scene set."""
     grouped = defaultdict(list)
     for x in rows:
         grouped[x["reference"], x["parent"], x["key"]].append(x)
@@ -245,6 +245,8 @@ def summaries(rows, methods):
             **meta,
             parents=1,
             observations=3,
+            # Average errors across independent renders. Use median times to limit the influence of
+            # an unusually slow trial on a scene.
             **{v: avg([x[v] for x in cases]) for v in SCORES},
             **{v: mdn([x[v] for x in cases]) for v in TIMES},
         )
@@ -291,12 +293,12 @@ def contrasts(methods):
 
 
 def sign(delta):
-    """Return sign for E07 CPU analysis."""
+    """Classify a difference relative to the tie tolerance."""
     return int(delta > TIE) - int(delta < -TIE)
 
 
 def pair_tables(rows, firsts, methods):
-    """Return records, by_parent, effects for E07 CPU analysis."""
+    """Match predictions and first calls and reduce their paired effects by scene."""
     cases = {(r["reference"], r["parent"], r["repeat"], r["key"]): r for r in rows}
     cases.update(
         {(r["reference"], r["parent"], r["repeat"], r["source"] + "#first"): r for r in firsts}
@@ -403,7 +405,7 @@ def pair_tables(rows, firsts, methods):
 
 
 def sensitivity(effects):
-    """Return sensitivity for E07 CPU analysis using product."""
+    """Compare effect directions across the two references and their mean."""
     rows = defaultdict(dict)
     for r in effects:
         if r["metric"] in METRICS:
@@ -425,7 +427,7 @@ def sensitivity(effects):
 
 
 def costs(data, methods):
-    """Return front, budget, summary, winners for E07 CPU analysis."""
+    """Find nondominated methods and compare errors under matched time budgets."""
     budget = []
     winners = []
     front = []
@@ -554,7 +556,7 @@ def costs(data, methods):
 
 
 def extra_spp(data, methods, trial_rows):
-    """Return out, by_key for E07 CPU analysis."""
+    """Convert additional solver time to equivalent samples using measured render slopes."""
     times = defaultdict(lambda: defaultdict(list))
     for row in trial_rows:
         times[row["parent"], row["key"]][row["repeat"]].append(row["total_s"])
@@ -584,6 +586,8 @@ def extra_spp(data, methods, trial_rows):
                 out.append(dict(**row, flag="missing raw interval", stable=False))
                 continue
             a, b = [data["mean", p, k]["total_s"] for k in (low, high)]
+            # The change from s to 2s costs s extra samples. Use this local slope so fixed render
+            # overhead cancels in the estimate.
             slope = (b - a) / s
             trial_mad = [
                 mdn([abs(t - baseline) for g in times[p, k].values() for t in g])
@@ -634,7 +638,7 @@ def extra_spp(data, methods, trial_rows):
 
 
 def analyze():
-    """Summarize the recorded observations for E07 CPU analysis."""
+    """Build coverage, error, timing and sample-cost tables from accepted CPU blocks."""
     h, plan = locked()
     rows = collect(h, plan)
     coverage = level_coverage(plan, rows, h)

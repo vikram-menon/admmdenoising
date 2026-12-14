@@ -44,7 +44,7 @@ KEEP = SCORES + tuple(REGIONS) + tuple(COUNTS)
 
 
 def contrasts(winner):
-    """Return contrasts for E10 stats."""
+    """Define candidate and baseline IDs for planned tests and descriptive comparisons."""
     items = {
         "primary": (PRIMARY, F + "scalar"),
         "a": (O + "firefly", O + "scalar"),
@@ -83,21 +83,28 @@ def contrasts(winner):
 
 
 def trained(group):
-    """Return trained for E10 stats."""
+    """Identify groups whose scores vary across training seeds."""
     return group.split("/")[0] in C["groups"]
 
 
 @lru_cache(None)
 def draws(n):
-    """Return draws for E10 stats using lru_cache."""
+    """Reuse one deterministic set of scene resamples for equal-sized comparisons."""
     return np.random.default_rng(C["bootstrap"]["seed"]).integers(0, n, size=(10000, n))
 
 
 def effect(a, b, parents):
-    """Return candidate_mean, baseline_mean, delta, lower, upper and related fields for E10 stats."""
+    """Compare two methods using one matched value per parent scene.
+
+    The signed difference is candidate minus baseline. Percentage gain reverses the sign so a
+    reduction in error is positive. A zero baseline leaves the difference defined but prevents
+    reporting a relative gain with a complete bootstrap interval.
+    """
     a, b = np.asarray(a, float), np.asarray(b, float)
     assert a.shape == b.shape == (len(parents),) and np.isfinite([a, b]).all()
     d = a - b
+    # Index both methods with the same scene draws. Recomputing the ratio within each draw
+    # preserves covariance between their errors.
     i = draws(len(d))
     bs_a = a[i].mean(1)
     bs_b = b[i].mean(1)
@@ -140,19 +147,20 @@ def exact(d):
 
 
 def holm(p):
-    """Return holm for E10 stats."""
+    """Adjust the six secondary p-values together by Holm's step-down procedure."""
     assert set(p) == set("abcdef") and all(0 <= v <= 1 for v in p.values())
     order = sorted(p, key=lambda a: (p[a], a))
     top = 0.0
     result = {}
     for i, k in enumerate(order):
+        # The running maximum keeps adjusted p-values monotone in the sorted order.
         top = max(top, (6 - i) * p[k])
         result[k] = min(1.0, top)
     return result
 
 
 def load(split):
-    """Load the requested data for E10 stats."""
+    """Validate score coverage and index case metrics by method, reference and fit."""
     data = Reader(split)
     out = REP / split
     cover = read(out / "coverage.json")
@@ -187,13 +195,13 @@ def load(split):
 
 def by_spp(arr, s):
     # arr is ordered by parent, then spp, then render seed. Preserve both axes even for zero raw q.
-    """Return by spp for E10 stats."""
+    """Reshape cases by scene, sample budget and repeat without dropping singleton axes."""
     v = arr.reshape(20, 2, 3, -1)
     return v if s == "both" else v[:, [0 if s == "8" else 1]]
 
 
 def reduce(values, s):
-    """Return reduce for E10 stats using by_spp, ArithmeticError."""
+    """Average repeats within budgets and sum pixel counts within each scene."""
     v = by_spp(values, s)
     assert np.isfinite(v[:, :, :, 1:]).all()
     # A zero denominator is excluded from q only. An empty spp leaves an incomplete endpoint.
@@ -202,6 +210,8 @@ def reduce(values, s):
             "No defined q in one parent/spp. Primary incomplete, preserve raw absolute table."
         )
     a = np.nanmean(v, axis=2).mean(axis=1)
+    # A pixel event belongs to one frame. Averaging counts like image errors would understate the
+    # total number of events.
     for k in COUNTS:
         j = KEEP.index(k)
         a[:, j] = v[:, :, :, j].sum(axis=(1, 2))
@@ -209,7 +219,7 @@ def reduce(values, s):
 
 
 def summary(a):
-    """Return summary for E10 stats."""
+    """Combine scene means and verify that persistent and new flags explain the total."""
     v = {k: float(a[:, i].sum() if k in COUNTS else a[:, i].mean()) for i, k in enumerate(KEEP)}
     for sign in SIGNS:
         assert abs(v["output_" + sign] - v["persistent_" + sign] - v["new_" + sign]) < 1e-7
@@ -217,7 +227,7 @@ def summary(a):
 
 
 def vector(arr, ref, seed):
-    """Return vector for E10 stats."""
+    """Select a reference and one fit or average the available fit scores."""
     raw = arr[:, REFS.index(ref)]
     if seed == "all" or len(raw) == 1:
         return raw.mean(0)
@@ -225,7 +235,7 @@ def vector(arr, ref, seed):
 
 
 def analyze(split):
-    """Summarize the recorded observations for E10 stats."""
+    """Evaluate the locked contrasts and export paired, regional and test results."""
     out = REP / split
     cases, x = load(split)
     selection = read(REP / "selection.json")

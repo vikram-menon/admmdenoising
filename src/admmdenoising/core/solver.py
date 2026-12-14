@@ -8,6 +8,8 @@ import numpy as np
 
 @dataclass(frozen=True)
 class Iteration:
+    """Record RMS residuals and changes in the data, denoised and scaled dual variables."""
+
     primal_rms: float
     dual_rms: float
     x_change_rms: float
@@ -17,6 +19,8 @@ class Iteration:
 
 @dataclass(frozen=True)
 class Solution:
+    """Pair the final denoiser output with diagnostics in update order."""
+
     image: np.ndarray
     history: tuple[Iteration, ...]
 
@@ -27,15 +31,28 @@ def _rms(value):
 
 
 def data_update(y, weight, z, u, denominator):
-    """Minimize the quadratic data term for a fixed scaled dual and RGB-shared weight."""
+    """Solve the quadratic data step independently at each pixel.
+
+    The two terms penalize distance to the observation y and to the current consensus z - u.
+    Their relative weights are 1 and weight. The caller caches their sum in denominator and
+    broadcasts a single local weight across RGB.
+    """
     return (y + weight * (z - u)) / denominator
 
 
 def solve(observation, penalty, denoise: Callable, iterations, *, observe_input=None):
-    """Return the final denoised iterate and diagnostics for every update.
+    """Return the final denoised iterate and a diagnostic record for every step.
 
-    The denoiser receives x + u in linear HDR. Bind any conditioning and guides
-    in the caller so the same denoiser can be used with either penalty.
+    The observation is a linear HDR image of shape (height, width, 3). The penalty is either a
+    positive scalar or a (height, width) array shared across color channels. The solver keeps
+    it fixed for the entire trajectory.
+
+    The denoiser receives x + u and must return finite RGB of the same shape. Bind noise
+    levels and guides in the caller so they can stay fixed across penalties. The optional
+    observer receives the one-based step number and a copy of that input.
+
+    Always run the requested number of steps. The residuals describe the trajectory and do not
+    trigger early stopping, so equal budgets use equal numbers of denoiser calls.
     """
     y = np.asarray(observation, dtype=np.float32)
     if y.ndim != 3 or y.shape[-1] != 3 or not y.size or not np.isfinite(y).all():
@@ -51,6 +68,8 @@ def solve(observation, penalty, denoise: Callable, iterations, *, observe_input=
     if not np.isfinite(weight).all() or np.any(weight <= 0):
         raise ValueError("Penalty must be finite and strictly positive")
 
+    # Cache the denominator once. Larger weights pull x closer to z - u and reduce the
+    # contribution of the noisy observation.
     denominator = np.float32(1) + weight
     x = z = y
     u = np.zeros_like(y)
@@ -61,15 +80,19 @@ def solve(observation, penalty, denoise: Callable, iterations, *, observe_input=
         denoiser_input = next_x + u
         if not np.isfinite(denoiser_input).all():
             raise FloatingPointError(f"Nonfinite denoiser input at iteration {step + 1}")
+        # Give training-data collectors a snapshot so they cannot alter the solver trajectory.
         if observe_input is not None:
             observe_input(step + 1, denoiser_input.copy())
         next_z = np.array(denoise(denoiser_input), dtype=np.float32, copy=True)
         if next_z.shape != y.shape or not np.isfinite(next_z).all():
             raise ValueError(f"Invalid denoiser output at iteration {step + 1}")
+        # The scaled dual accumulates disagreement between the data and denoising steps. Its
+        # increment is also the primal residual reported below.
         primal = next_x - next_z
         next_u = u + primal
         if not np.isfinite(next_u).all():
             raise FloatingPointError(f"Nonfinite dual iterate at iteration {step + 1}")
+        # Scale the change in z pointwise before taking the RMS for the dual residual.
         z_change = next_z.astype(np.float64) - z
         history.append(
             Iteration(

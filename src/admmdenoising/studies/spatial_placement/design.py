@@ -57,14 +57,14 @@ ACCESS = OUT / "first-test-access.json"
 
 
 def comparisons(split):
-    """Return comparisons for E12 design."""
+    """Return the comparison pairs authorized for this split."""
     if split == TEST:
         return XFER
     check(split == DEV, split)
     pairs = []
 
     def add(g, a, b):
-        """Append an entry for E12 design."""
+        """Register each conditioning group and ordered comparison just once."""
         if [g, a, b] not in pairs:
             pairs.append([g, a, b])
 
@@ -91,7 +91,7 @@ def comparisons(split):
 
 def protocol():
     # No live status rows, closeout log or other experiment results in the pins.
-    """Return protocol for E12 design."""
+    """Fingerprint the roadmap passages that define the placement controls."""
     text = ROAD.read_text(encoding="utf8")
     bounds = {
         "shared": ('<a id="final-protocol">', '<a id="e11">'),
@@ -106,7 +106,7 @@ def protocol():
 
 
 def checked_run():
-    """Return checked run for E12 design using run.json, run-sha256.json."""
+    """Verify the saved run and its configuration with assertions enabled."""
     check(__debug__, "Assertions must be enabled")
     verify(OUT / "run.json", read_json(OUT / "run-sha256.json")["run"])
     r = read_json(OUT / "run.json")
@@ -144,7 +144,7 @@ def check_roles(roles, contrasts):
 
 
 def transfer_spec(run):
-    """Return id, split, protocol, config, run_sha256 and related fields for E12 design."""
+    """Expand approved roles into the exact transfer workload."""
     allowed = check_roles(run["methods"][TEST], run["comparisons"][TEST])
     return dict(
         id=ID,
@@ -195,12 +195,14 @@ def transfer_spec(run):
 
 
 def validate_lock(lock, spec):
-    """Validate lock for E12 design."""
+    """Check the frozen specification and its set of permitted configurations."""
     check(lock["spec"] == spec, "Changed transfer manifest")
     jobs = [
         (j["conditioning"], j["arm"], j["training_seed"], j["step"], j["rho"])
         for j in lock["spec"]["configurations"]
     ]
+    # Derive the nine roles times three fits independently of the job list. Matching its length
+    # alone could miss a duplicated job and an omitted fit.
     wanted = [
         (g, k, s, 1 if k == "O" else 8, None if k == "O" else 0.5)
         for g, k in check_roles(spec["roles"], spec["contrasts"])
@@ -240,7 +242,7 @@ def gate(record=False):
 
 
 def progress(label, n=0, total=7200, seconds=0.0, used=0, remaining=None):
-    """Return progress for E12 design using timedelta."""
+    """Report case throughput and estimated remaining work."""
     rate = n * 60 / seconds if n and seconds else 0.0
     eta = (total - n if remaining is None else remaining) / (rate or 100) + CFG["reserve_minutes"]
     stats = dict(

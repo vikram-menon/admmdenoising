@@ -21,7 +21,7 @@ from .score import Cache, references
 
 
 def audit_case(plan, e, art, models, oidn):
-    """Return audit case for E03 replay using arrays.npz, per-case.csv."""
+    """Recreate a case and verify solver continuation and sample and oracle separation."""
     folder = art / "estimators" / e["case"]
     rec = read_case(folder)
     require_hash(Path(e["input_path"]), e["input_sha256"])
@@ -64,6 +64,7 @@ def audit_case(plan, e, art, models, oidn):
     with ExitStack() as stack:
         cache = stack.enter_context(Cache(folder / "arrays.npz"))
         records = [(rec, cache)]
+        # Reference-derived maps are archived separately and exist only for the legacy replay.
         if e["split"] == "legacy":
             oracle = art / "oracle" / e["case"]
             records.append((read_case(oracle), stack.enter_context(Cache(oracle / "arrays.npz"))))
@@ -162,7 +163,7 @@ def audit_case(plan, e, art, models, oidn):
 
 
 def main():
-    """Run the E03 replay workflow from the command line."""
+    """Restore the registered backend and independently replay the selected cases."""
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--run-id", required=True)
     p.add_argument("--development-only", action="store_true")

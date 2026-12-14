@@ -15,12 +15,12 @@ from .score import fingerprint, read_table, write_table
 
 
 def output_groups(rep):
-    """Return estimators, oracle, core for E03 report."""
+    """Resolve independent destinations for estimator, oracle and shared outputs."""
     return dict(estimators=rep / "estimators", oracle=rep / "oracle", core=rep)
 
 
 def source_hashes():
-    """Return source hashes for E03 report using fingerprint, sha256."""
+    """Fingerprint the source files behind the analysis."""
     return {
         **fingerprint(),
         **{k: sha256(source_file(k)) for k in ("e03_report.py", "e03_analysis.py")},
@@ -28,7 +28,7 @@ def source_hashes():
 
 
 def assemble(art, rep, plan, choices, preview):
-    """Return counts, totals, scores_by_section_and_split, unique_images_by_group, score_receipts for E03 report."""
+    """Join verified case scores into the reporting groups for the permitted stage."""
     roots = output_groups(rep)
     for path in roots.values():
         path.mkdir(parents=True, exist_ok=True)
@@ -187,6 +187,8 @@ def compare_oracles(rep):
                 "direct_id",
             )
         )
+        # The diagnostic constructs weights from one independent reference and scores them against
+        # the other. Their mean cannot serve as an independent target.
         if row["reference"] == "mean-AB":
             continue
         for name in ("raw-error", "advantage", "rank-raw-error", "rank-advantage"):
@@ -228,7 +230,7 @@ def compare_oracles(rep):
 
 
 def report(run, preview):
-    """Process report for E03 report using split-cost.csv, concentration.csv."""
+    """Rebuild the report and its evidence index for preview or final use."""
     art, rep = paths(run)
     h = sha256(rep / "run.json")
     eh = sha256(rep / "estimators/manifest.json")

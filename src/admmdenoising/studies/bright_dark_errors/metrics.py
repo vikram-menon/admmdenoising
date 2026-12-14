@@ -56,7 +56,7 @@ class DisplayReference:
     """Cache the target moments, using population covariance and valid windows."""
 
     def __init__(self, target):
-        """Initialize DisplayReference with target."""
+        """Cache display-space means and variances once for all predictions of this target."""
         self.t = display_rgb(target)
         if min(self.t.shape[:2]) < POLICY["window"]:
             raise ValueError("Image smaller than SSIM window")
@@ -64,7 +64,7 @@ class DisplayReference:
         self.var = _blur(self.t * self.t) - self.mu**2
 
     def score(self, image):
-        """Return psnr_db, ssim, display_mse for E08 metrics."""
+        """Compute display MSE, PSNR and windowed SSIM against the cached target."""
         p = display_rgb(_rgb(image, self.t.shape))
         mse = float(np.mean((p - self.t) ** 2))
         mp = _blur(p)
@@ -89,8 +89,15 @@ def classify(error, tau):
 
 
 def transitions(before, after, error, tau):
-    """Raw state is the row. Excess is integrated linear luminance outside ±tau."""
+    """Count signed luminance error transitions and their excess above tolerance.
+
+    Rows represent the original state and columns the predicted state. The three states are
+    too dark, within tolerance and too bright. Rates condition on eligible starting pixels,
+    while per-megapixel counts use the entire frame. A rate is undefined if its eligible set
+    is empty.
+    """
     n = before.size
+    # Encode each pair as one base-three index. Empty transitions still need a cell in the table.
     mat = np.bincount((3 * before + after).ravel(), minlength=9).reshape(3, 3)
     if mat.sum() != n:
         raise ValueError("Incomplete transitions")
@@ -133,7 +140,7 @@ class Reference:
     """A scoring context for one reference. Rebuild for the mean, A and B."""
 
     def __init__(self, raw, target):
-        """Initialize Reference with raw, target."""
+        """Fix luminance thresholds, raw error states and eligible highlights for this target."""
         self.t = _rgb(target)
         self.raw = _rgb(raw, self.t.shape)
         self.y = self.t @ LUMA
@@ -144,6 +151,7 @@ class Reference:
         d = self.raw - self.t
         self.raw_rmse = _rms(d)
         self.before = classify(d @ LUMA, self.tau)
+        # Count newly damaged highlights only where the raw value was within tolerance.
         self.eligible = self.hi & (self.before == 1)
 
     def score(self, image):

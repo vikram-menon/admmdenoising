@@ -9,12 +9,14 @@ from .data import REPORT, check, sha256
 
 
 def table(name, rows):
-    """Assemble the comparison table for E09 tables."""
+    """Publish a full-precision CSV and return the digest of its stored bytes."""
     path = REPORT / name
     tmp = path.with_suffix(path.suffix + ".tmp")
     with ExitStack() as ctx:
         b = ctx.enter_context(tmp.open("wb"))
         if name.endswith(".gz"):
+            # Omit the original filename and timestamp from the gzip header so an unchanged export
+            # keeps the same checksum.
             b = ctx.enter_context(
                 gzip.GzipFile(filename="", mode="wb", fileobj=b, mtime=0, compresslevel=5)
             )

@@ -33,18 +33,18 @@ from .run import checked_case, clock_info
 
 
 def close(x, y, tol=1e-11):
-    """Process close for E08 verify."""
+    """Require numeric agreement within the export tolerance."""
     check(abs(float(x) - float(y)) <= tol, (x, y))
 
 
 def same(csv_row, data):
-    """Process same for E08 verify."""
+    """Check a CSV row against independently reconstructed fields."""
     for k, v in data.items():
         check(csv_row[k] == ("" if v is None else str(v)), (k, csv_row[k], v))
 
 
 def unique(records, fields):
-    """Return unique for E08 verify."""
+    """Index rows by a composite key and reject duplicates."""
     out = {}
     for row in records:
         key = tuple(row[k] for k in fields.split())
@@ -54,7 +54,7 @@ def unique(records, fields):
 
 
 def validate_csv(run):
-    """Return maps, counts for E08 verify."""
+    """Reassemble score and map arrays while checking table coverage."""
     counts = Counter()
     x, maps = {}, {}
     h = sha256(RUN)
@@ -98,7 +98,7 @@ def validate_csv(run):
 
 
 def verify_reductions(run, x, maps, counts):
-    """Return reduction, parents, pairs, draws for E08 verify."""
+    """Rebuild matched pairs, scene means and bootstrap inputs from the flat tables."""
     methods = {m["arm"]: m["method"] for m in run["methods"]}
     pairs = list(comparisons(CFG["models"]))
     keys = set()
@@ -229,7 +229,7 @@ def verify_reductions(run, x, maps, counts):
 
 
 def verify_effects(reduction, parents, pairs, draws, counts):
-    """Verify effects for E08 verify."""
+    """Check published effects and reference sensitivity against independent reductions."""
     values = {}
     for r in read_rows(REPORT / "effects.csv"):
         key = tuple(r[k] for k in ("spp", "candidate", "baseline", "metric"))
@@ -286,7 +286,7 @@ def verify_effects(reduction, parents, pairs, draws, counts):
 
 
 def verify_figures(run, reduction, parents, counts):
-    """Verify figures for E08 verify."""
+    """Recreate scene rankings and compare each exported crop to its source pixels."""
     meta = read_json(REPORT / "figures.json")
     verify(REPORT / "crops.csv", meta["crops_sha256"])
     names = {p.name for p in REPORT.glob("*-pooled.png")} | {"frozen-firefly.png"}
@@ -298,7 +298,7 @@ def verify_figures(run, reduction, parents, counts):
         model, w = r["model"], r["weight"]
 
         def delta(p):
-            """Return delta for E08 verify."""
+            """Compute the weighted minus scalar score used to rank this scene."""
             return (
                 reduction["mean", "0", "parent", p, model + "/" + w][0]
                 - reduction["mean", "0", "parent", p, model + "/scalar"][0]
@@ -338,6 +338,8 @@ def verify_figures(run, reduction, parents, counts):
                 )
                 images.append(z[info[method]["array"]])
         images.append(t)
+        # Recover the crop from linear pixels before any display compression. The largest absolute
+        # change selects the location, while its sign tells which method improved.
         diff = np.diff([np.sum((im - t) * LUMA, axis=2) ** 2 for im in images[2:4]], axis=0)[0]
         y, x = np.unravel_index(np.argmax(abs(diff)), diff.shape)
         x0, y0 = [min(192, max(int(v) - 32, 0)) for v in (x, y)]
@@ -373,7 +375,7 @@ def verify_figures(run, reduction, parents, counts):
 
 
 def main():
-    """Run the E08 verify workflow from the command line."""
+    """Check coverage, paired estimates and figure evidence against the frozen plan."""
     run = read_plan()
     coverage = read_json(REPORT / "coverage.json")
     for name, h in coverage["hashes"].items():

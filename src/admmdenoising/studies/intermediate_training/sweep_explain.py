@@ -15,13 +15,15 @@ from .sweep_grid import FIELDS, SPPS, Grid
 def split_gain(v):
     """Symmetric two-path allocation of a ratio difference. The axes are operands then draws."""
     old_base, old_loop, new_base, new_loop = v
+    # Change one operand of the ratio at a time and average both orders. Each path gets half of the
+    # factor of 100 used for percentages.
     base_term = 50 * (old_loop + new_loop) * (1 / old_base - 1 / new_base)
     loop_term = 50 * (old_loop - new_loop) * (1 / old_base + 1 / new_base)
     return base_term, loop_term
 
 
 def decompose(grid, dest, placement):
-    """Process decompose for E09s explain using interaction-components.csv.gz, error-normalization.csv.gz."""
+    """Attribute gain differences and interaction terms using matched development draws."""
     picks = draw_matrix()
     chosen = grid.fit()[0]
     ps = list(range(10))

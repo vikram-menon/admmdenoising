@@ -1,14 +1,14 @@
 import argparse
 import json
+import logging
 from dataclasses import dataclass, field
 from pathlib import Path
-
 import numpy as np
 import torch
 from PIL import Image
 
-from admm import pnp_admm_network
-from common import SceneFileNameConfig, parse_scene
+from admm import get_pp_info_mat, pnp_admm
+from common import SceneFileNameConfig, parse_scene, save_png, psnr, rel_mse
 from unet import InformationNetwork
 
 
@@ -69,15 +69,35 @@ def main():
     network.eval()
     scene_paths = [p for p in a.scenes.iterdir() if p.is_dir()]
 
+
+    results: dict[str, dict[int, dict[str, float]]] = {}
     for scene_path in scene_paths:
         scene = parse_scene(scene_path, a.reference_spp, a.rendered_spps, config = a.scene_config)
+        results[scene.name] = {}
         scene_dir = a.out / scene.name
         scene_dir.mkdir(parents = True, exist_ok = True)
+        _, reference = scene.reference
         for spp, buckets in scene.buckets.items():
-            dirty = buckets.mean(axis = 0)
-            clean_linear = pnp_admm_network(dirty, network, spp, device)
-            clean = np.clip(clean_linear[..., :3], 0, 1) ** (1 / 2.2)
-            Image.fromarray((clean * 255 + 0.5).astype(np.uint8)).save(scene_dir / f"denoised_{spp}.png")
+            spp_dir = scene_dir / str(spp)
+            spp_dir.mkdir(parents = True, exist_ok = True)
+            results[scene.name][spp] = {}
+            noisy = buckets.mean(axis = 0)
+            identity_omega = np.broadcast_to(np.eye(3, dtype = np.float32), (noisy.shape[0], noisy.shape[1], 3, 3)).copy()
+            learned_omega = get_pp_info_mat(noisy, network, device, spp)
+            img_identity = pnp_admm(noisy, identity_omega, device)
+            img_learned = pnp_admm(noisy, learned_omega, device)
+            results[scene.name][spp]["noisy"] = psnr(noisy, reference)
+            results[scene.name][spp]["identity"] = psnr(img_identity, reference)
+            results[scene.name][spp]["learned"] = psnr(img_learned, reference)
+
+            save_png(spp_dir / "noisy.png", noisy)
+            save_png(spp_dir / "identity.png", img_identity)
+            save_png(spp_dir / "learned.png", img_learned)
+            save_png(spp_dir / "reference.png", reference)
+
+    with open(a.out / "test_results.json", "w") as f:
+        json.dump(results, f, indent = 4)
+
 
 
 if __name__ == "__main__":

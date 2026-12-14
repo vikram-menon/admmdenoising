@@ -1,4 +1,6 @@
+import logging
 import math
+import os
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -22,7 +24,29 @@ class SceneFileNameConfig:
     bucket_pattern: str = "buckets_spp{spp}.npy"
     ref_pattern: str = "ref.npy"
     extra_pattern: str = "aux.npy"
-    
+
+
+def save_npy(path, arr):
+    tmp = path + ".tmp.npy"
+    np.save(tmp, arr)
+    os.replace(tmp, path)
+
+
+def save_png(path, img):
+    try:
+        from PIL import Image
+        x = np.clip(img[..., :3], 0, 1) ** (1 / 2.2)
+        Image.fromarray((x * 255 + 0.5).astype(np.uint8)).save(path)
+    except Exception as e:
+        print(f"  (preview skipped: {e})")
+
+def psnr(x, ref):
+    mse = np.mean((np.clip(x, 0, 1) ** (1/2.2) - np.clip(ref, 0, 1) ** (1/2.2)) ** 2)
+    return float(10 * np.log10(1 / max(mse, 1e-12)))
+
+def rel_mse(x, ref):
+    return float(np.mean((x - ref) ** 2 / (ref ** 2 + 1e-2)))
+
 
 def parse_scene(path: Path, reference_spp: int, rendered_spps: tuple[int,...], config: SceneFileNameConfig) -> Scene:
     buckets = {}
@@ -33,13 +57,13 @@ def parse_scene(path: Path, reference_spp: int, rendered_spps: tuple[int,...], c
             raise FileNotFoundError("Reference file does not exist.")
         else:
             raise FileNotFoundError("Auxillary file does not exist.")
-    
+
     for spp in rendered_spps:
         bucket_path = path / config.bucket_pattern.format(spp = spp)
         if not bucket_path.exists():
             raise FileNotFoundError("Bucket file does not exist.")
         buckets[spp] = np.load(bucket_path)
-    
+
     return Scene(
         name = path.name,
         buckets = buckets,
@@ -91,6 +115,6 @@ def get_pp_info_mat(y_linear: npt.NDArray, network: InformationNetwork, device: 
 
     omega /= (np.square(norm)[..., None, None])
 
-    tr = np.trace(omega, axis1 = -2, axis2 = -1)
+    tr = np.diagonal(omega, axis1 = -2, axis2 = -1).mean(axis = -1)
     fg = y_linear.max(-1) > 0
     return omega / np.median(tr[fg])

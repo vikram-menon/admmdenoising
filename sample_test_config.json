@@ -1,6 +1,6 @@
 {
-    "scenes": "/content/cmsc740/test",
-    "checkpoint": "/content/latest_ckpt.pt",
-    "out": "/content/drive/MyDrive/cmsc740/test",
+    "scenes": "~/scratch.zwicker-prj/cmsc740/test",
+    "checkpoint": "~/best_ckpt.pt",
+    "out": "~/output",
     "num_scenes": 5
 }

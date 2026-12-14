@@ -33,8 +33,10 @@ import shutil
 import time
 import zlib
 
-import numpy as np
 import mitsuba as mi
+import numpy as np
+
+from common import save_npy, save_png
 
 
 # --------------------------------------------------------------------------
@@ -176,21 +178,6 @@ def render_mean(scene, spp, seed0, chunk, integrator=None):
         acc = img if acc is None else acc + img
     out = np.nan_to_num(acc / n, nan=0.0, posinf=0.0, neginf=0.0)
     return out.astype(np.float32), n * per
-
-
-def save_npy(path, arr):
-    tmp = path + ".tmp.npy"
-    np.save(tmp, arr)
-    os.replace(tmp, path)
-
-
-def save_png(path, img):
-    try:
-        from PIL import Image
-        x = np.clip(img[..., :3], 0, 1) ** (1 / 2.2)
-        Image.fromarray((x * 255 + 0.5).astype(np.uint8)).save(path)
-    except Exception as e:
-        print(f"  (preview skipped: {e})")
 
 
 def mirror_scene(out_root, mirror_root, name):

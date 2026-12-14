@@ -119,4 +119,7 @@ def get_pp_info_mat(y_linear: npt.NDArray, aux: npt.NDArray, network: Informatio
     noisy = y_linear.astype(np.float64).mean(axis = 0)
     norm = 1 + noisy.mean(axis = -1)
 
-    return omega / (np.square(norm)[..., None, None])
+    omega /= np.square(norm)[..., None, None]
+    tr = np.diagonal(omega, axis1 = -2, axis2 = -1).mean(-1)
+    fg = noisy.max(-1) > 0
+    return omega / np.median(tr[fg])

@@ -102,7 +102,7 @@ def lin_to_net_input(img_linear: npt.NDArray, aux: npt.NDArray, spp: int) -> tor
     mean_log = to_log(hwc_to_chw(mean))
 
     var = np.var(img_linear.astype(np.float64), axis = 0, ddof = 1) / num_b
-    log_var = torch.from_numpy(np.log10(var.clip(min = 1e-8)).clip(-8, 4) / 8.0).float()
+    log_var = hwc_to_chw(np.log10(var.clip(min = 1e-8)).clip(-8, 4) / 8.0).float()
     aux_chw = hwc_to_chw(aux).float()
     spp_scale = torch.full((1, img_linear.shape[-3], img_linear.shape[-2]), math.log2(spp)/8)
     return torch.concatenate([mean_log, log_var, aux_chw, spp_scale], dim = 0).float()

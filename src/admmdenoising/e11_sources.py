@@ -16,7 +16,7 @@ from .e10_data import (
     SRC,
     TEST,
     V5,
-    V9,
+    E09_RECORDS,
     check,
     checked,
     digest,
@@ -35,7 +35,7 @@ SEEDS, REFS = C["training_seeds"], C["references"]
 NEW, OLD = C["new"], C["archived"]
 BASE = Path("report/followups/E11")
 LOCAL = Path("artifacts/training/followups/E11")
-DEV = V9.parent / "e09s-20261212"
+DEV = E09_RECORDS.parent / "e09s-20261212"
 T = old.REP / TEST
 ROADMAP = Path("report/EXPERIMENT_ROADMAP.md")
 STAGES = {"O": "trained", "F1": "trained", "Raw": "core", "OIDN": "core", "OptiX": "optix"}
@@ -114,7 +114,7 @@ def history():
                 old.RUNFILE,
                 old.PLAN,
                 old.REP / "method-registry.json",
-                V9 / "model-registry.json",
+                E09_RECORDS / "model-registry.json",
                 T / "verification.json",
                 T / "per-case.csv.gz",
                 T / "summary.csv",
@@ -153,8 +153,8 @@ def cases():
 
 def models():
     """Return models for E11 sources using model-registry.json, checkpoint-index.json."""
-    reg = read(V9 / "model-registry.json")
-    check(V9 / "checkpoint-index.json", reg["checkpoint_index"])
+    reg = read(E09_RECORDS / "model-registry.json")
+    check(E09_RECORDS / "checkpoint-index.json", reg["checkpoint_index"])
     fits = {}
     for seed in SEEDS:
         pair = {
@@ -170,7 +170,7 @@ def models():
             f"/mixed-{seed}-1000.pt"
         )
         check(a["checkpoint"], a["checkpoint_sha256"])
-        check(V9 / "corpus.json", a["corpus_sha256"])
+        check(E09_RECORDS / "corpus.json", a["corpus_sha256"])
         fits[str(seed)] = a
     assert len({m["model_sha256"] for m in fits.values()}) == 3
     return fits

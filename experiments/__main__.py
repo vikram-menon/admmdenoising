@@ -7,7 +7,7 @@ from pathlib import Path
 
 
 EVIDENCE = Path(__file__).resolve().parents[1] / "evidence"
-RESULTS_DIGEST = "7b9601ecf634429a4a093cbe95e8848705922669d29aad1f2c6b0c2c9c620fb1"
+RESULTS_DIGEST = "63b9f9b8662978adf14691c144871fbcc908ec30749dca91a92a58139faedc74"
 ASSETS_DIGEST = "53c03a0bd9802577d68107f430ce0c4d89b15887fb88574bd9eb42b61436f94f"
 
 
@@ -15,10 +15,10 @@ def verify(root, digest=ASSETS_DIGEST):
     """Check all extracted file hashes without importing any model or rendering libraries."""
     path = root / "manifest.json"
     if not path.is_file():
-        raise SystemExit(f"Missing {path}. Extract both v9 archives as described in README.md.")
+        raise SystemExit(f"Missing {path}. Extract both archives as described in README.md.")
     manifest = path.read_bytes()
     if hashlib.sha256(manifest).hexdigest() != digest:
-        raise SystemExit(f"Unexpected v9 manifest at {path}.")
+        raise SystemExit(f"Unexpected archive manifest at {path}.")
     expected = json.loads(manifest)
     failures = []
     for name, digest in expected.items():

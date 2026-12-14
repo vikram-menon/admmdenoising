@@ -9,7 +9,7 @@ from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
 
 
 def selected_files():
-    """Select only numerical data, meshes, weights and the predictions used by v9."""
+    """Select only numerical data, meshes, weights and the predictions used in the paper."""
     data = Path("data/renders")
     paths = {p for p in data.rglob("*") if p.suffix in {".json", ".npz", ".glb", ".ply", ".png"}}
     assert sum(p.suffix == ".npz" for p in paths) == 856

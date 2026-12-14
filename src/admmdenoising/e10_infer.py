@@ -25,7 +25,7 @@ from .e10_data import (
     SRC,
     TEST,
     V6,
-    V9,
+    E09_RECORDS,
     C,
     Reader,
     check,
@@ -99,7 +99,7 @@ def engine(stage, stack, spec):
     torch.set_num_interop_threads(1)
     torch.use_deterministic_algorithms(True)
     if stage == "trained":
-        for m in read(V9 / "model-registry.json")["models"]:
+        for m in read(E09_RECORDS / "model-registry.json")["models"]:
             path = P(m["checkpoint"])
             check(path, m["checkpoint_sha256"])
             obj = torch.load(path, weights_only=True, map_location="cpu")

@@ -1,4 +1,4 @@
-"""Generate the eight v9 tables from recorded comparisons and paired predictions."""
+"""Generate the eight paper tables from recorded comparisons and paired predictions."""
 
 from pathlib import Path
 
@@ -115,7 +115,7 @@ def flags():
 
 
 def export(assets, output):
-    """Write tables only after verifying the main numerical anchors against v9."""
+    """Write tables only after verifying the main numerical anchors against the final report."""
     tables = [
         layouts(assets),
         transfer(),

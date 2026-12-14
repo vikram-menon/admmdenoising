@@ -31,7 +31,7 @@ RUN = C["run"]
 ART = P("artifacts/training/followups/E10") / RUN
 REP = P("report/followups/E10") / RUN
 SRC = P("src/admmdenoising")
-V5, V6, V7, V8, V9 = [
+V5, V6, V7, V8, E09_RECORDS = [
     P("report/followups") / ("E0" + str(i)) / name
     for i, name in enumerate(
         [
@@ -227,9 +227,9 @@ def init():
             }
         )
     )
-    reg = read(V9 / "model-registry.json")
+    reg = read(E09_RECORDS / "model-registry.json")
     deps.update(checked({P(m["checkpoint"]): m["checkpoint_sha256"] for m in reg["models"]}))
-    check(V9 / "checkpoint-index.json", reg["checkpoint_index"])
+    check(E09_RECORDS / "checkpoint-index.json", reg["checkpoint_index"])
     assert len(reg["models"]) == len({m["model_sha256"] for m in reg["models"]}) == 12
     assert {
         (m["distribution"] + "-" + m["conditioning"], m["training_seed"], m["update"])
@@ -237,11 +237,11 @@ def init():
     } == {(k, s, 1000) for k in C["groups"] for s in SEEDS}
     for seed in SEEDS:
         assert len({m["draw_sha256"] for m in reg["models"] if m["training_seed"] == seed}) == 1
-    assert all(m["corpus_sha256"] == sha256(V9 / "corpus.json") for m in reg["models"])
-    assert set(read(V9 / "corpus.json")["targets"]) == {
+    assert all(m["corpus_sha256"] == sha256(E09_RECORDS / "corpus.json") for m in reg["models"])
+    assert set(read(E09_RECORDS / "corpus.json")["targets"]) == {
         e["parent"] for e in cases if e["split"] == "train-v2"
     }
-    assert {(e["split"], e["case"]) for e in read(V9 / "run.json")["entries"]} == {
+    assert {(e["split"], e["case"]) for e in read(E09_RECORDS / "run.json")["entries"]} == {
         (e["split"], e["case"]) for e in cases if e["split"] in ("train-v2", DEV)
     }
     lock = read(V6 / "lock.json")
@@ -249,7 +249,7 @@ def init():
     for n in ("method-registry.json", "cases.json"):
         check(V6 / n, lock["hashes"][n])
     assert set(read(V6 / "cases.json")) == {DEV, AUDIT}
-    for d, k in ((V6, "sha256"), (V9, "hashes")):
+    for d, k in ((V6, "sha256"), (E09_RECORDS, "hashes")):
         path = d / "per-case.csv.gz"
         verified[path.as_posix()] = check(path, read(d / "closeout.json")[k][path.as_posix()])
     verified.update(
@@ -310,7 +310,7 @@ def init():
             distinct_geometry=90,
             typed_unique=read(V5 / "parent-checks.json")["typed_unique"],
             reserved_parents=20,
-            earlier_runs=[V5.name, V6.name, V7.name, V8.name, V9.name],
+            earlier_runs=[V5.name, V6.name, V7.name, V8.name, E09_RECORDS.name],
         ),
         **state(),
     )

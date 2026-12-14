@@ -1,6 +1,6 @@
 # Experimental results
 
-[Final report](../report/reportv9.pdf) · [All eight paper tables](tables.md) · [Six paper figures](paper_figures/) · [Download and verification guide](../README.md#archives)
+[Final report](../report/paper.pdf) · [All eight paper tables](tables.md) · [Six paper figures](paper_figures/) · [Download and verification guide](../README.md#archives)
 
 **The strongest evidence for spatial weighting is the matched solver comparison.** With the same frozen network and eight calls, the dominance penalty reduced relative RGB error by 3.87% on the 20 held-out scenes. At 8 samples per pixel, one frozen call still had lower mean error. For the mixed spatial fits, iteration explained most of the gain over one pass. Pooled weighting added 4.35% over the scalar loop at the same penalty center. Guided OptiX remained the strongest one-pass baseline.
 

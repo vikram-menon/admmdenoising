@@ -10,7 +10,7 @@ __pycache__/
 /assets/
 /runs/
 /.venv/
-/admm-assets-v9.zip
+/admm-assets.zip
 /src/admmdenoising.egg-info/
 
 # Local records from prior runs, retained outside the submission
@@ -102,7 +102,7 @@ __pycache__/
 /scripts/verify_e06_lock.py
 
 # Measurements and detailed records are delivered separately.
-/admm-results-v9.zip
+/admm-results.zip
 /evidence/
 /results/detailed/
 /results/paper_tables/

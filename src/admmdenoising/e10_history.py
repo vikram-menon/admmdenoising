@@ -11,7 +11,7 @@ from .e10_data import (
     V6,
     V7,
     V8,
-    V9,
+    E09_RECORDS,
     read,
     rows,
     run,
@@ -26,7 +26,7 @@ def audit():
     index = {e["parent"]: e["split"] for e in run()["cases"]}
     expected = {s: {p for p, t in index.items() if t == s} for s in (DEV, AUDIT, TEST)}
     cpu = V7.parent.parent / "E07-CPU/e07cpu-20261212-local"
-    extra = V9.parent / "e09s-20261212"
+    extra = E09_RECORDS.parent / "e09s-20261212"
     files = [(v / "grid-cases.csv.gz", {DEV}) for v in (V5, V6)]
     files.extend((v / "per-case.csv.gz", {DEV, AUDIT}) for v in (V5, V6))
     files.extend(
@@ -34,13 +34,13 @@ def audit():
             (V7 / "per-case.csv", {AUDIT}),
             (cpu / "per-case.csv", {AUDIT}),
             (V8 / "per-case.csv.gz", {AUDIT}),
-            (V9 / "per-case.csv.gz", {DEV}),
+            (E09_RECORDS / "per-case.csv.gz", {DEV}),
         ]
     )
     files.extend(
         (extra / t / "per-case.csv.gz", {DEV}) for t in ("0.125", "0.5", "0.75", "shuffle")
     )
-    registered = {m["checkpoint_sha256"] for m in read(V9 / "model-registry.json")["models"]}
+    registered = {m["checkpoint_sha256"] for m in read(E09_RECORDS / "model-registry.json")["models"]}
     union = set()
     evidence = {}
     for path, allow in files:

@@ -1,6 +1,8 @@
 # Spatial penalties for Monte Carlo denoising
 
-[Final report (v9, PDF)](report/reportv9.pdf) · [Code](src/admmdenoising) · [Experiments](experiments) · [Study summaries](results/) · [Tables](results/tables.md) · [Figures](results/paper_figures/) · [Two archives](#archives)
+[Final report (PDF)](report/paper.pdf) · [Code](src/admmdenoising) · [Experiments](experiments) · [Study summaries](results/) · [Tables](results/tables.md) · [Figures](results/paper_figures/) · [Downloads (Google Drive)][archives-drive]
+
+[archives-drive]: https://drive.google.com/drive/folders/1O6eCg910q0T7aPoV_afH3Nf2bvS8DAmZ?usp=sharing
 
 Does the location of a large ADMM penalty matter when the denoiser stays fixed? Across 20 held-out scenes, the eight-step frozen FFDNet solver reduced relative RGB error by **3.87%** over scalar ADMM. It improved 18 scenes. The comparison with one call depended on the sample budget. Guided OptiX had the lowest mean error among the one-pass baselines.
 
@@ -15,11 +17,16 @@ Does the location of a large ADMM penalty matter when the denoiser stays fixed? 
 
 Each observation's linear RGB RMSE is divided by its noisy input's RMSE. Repeats, sample counts and scenes receive equal weight. The trained comparison averages three fits at mean penalty 0.5. [See Tables 3 and 5 and the placement controls](results).
 
-To download just this submission, use the branch’s **Download ZIP** option on GitHub or clone with the following command.
+## Get the project
+
+On GitHub, choose **Code → Download ZIP**, extract the ZIP and open the project folder. To use Git instead, run
 
 ```sh
-git clone --single-branch --branch submission-vikram https://github.com/vikram-menon/admmdenoising.git
+git clone --single-branch https://github.com/vikram-menon/admmdenoising.git
+cd admmdenoising
 ```
+
+The repository includes the paper, code, tables and figures. To reproduce the results, download the two [experiment archives](#archives) separately.
 
 ## Read the code
 
@@ -30,18 +37,18 @@ git clone --single-branch --branch submission-vikram https://github.com/vikram-m
 
 ## Archives
 
-The [Markdown results](results/) and [paper figures](results/paper_figures/) can be read directly in the repository. Both downloads are needed to regenerate the report. The results ZIP alone is sufficient to inspect individual cases and study-level comparisons.
+[Download both ZIP files from Google Drive][archives-drive] to regenerate the report. For individual cases and study-level comparisons, download only `admm-results.zip`. You can also browse the [Markdown results](results/) and [paper figures](results/paper_figures/) directly in the repository.
 
 | Download | Size | Extract into | Contents |
 | --- | ---: | --- | --- |
-| `admm-assets-v9.zip` (link pending) | 10.51 GB | `assets/` | 17 pilot and 90 main layouts, 856 render bundles, meshes, pretrained and fine-tuned weights, 128 prediction bundles |
-| `admm-results-v9.zip` (link pending) | 508.83 MB | `evidence/` | 503 measurement tables, per-study write-ups, 165 comparison images, six paper figures and supporting records |
+| `admm-assets.zip` | 10.51 GB | `assets/` | 17 pilot and 90 main layouts, 856 render bundles, meshes, pretrained and fine-tuned weights, 128 prediction bundles |
+| `admm-results.zip` | 508.83 MB | `evidence/` | 503 measurement tables, per-study write-ups, 165 comparison images, six paper figures and supporting records |
 
 ### SHA-256 checksums
 
 ```text
-9d75fab961aaec95ff6c3196eb60d262561f0e3ee9444bf3e18103fc3e1bcf43  admm-assets-v9.zip
-ef7eddcd01bc9cc8fecd461f89006ec9c02fc091abe0d995211f7cd7e6cbb36c  admm-results-v9.zip
+9d75fab961aaec95ff6c3196eb60d262561f0e3ee9444bf3e18103fc3e1bcf43  admm-assets.zip
+be693900fff9e880b37d3827677fee78c2af7edcbf952a16e31f5f90fb2a94f4  admm-results.zip
 ```
 
 The results archive opens with a README. Its study index is at `evidence/results/detailed/README.md`. It preserves the precision of the raw tables. Pandas infers gzip or XZ compression when reading a filename ending in `.csv.gz` or `.csv.xz`. See [scene attribution](report/followups/E05/e05-20261211-v2/SCENES.md) and [rendering notes](data/RENDERING.md).

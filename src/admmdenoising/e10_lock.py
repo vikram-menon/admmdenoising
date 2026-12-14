@@ -26,7 +26,7 @@ from .e10_data import (
     V6,
     V7,
     V8,
-    V9,
+    E09_RECORDS,
     C,
     check,
     checked,
@@ -67,8 +67,8 @@ FILES = [
     V6 / "lock.json",
     V7 / "execution-plan.json",
     V8 / "REPRODUCE.md",
-    V9 / "model-registry.json",
-    V9 / "checkpoint-index.json",
+    E09_RECORDS / "model-registry.json",
+    E09_RECORDS / "checkpoint-index.json",
     P("configs/followups/e06.json"),
     P("configs/followups/e07.json"),
     P("configs/followups/e09.json"),
@@ -231,7 +231,7 @@ def gates():
         C["dev_aliases"] + [g + "/firefly" for g in C["groups"]]
     )
     assert winner == "e02/oidn/short/firefly" and not any(x["uses_reference"] for x in declared)
-    tests = read(V9 / "coverage.json")
+    tests = read(E09_RECORDS / "coverage.json")
     checks = read(audit / "coverage.json")
     hw = read(audit / "hardware.json")
     session = read(REP / "session.json")
@@ -260,7 +260,7 @@ def gates():
     )
     gate = dict(
         pinned_E05_metadata=checks["cases"] == 120 and len({e["parent"] for e in r["cases"]}) == 90,
-        split_history=read(V9 / "corpus.json")["split"] == "train-v2"
+        split_history=read(E09_RECORDS / "corpus.json")["split"] == "train-v2"
         and read(V6 / "lock.json")["selection_split"] == DEV,
         development_only=sel["predictions_recomputed_from_archives"] == 960 and sel["complete"],
         E09_paired=tests["verified_models"] == 12

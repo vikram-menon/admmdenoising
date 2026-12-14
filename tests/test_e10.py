@@ -169,7 +169,7 @@ class Replay(unittest.TestCase):
         if not base.exists():
             base = Path("data/renders/v2")
         if not base.exists():
-            self.skipTest("Extract the v9 archive to check the scene meshes")
+            self.skipTest("Extract the assets archive to check the scene meshes")
         with (
             patch.object(np, "load", side_effect=RuntimeError),
             patch("admmdenoising.e10_gpu.ROOT", base),

@@ -1,6 +1,6 @@
-# Numerical results from report v9
+# Numerical results from the paper
 
-[Study summaries and notation](README.md) · [Final paper](../report/reportv9.pdf)
+[Study summaries and notation](README.md) · [Final paper](../report/paper.pdf)
 
 These compact Markdown tables use rounded values. The full precision exports are in `results/paper_tables/` inside the results ZIP. The report command regenerates those exports and all six figures.
 

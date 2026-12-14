@@ -1,4 +1,4 @@
-"""Render the six v9 figures from archived observations and model outputs."""
+"""Render the six paper figures from archived observations and model outputs."""
 
 from hashlib import sha256
 from pathlib import Path

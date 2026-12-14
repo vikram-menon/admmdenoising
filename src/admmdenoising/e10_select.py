@@ -12,7 +12,7 @@ from .e10_data import (
     SEEDS,
     V6,
     V7,
-    V9,
+    E09_RECORDS,
     C,
     P,
     Reader,
@@ -83,7 +83,7 @@ def registry(winner):
                 uses_reference=False,
             )
         )
-    for model in read(V9 / "model-registry.json")["models"]:
+    for model in read(E09_RECORDS / "model-registry.json")["models"]:
         assert model["status"] == "verified" and model["next_eligible"] == ["single", "firefly"]
         for solver in model["next_eligible"]:
             spec = model["solver"][solver]
@@ -152,12 +152,12 @@ def main():
     aliases = read(V6 / "method-registry.json")["aliases"]
     selected = {aliases[a]: a for a in C["dev_aliases"]}
     groups = [g + "/firefly" for g in C["groups"]]
-    planned = {m["id"]: m for m in read(V9 / "model-registry.json")["models"]}
+    planned = {m["id"]: m for m in read(E09_RECORDS / "model-registry.json")["models"]}
     prior = read(V6 / "run.json")["backend"]["assets"]
     hold = defaultdict(dict)
     # The audit index is used only for bitwise implementation checks, never for ranking.
     audit = []
-    for folder in (V6, V9):
+    for folder in (V6, E09_RECORDS):
         path = folder / "per-case.csv.gz"
         check(path, history["provenance"][path.as_posix()])
         for r in rows(path):
@@ -306,7 +306,7 @@ def main():
             [
                 P(__file__).relative_to(P.cwd()),
                 V6 / "per-case.csv.gz",
-                V9 / "per-case.csv.gz",
+                E09_RECORDS / "per-case.csv.gz",
                 REP / "method-registry.json",
                 REP / "dev-replay.csv.gz",
             ]

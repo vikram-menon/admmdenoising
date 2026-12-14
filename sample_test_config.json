@@ -1,0 +1,6 @@
+{
+    "scenes": "/content/cmsc740/test",
+    "checkpoint": "/content/latest_ckpt.pt",
+    "out": "/content/drive/MyDrive/cmsc740/test",
+    "num_scenes": 5
+}

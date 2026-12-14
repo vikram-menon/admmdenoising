@@ -1,9 +1,11 @@
 import math
 from dataclasses import dataclass
+from pathlib import Path
 
 import numpy as np
 import numpy.typing as npt
 import torch
+
 from unet import InformationNetwork
 
 
@@ -13,6 +15,37 @@ class Scene:
     buckets: dict[int, npt.NDArray]
     reference: tuple[int, npt.NDArray]
     extra: npt.NDArray
+
+
+@dataclass
+class SceneFileNameConfig:
+    bucket_pattern: str = "buckets_spp{spp}.npy"
+    ref_pattern: str = "ref.npy"
+    extra_pattern: str = "aux.npy"
+    
+
+def parse_scene(path: Path, reference_spp: int, rendered_spps: tuple[int,...], config: SceneFileNameConfig) -> Scene:
+    buckets = {}
+    ref_path = path / config.ref_pattern
+    extra_path = path / config.extra_pattern
+    if not ref_path.exists() or not extra_path.exists():
+        if not ref_path.exists():
+            raise FileNotFoundError("Reference file does not exist.")
+        else:
+            raise FileNotFoundError("Auxillary file does not exist.")
+    
+    for spp in rendered_spps:
+        bucket_path = path / config.bucket_pattern.format(spp = spp)
+        if not bucket_path.exists():
+            raise FileNotFoundError("Bucket file does not exist.")
+        buckets[spp] = np.load(bucket_path)
+    
+    return Scene(
+        name = path.name,
+        buckets = buckets,
+        reference = (reference_spp, np.load(ref_path)),
+        extra = np.load(extra_path)
+    )
 
 
 def hwc_to_chw(img: npt.NDArray | torch.Tensor) -> torch.Tensor:

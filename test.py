@@ -85,15 +85,15 @@ def main():
             noisy = buckets.mean(axis = 0)
             identity_omega = np.broadcast_to(np.eye(3, dtype = np.float32), (noisy.shape[0], noisy.shape[1], 3, 3)).copy()
             best_psnr = 0
-            best_img_learned = torch.empty()
+            best_img_learned = torch.empty(1)
             for p in penalties:
                 learned_omega = get_pp_info_mat(buckets, scene.aux, network, device, spp)
-                img_learned = pnp_admm(noisy, learned_omega, device)
+                img_learned = pnp_admm(noisy, learned_omega, device, num_iters = 10)
                 psnr_learned = psnr(img_learned, reference)
                 if psnr_learned > best_psnr:
                     best_psnr, best_img_learned = psnr_learned, img_learned
 
-            img_identity = pnp_admm(noisy, identity_omega, device)
+            img_identity = pnp_admm(noisy, identity_omega, device, num_iters = 10)
             results[scene.name][spp]["noisy"] = psnr(noisy, reference)
             results[scene.name][spp]["identity"] = psnr(img_identity, reference)
             results[scene.name][spp]["learned"] = psnr(best_img_learned, reference)

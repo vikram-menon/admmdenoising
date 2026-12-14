@@ -5,7 +5,7 @@ import numpy.typing as npt
 import torch
 from torch.utils.data import DataLoader, Dataset
 
-from common import Scene, hwc_to_chw, lin_to_net_input
+from common import Scene, lin_to_net_input
 
 
 class TrainDataset(Dataset):
@@ -40,7 +40,7 @@ class TrainDataset(Dataset):
         crop_ub = self.scene_size - self.crop_size + 1
         x, y = tuple(rng.integers(low=0, high=crop_ub, size=2))
 
-        crop = scene.buckets[spp][selected_renders_mask, x:x + self.crop_size, y:y + self.crop_size, :].mean(axis = 0)
+        crop = scene.buckets[spp][selected_renders_mask, x:x + self.crop_size, y:y + self.crop_size, :]
         ref_crop = reference[x:x + self.crop_size, y:y + self.crop_size, :]
 
         #num_rots, flip = int(rng.integers(low=0, high=4)) - 2, rng.choice([True, False])
@@ -78,7 +78,7 @@ class TestDataset(Dataset):
         spp_idx = idx % len(self.spps)
         spp = self.spps[spp_idx]
         scene = self.scenes[scene_idx]
-        test_img_linear = scene.buckets[spp].mean(axis = 0)
+        test_img_linear = scene.buckets[spp]
         _, ref_img = scene.reference
         norm = (1 + test_img_linear.mean(axis = 0, dtype = np.float32)).astype(np.float32)
 

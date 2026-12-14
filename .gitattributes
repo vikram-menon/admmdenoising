@@ -1,0 +1,132 @@
+# Preserve the working-tree bytes used by the experiment's provenance hashes.
+src/**/*.py text eol=lf
+configs/*.json text eol=lf
+artifacts/records/**/*.json text eol=crlf
+
+# Preserve E03 input, test and result hashes on Windows checkouts.
+configs/followups/e03*.json text eol=lf
+tests/test_followup_e03.py text eol=lf
+tests/test_e03_analysis.py text eol=lf
+report/followups/E03/**/*.csv text eol=lf
+report/followups/E03/**/*.json text eol=crlf
+
+# Preserve the E04 run, selection, and analysis fingerprints.
+configs/followups/e04.json text eol=lf
+tests/test_e04*.py text eol=lf
+report/followups/E04/**/*.csv text eol=lf
+report/followups/E04/**/*.json text eol=crlf
+
+# Preserve E05 recipe, controller and verification hashes.
+configs/followups/e05.json text eol=lf
+scripts/colab_e05.py text eol=lf
+scripts/e05_attached.py text eol=lf
+scripts/e05_queue.py text eol=lf
+scripts/e05_batch_gpu.py text eol=lf
+scripts/e05_t4_order.py text eol=lf
+scripts/e05_t4_receipt.py text eol=lf
+scripts/e05_finish.py text eol=lf
+tests/test_e05*.py text eol=lf
+report/followups/E05/**/*.csv text eol=lf
+report/followups/E05/**/*.json text eol=crlf
+report/followups/E05/**/*.md text eol=lf
+report/followups/E05/**/*.py.txt text eol=lf
+
+# Preserve E06 code, development lock, tables and handoff hashes.
+configs/followups/e06.json text eol=lf
+scripts/*e06*.py text eol=lf
+tests/test_e06*.py text eol=lf
+report/followups/E06/**/*.csv text eol=lf
+report/followups/E06/**/*.json text eol=crlf
+report/followups/E06/**/*.md text eol=lf
+report/EXPERIMENT_ROADMAP.md text eol=lf
+
+# Preserve E08 archive verification and report hashes.
+configs/followups/e08.json text eol=lf
+scripts/*e08*.py text eol=lf
+tests/test_e08*.py text eol=lf
+report/followups/E08/**/*.csv text eol=lf
+report/followups/E08/**/*.json text eol=crlf
+report/followups/E08/**/*.md text eol=lf
+
+# Preserve E07 execution-plan, verification and report hashes.
+configs/followups/e07.json text eol=lf
+scripts/*e07*.py text eol=lf
+tests/test_e07*.py text eol=lf
+report/followups/E07/**/*.csv text eol=lf
+report/followups/E07/**/*.json text eol=crlf
+report/followups/E07/**/*.md text eol=lf
+
+# Keep the E09 supplement's verified bytes on checkout.
+configs/followups/e09s.json text eol=lf
+scripts/closeout_e09s.py text eol=lf
+scripts/test_e09s.py text eol=lf
+tests/test_e09s*.py text eol=lf
+report/followups/E09/HANDOFF.md text eol=lf
+report/followups/E09/e09s-20261212/**/*.csv text eol=lf
+report/followups/E09/e09s-20261212/**/*.md text eol=lf
+report/followups/E09/e09s-20261212/**/*.json text eol=crlf
+report/followups/E09/e09s-20261212/failures.json text eol=lf
+
+# Preserve E07-CPU configuration, measurement and report hashes.
+configs/followups/e07cpu.json text eol=lf
+report/followups/E07-CPU/**/*.csv text eol=lf
+report/followups/E07-CPU/**/*.json text eol=crlf
+report/followups/E07-CPU/**/*.md text eol=lf
+
+# Preserve hashes from the original E09 paired run.
+configs/followups/e09.json text eol=lf
+scripts/closeout_e09.py text eol=lf
+scripts/colab_e09.py text eol=lf
+scripts/e09_*.py text eol=lf
+scripts/test_e09_local.py text eol=lf
+tests/test_e09.py text eol=lf
+tests/test_e09_stats.py text eol=lf
+report/followups/E09/e09-20261212-paired/*.csv text eol=lf
+report/followups/E09/e09-20261212-paired/*.md text eol=lf
+report/followups/E09/e09-20261212-paired/*.json text eol=crlf
+report/followups/E09/e09-20261212-paired/*.py.txt text eol=lf
+
+# Preserve the E10 pre-test lock and reproducible exports.
+configs/followups/e10.json text eol=lf
+scripts/*e10*.py text eol=lf
+tests/test_e10.py text eol=lf
+report/followups/E10/**/*.md text eol=lf
+report/followups/E10/**/*.json text eol=lf
+report/followups/E10/**/*.sha256 text eol=lf
+report/followups/E10/**/*.csv text eol=lf
+
+# Keep the E14 offline diagnostic and its sealed tables byte-stable.
+configs/followups/e14.json text eol=lf
+scripts/e14*.py text eol=lf
+tests/test_e14*.py text eol=lf
+report/followups/E14/**/*.md text eol=lf
+report/followups/E14/**/*.json text eol=lf
+report/followups/E14/**/*.csv text eol=lf
+
+# Preserve E11's CPU continuation, scores and archive checks on checkout.
+configs/followups/e11.json text eol=lf
+scripts/e11*.py text eol=lf
+tests/test_e11*.py text eol=lf
+report/followups/E11/**/*.md text eol=lf
+report/followups/E11/**/*.json text eol=lf
+report/followups/E11/**/*.csv text eol=lf
+
+# Preserve E12's development freeze, transfer receipts and verified tables.
+configs/followups/e12.json text eol=lf
+scripts/e12*.py text eol=lf
+tests/test_e12*.py text eol=lf
+report/followups/E12/**/*.md text eol=lf
+report/followups/E12/**/*.csv text eol=lf
+report/followups/E12/**/*.json text eol=crlf
+report/followups/E12/**/*.pin text eol=crlf
+report/followups/E12/**/*.sha256 text eol=crlf
+
+# Preserve E13's development selection, transfer lock and score ledgers.
+configs/followups/e13.json text eol=lf
+scripts/e13*.py text eol=lf
+tests/test_e13*.py text eol=lf
+report/followups/E13/**/*.md text eol=lf
+report/followups/E13/**/*.csv text eol=lf
+report/followups/E13/**/*.json text eol=crlf
+report/followups/E13/**/*.pin text eol=crlf
+report/followups/E13/**/*.sha256 text eol=crlf

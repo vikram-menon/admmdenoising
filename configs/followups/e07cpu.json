@@ -1,0 +1,33 @@
+{
+  "id": "e07cpu-20261212-local",
+  "start_utc": "2026-12-12T14:50:03+00:00",
+  "target_utc": "2026-12-12T18:15:00+00:00",
+  "stop_measurements_utc": "2026-12-12T18:25:00+00:00",
+  "deadline_utc": "2026-12-12T18:45:00+00:00",
+  "extension": "User extended the original 150/180-minute window on Dec 12 to account for the E09 CPU wait. Target 13:15, stop all work 13:45 Eastern. Reserve at least 20 minutes.",
+  "threads": 8, "variant": "llvm_ad_rgb", "split": "audit-v2", "resolution": 256,
+  "parents": ["complex-abeautifulgame","diffuse-maze-end","emitter-jewels","glass-aquarium","glossy-pinball","indirect-mezzanine","media-haze","outdoor-park","texture-mosaic","thin-rail"],
+  "historical": ["glossy-held","rooms-held"],
+  "pilot_cost": ["media-haze","complex-abeautifulgame"],
+  "seeds": 3, "timed": 3, "seed": 74007, "resamples": 10000, "tie": 1e-7,
+  "sigma_255": 10, "rho": {"frozen": 0.75, "oidn": 0.25}, "alpha": 0.9,
+  "tolerances": {
+    "historical": {"guide_normal_rms": 0.10, "guide_albedo_rms": 0.06, "depth_relative_rms": 0.08,
+      "mask_disagreement": 0.02, "mean_rgb_relative": 0.05, "relative_rmse_range": [0.5,2.0],
+      "mean_tile_normalized_rms": 0.15, "tile_side": 16},
+    "direct_rms": {"frozen": 0.00001, "oidn": 0.0001},
+    "map_max": 0.000002, "mean_w": 0.000001, "repeat_rms": 0.000001, "first_rms": 0.000001
+  },
+  "native_batch": 128, "fresh_seed_start": 24000000,
+  "unstable_slope": "Flag if any paired seed difference is nonpositive or the difference of the two median times does not exceed twice the sum of the two repeat/seed median absolute deviations.",
+  "drift_fraction": 0.15,
+  "anchors": ["raw@16","raw@32","raw@64","raw@128","oidn/single@8","oidn/single@32"],
+  "tiers": [
+    ["raw@8","raw@16","raw@32","oidn/single@8","rgb/single@8","frozen/single@8","frozen/k2/scalar@8","frozen/k2/firefly@8"],
+    ["raw@64","oidn/single@32","rgb/single@32","frozen/single@32","frozen/k2/scalar@32","frozen/k2/firefly@32"],
+    ["raw@128","frozen/k8/scalar@32","frozen/k8/firefly@32"],
+    ["frozen/k8/scalar@8","frozen/k8/firefly@8"],
+    ["oidn/k2/scalar@8","oidn/k2/firefly@8"],
+    ["oidn/single@16","rgb/single@16"]
+  ]
+}

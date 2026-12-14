@@ -1,0 +1,3929 @@
+{
+  "aliases": {
+    "1k-spatial/blend": "1k-spatial-s15-blend-r1-a0.9-k1",
+    "1k-spatial/cap": "1k-spatial-s15-cap5x8-k1",
+    "1k-spatial/cap-only": "none-snone-cap5x8-k0",
+    "1k-spatial/cross-firefly": "1k-spatial-s15-firefly-r1-a0.9-cuniform-k8",
+    "1k-spatial/cross-scalar": "1k-spatial-s15-scalar-r1-a0-cuniform-k8",
+    "1k-spatial/cross-single": "1k-spatial-s15-single-cuniform-k1",
+    "1k-spatial/direct": "1k-spatial-s15-single-k1",
+    "1k-spatial/repeat": "1k-spatial-s15-repeat-k8",
+    "1k-uniform/blend": "1k-uniform-s15-blend-r1-a0.9-k1",
+    "1k-uniform/cross-firefly": "1k-uniform-s15-firefly-r1-a0.9-cspatial-k8",
+    "1k-uniform/cross-scalar": "1k-uniform-s15-scalar-r1-a0-cspatial-k8",
+    "1k-uniform/cross-single": "1k-uniform-s15-single-cspatial-k1",
+    "1k-uniform/direct": "1k-uniform-s15-single-k1",
+    "1k-uniform/repeat": "1k-uniform-s15-repeat-k8",
+    "alone/cap": "none-snone-cap5x2-k0",
+    "e02/1k-spatial/best_iterative": "1k-spatial-s15-firefly-r0.75-a0.9-k6",
+    "e02/1k-spatial/best_weaker_strength": "1k-spatial-s15-firefly-r0.75-a0.75-k8",
+    "e02/1k-spatial/blend2": "1k-spatial-s15-blend-r0.5-a0.9-k1",
+    "e02/1k-spatial/blend8": "1k-spatial-s15-blend-r0.75-a0.9-k1",
+    "e02/1k-spatial/one_pass": "1k-spatial-s15-single-k1",
+    "e02/1k-spatial/repeat2": "1k-spatial-s15-repeat-k2",
+    "e02/1k-spatial/repeat8": "1k-spatial-s15-repeat-k8",
+    "e02/1k-spatial/short/direct": "1k-spatial-s15-single-k1",
+    "e02/1k-spatial/short/firefly": "1k-spatial-s15-firefly-r0.5-a0.9-k2",
+    "e02/1k-spatial/short/scalar": "1k-spatial-s15-scalar-r0.5-a0-k2",
+    "e02/1k-spatial/short_including_one_pass": "1k-spatial-s15-firefly-r0.5-a0.9-k2",
+    "e02/1k-uniform/best_iterative": "1k-uniform-s15-firefly-r0.5-a0.9-k3",
+    "e02/1k-uniform/best_weaker_strength": "1k-uniform-s15-firefly-r0.5-a0.75-k3",
+    "e02/1k-uniform/one_pass": "1k-uniform-s15-single-k1",
+    "e02/1k-uniform/short/direct": "1k-uniform-s15-single-k1",
+    "e02/1k-uniform/short/firefly": "1k-uniform-s15-firefly-r0.5-a0.9-k3",
+    "e02/1k-uniform/short/scalar": "1k-uniform-s15-scalar-r0.5-a0-k3",
+    "e02/1k-uniform/short_including_one_pass": "1k-uniform-s15-firefly-r0.5-a0.9-k3",
+    "e02/frozen/best_iterative": "frozen-s20-firefly-r0.75-a0.9-k16",
+    "e02/frozen/best_weaker_strength": "frozen-s20-firefly-r1-a0.75-k16",
+    "e02/frozen/one_pass": "frozen-s20-single-k1",
+    "e02/frozen/short/direct": "frozen-s20-single-k1",
+    "e02/frozen/short/firefly": "frozen-s20-firefly-r0.75-a0.9-k3",
+    "e02/frozen/short/scalar": "frozen-s20-scalar-r0.75-a0-k3",
+    "e02/frozen/short_including_one_pass": "frozen-s20-firefly-r0.75-a0.9-k3",
+    "e02/oidn/best_iterative": "oidn-snone-firefly-r0.25-a0.9-k3",
+    "e02/oidn/best_weaker_strength": "oidn-snone-firefly-r0.5-a0.25-k16",
+    "e02/oidn/blend3": "oidn-snone-blend-r0.25-a0.9-k1",
+    "e02/oidn/blend8": "oidn-snone-blend-r0.5-a0.9-k1",
+    "e02/oidn/one_pass": "oidn-snone-single-k1",
+    "e02/oidn/repeat3": "oidn-snone-repeat-k3",
+    "e02/oidn/repeat8": "oidn-snone-repeat-k8",
+    "e02/oidn/short/direct": "oidn-snone-single-k1",
+    "e02/oidn/short/firefly": "oidn-snone-firefly-r0.25-a0.9-k3",
+    "e02/oidn/short/scalar": "oidn-snone-scalar-r0.25-a0-k3",
+    "e02/oidn/short_including_one_pass": "oidn-snone-firefly-r0.25-a0.9-k3",
+    "e03/frozen-3/direct": "frozen-s20-single-k1",
+    "e03/frozen-3/firefly": "frozen-s20-firefly-r1-a0.9-k3",
+    "e03/frozen-3/scalar": "frozen-s20-scalar-r1-a0-k3",
+    "e03/frozen-8-alt/direct": "frozen-s20-single-k1",
+    "e03/frozen-8-alt/firefly": "frozen-s20-firefly-r0.75-a0.9-k8",
+    "e03/frozen-8-alt/scalar": "frozen-s20-scalar-r0.75-a0-k8",
+    "e03/frozen-8-alt/winner": "frozen-s20-product-r0.75-a0.9-k8",
+    "e03/frozen-8/direct": "frozen-s20-single-k1",
+    "e03/frozen-8/firefly": "frozen-s20-firefly-r1-a0.9-k8",
+    "e03/frozen-8/scalar": "frozen-s20-scalar-r1-a0-k8",
+    "e03/oidn-3/direct": "oidn-snone-single-k1",
+    "e03/oidn-3/firefly": "oidn-snone-firefly-r0.25-a0.9-k3",
+    "e03/oidn-3/scalar": "oidn-snone-scalar-r0.25-a0-k3",
+    "e03/oidn-3/winner": "oidn-snone-product-r0.25-a0.9-k3",
+    "e03/oidn-8/direct": "oidn-snone-single-k1",
+    "e03/oidn-8/firefly": "oidn-snone-firefly-r0.5-a0.9-k8",
+    "e03/oidn-8/scalar": "oidn-snone-scalar-r0.5-a0-k8",
+    "e03/spatial-2/direct": "1k-spatial-s15-single-k1",
+    "e03/spatial-2/firefly": "1k-spatial-s15-firefly-r0.5-a0.9-k2",
+    "e03/spatial-2/scalar": "1k-spatial-s15-scalar-r0.5-a0-k2",
+    "e03/spatial-2/winner": "1k-spatial-s15-pooled-r0.5-a0.9-k2",
+    "e03/spatial-8/direct": "1k-spatial-s15-single-k1",
+    "e03/spatial-8/firefly": "1k-spatial-s15-firefly-r0.75-a0.9-k8",
+    "e03/spatial-8/scalar": "1k-spatial-s15-scalar-r0.75-a0-k8",
+    "e03/spatial-8/winner": "1k-spatial-s15-pooled-r0.75-a0.9-k8",
+    "e03/uniform-3/direct": "1k-uniform-s15-single-k1",
+    "e03/uniform-3/firefly": "1k-uniform-s15-firefly-r0.5-a0.9-k3",
+    "e03/uniform-3/scalar": "1k-uniform-s15-scalar-r0.5-a0-k3",
+    "e03/uniform-3/winner": "1k-uniform-s15-pooled-r0.5-a0.9-k3",
+    "e03/uniform-8/direct": "1k-uniform-s15-single-k1",
+    "e03/uniform-8/firefly": "1k-uniform-s15-firefly-r0.75-a0.9-k8",
+    "e03/uniform-8/scalar": "1k-uniform-s15-scalar-r0.75-a0-k8",
+    "e03/uniform-8/winner": "1k-uniform-s15-pooled-r0.75-a0.9-k8",
+    "frozen/blend": "frozen-s15-blend-r1-a0.9-k1",
+    "frozen/direct": "frozen-s15-single-k1",
+    "frozen/repeat": "frozen-s15-repeat-k8",
+    "historical/1k-spatial/direct": "1k-spatial-s15-single-k1",
+    "historical/1k-spatial/firefly": "1k-spatial-s15-firefly-r1-a0.9-k8",
+    "historical/1k-spatial/scalar": "1k-spatial-s15-scalar-r1-a0-k8",
+    "historical/1k-spatial/shuffled": "1k-spatial-s15-fire-shuffled-r1-a0.9-p12026-k8",
+    "historical/1k-uniform/direct": "1k-uniform-s15-single-k1",
+    "historical/1k-uniform/firefly": "1k-uniform-s15-firefly-r1-a0.9-k8",
+    "historical/1k-uniform/scalar": "1k-uniform-s15-scalar-r1-a0-k8",
+    "historical/1k-uniform/shuffled": "1k-uniform-s15-fire-shuffled-r1-a0.9-p12026-k8",
+    "historical/frozen/direct": "frozen-s15-single-k1",
+    "historical/frozen/firefly": "frozen-s15-firefly-r1-a0.9-k8",
+    "historical/frozen/scalar": "frozen-s15-scalar-r1-a0-k8",
+    "historical/frozen/shuffled": "frozen-s15-fire-shuffled-r1-a0.9-p12026-k8",
+    "historical/oidn/direct": "oidn-snone-single-k1",
+    "historical/oidn/firefly": "oidn-snone-firefly-r0.25-a0.9-k8",
+    "historical/oidn/scalar": "oidn-snone-scalar-r0.25-a0-k8",
+    "historical/oidn/shuffled": "oidn-snone-fire-shuffled-r0.25-a0.9-p12026-k8",
+    "oidn/blend": "oidn-snone-blend-r0.25-a0.9-k1",
+    "oidn/cap": "oidn-snone-cap3x8-k1",
+    "oidn/cap-only": "none-snone-cap3x8-k0",
+    "oidn/direct": "oidn-snone-single-k1",
+    "oidn/repeat": "oidn-snone-repeat-k8",
+    "pool/fixed/k2/direct": "1k-spatial-s15-single-k1",
+    "pool/fixed/k2/firefly": "1k-spatial-s15-firefly-r0.5-a0.9-k2",
+    "pool/fixed/k2/flat": "1k-spatial-s15-flat-r0.5-a0.9-k2",
+    "pool/fixed/k2/histogram": "1k-spatial-s15-histogram-r0.5-a0.9-p12026-k2",
+    "pool/fixed/k2/pooled": "1k-spatial-s15-pooled-r0.5-a0.9-k2",
+    "pool/fixed/k2/s12026": "1k-spatial-s15-pool-shuffled-r0.5-a0.9-p12026-k2",
+    "pool/fixed/k2/s12027": "1k-spatial-s15-pool-shuffled-r0.5-a0.9-p12027-k2",
+    "pool/fixed/k2/s12028": "1k-spatial-s15-pool-shuffled-r0.5-a0.9-p12028-k2",
+    "pool/fixed/k2/s12029": "1k-spatial-s15-pool-shuffled-r0.5-a0.9-p12029-k2",
+    "pool/fixed/k2/s12030": "1k-spatial-s15-pool-shuffled-r0.5-a0.9-p12030-k2",
+    "pool/fixed/k2/scalar": "1k-spatial-s15-scalar-r0.5-a0-k2",
+    "pool/fixed/k2/shuffled": "1k-spatial-s15-fire-shuffled-r0.5-a0.9-p12026-k2",
+    "pool/fixed/k8/direct": "1k-spatial-s15-single-k1",
+    "pool/fixed/k8/firefly": "1k-spatial-s15-firefly-r0.75-a0.9-k8",
+    "pool/fixed/k8/flat": "1k-spatial-s15-flat-r0.75-a0.9-k8",
+    "pool/fixed/k8/histogram": "1k-spatial-s15-histogram-r0.75-a0.9-p12026-k8",
+    "pool/fixed/k8/pooled": "1k-spatial-s15-pooled-r0.75-a0.9-k8",
+    "pool/fixed/k8/s12026": "1k-spatial-s15-pool-shuffled-r0.75-a0.9-p12026-k8",
+    "pool/fixed/k8/s12027": "1k-spatial-s15-pool-shuffled-r0.75-a0.9-p12027-k8",
+    "pool/fixed/k8/s12028": "1k-spatial-s15-pool-shuffled-r0.75-a0.9-p12028-k8",
+    "pool/fixed/k8/s12029": "1k-spatial-s15-pool-shuffled-r0.75-a0.9-p12029-k8",
+    "pool/fixed/k8/s12030": "1k-spatial-s15-pool-shuffled-r0.75-a0.9-p12030-k8",
+    "pool/fixed/k8/scalar": "1k-spatial-s15-scalar-r0.75-a0-k8",
+    "pool/fixed/k8/shuffled": "1k-spatial-s15-fire-shuffled-r0.75-a0.9-p12026-k8",
+    "pool/retuned/k2/direct": "1k-spatial-s15-single-k1",
+    "pool/retuned/k2/firefly": "1k-spatial-s15-firefly-r0.03125-a0.9-k2",
+    "pool/retuned/k2/flat": "1k-spatial-s15-flat-r0.03125-a0.9-k2",
+    "pool/retuned/k2/histogram": "1k-spatial-s15-histogram-r0.03125-a0.9-p12026-k2",
+    "pool/retuned/k2/pooled": "1k-spatial-s15-pooled-r0.03125-a0.9-k2",
+    "pool/retuned/k2/s12026": "1k-spatial-s15-pool-shuffled-r0.03125-a0.9-p12026-k2",
+    "pool/retuned/k2/s12027": "1k-spatial-s15-pool-shuffled-r0.03125-a0.9-p12027-k2",
+    "pool/retuned/k2/s12028": "1k-spatial-s15-pool-shuffled-r0.03125-a0.9-p12028-k2",
+    "pool/retuned/k2/s12029": "1k-spatial-s15-pool-shuffled-r0.03125-a0.9-p12029-k2",
+    "pool/retuned/k2/s12030": "1k-spatial-s15-pool-shuffled-r0.03125-a0.9-p12030-k2",
+    "pool/retuned/k2/scalar": "1k-spatial-s15-scalar-r0.03125-a0-k2",
+    "pool/retuned/k2/shuffled": "1k-spatial-s15-fire-shuffled-r0.03125-a0.9-p12026-k2",
+    "pool/retuned/k8/direct": "1k-spatial-s15-single-k1",
+    "pool/retuned/k8/firefly": "1k-spatial-s15-firefly-r0.125-a0.9-k8",
+    "pool/retuned/k8/flat": "1k-spatial-s15-flat-r0.125-a0.9-k8",
+    "pool/retuned/k8/histogram": "1k-spatial-s15-histogram-r0.125-a0.9-p12026-k8",
+    "pool/retuned/k8/pooled": "1k-spatial-s15-pooled-r0.125-a0.9-k8",
+    "pool/retuned/k8/s12026": "1k-spatial-s15-pool-shuffled-r0.125-a0.9-p12026-k8",
+    "pool/retuned/k8/s12027": "1k-spatial-s15-pool-shuffled-r0.125-a0.9-p12027-k8",
+    "pool/retuned/k8/s12028": "1k-spatial-s15-pool-shuffled-r0.125-a0.9-p12028-k8",
+    "pool/retuned/k8/s12029": "1k-spatial-s15-pool-shuffled-r0.125-a0.9-p12029-k8",
+    "pool/retuned/k8/s12030": "1k-spatial-s15-pool-shuffled-r0.125-a0.9-p12030-k8",
+    "pool/retuned/k8/scalar": "1k-spatial-s15-scalar-r0.125-a0-k8",
+    "pool/retuned/k8/shuffled": "1k-spatial-s15-fire-shuffled-r0.125-a0.9-p12026-k8",
+    "raw": "none-snone-raw-k0",
+    "retuned/1k-spatial/best_including_one_pass": "1k-spatial-s15-firefly-r0.125-a0.9-k6",
+    "retuned/1k-spatial/best_iterative": "1k-spatial-s15-firefly-r0.125-a0.9-k6",
+    "retuned/1k-spatial/direct": "1k-spatial-s15-single-k1",
+    "retuned/1k-spatial/firefly-best": "1k-spatial-s15-firefly-r0.125-a0.9-k6",
+    "retuned/1k-spatial/firefly-short": "1k-spatial-s15-firefly-r0.125-a0.9-k4",
+    "retuned/1k-spatial/k12/direct": "1k-spatial-s15-single-k1",
+    "retuned/1k-spatial/k12/firefly": "1k-spatial-s15-firefly-r0.125-a0.9-k12",
+    "retuned/1k-spatial/k12/independent": "1k-spatial-s15-firefly-r0.25-a0.9-k12",
+    "retuned/1k-spatial/k12/scalar": "1k-spatial-s15-scalar-r0.125-a0-k12",
+    "retuned/1k-spatial/k16/direct": "1k-spatial-s15-single-k1",
+    "retuned/1k-spatial/k16/firefly": "1k-spatial-s15-firefly-r0.25-a0.9-k16",
+    "retuned/1k-spatial/k16/independent": "1k-spatial-s15-firefly-r0.25-a0.9-k16",
+    "retuned/1k-spatial/k16/scalar": "1k-spatial-s15-scalar-r0.25-a0-k16",
+    "retuned/1k-spatial/k2/direct": "1k-spatial-s15-single-k1",
+    "retuned/1k-spatial/k2/firefly": "1k-spatial-s15-firefly-r0.03125-a0.9-k2",
+    "retuned/1k-spatial/k2/independent": "1k-spatial-s15-firefly-r0.03125-a0.9-k2",
+    "retuned/1k-spatial/k2/scalar": "1k-spatial-s15-scalar-r0.03125-a0-k2",
+    "retuned/1k-spatial/k3/blend": "1k-spatial-s15-blend-r0.03125-a0.9-k1",
+    "retuned/1k-spatial/k3/direct": "1k-spatial-s15-single-k1",
+    "retuned/1k-spatial/k3/firefly": "1k-spatial-s15-firefly-r0.03125-a0.9-k3",
+    "retuned/1k-spatial/k3/independent": "1k-spatial-s15-firefly-r0.0625-a0.9-k3",
+    "retuned/1k-spatial/k3/repeat": "1k-spatial-s15-repeat-k3",
+    "retuned/1k-spatial/k3/scalar": "1k-spatial-s15-scalar-r0.03125-a0-k3",
+    "retuned/1k-spatial/k3/shuffled": "1k-spatial-s15-fire-shuffled-r0.03125-a0.9-p12026-k3",
+    "retuned/1k-spatial/k4/direct": "1k-spatial-s15-single-k1",
+    "retuned/1k-spatial/k4/firefly": "1k-spatial-s15-firefly-r0.0625-a0.9-k4",
+    "retuned/1k-spatial/k4/independent": "1k-spatial-s15-firefly-r0.125-a0.9-k4",
+    "retuned/1k-spatial/k4/scalar": "1k-spatial-s15-scalar-r0.0625-a0-k4",
+    "retuned/1k-spatial/k6/direct": "1k-spatial-s15-single-k1",
+    "retuned/1k-spatial/k6/firefly": "1k-spatial-s15-firefly-r0.125-a0.9-k6",
+    "retuned/1k-spatial/k6/independent": "1k-spatial-s15-firefly-r0.125-a0.9-k6",
+    "retuned/1k-spatial/k6/scalar": "1k-spatial-s15-scalar-r0.125-a0-k6",
+    "retuned/1k-spatial/k8/blend": "1k-spatial-s15-blend-r0.125-a0.9-k1",
+    "retuned/1k-spatial/k8/direct": "1k-spatial-s15-single-k1",
+    "retuned/1k-spatial/k8/firefly": "1k-spatial-s15-firefly-r0.125-a0.9-k8",
+    "retuned/1k-spatial/k8/independent": "1k-spatial-s15-firefly-r0.125-a0.9-k8",
+    "retuned/1k-spatial/k8/repeat": "1k-spatial-s15-repeat-k8",
+    "retuned/1k-spatial/k8/scalar": "1k-spatial-s15-scalar-r0.125-a0-k8",
+    "retuned/1k-spatial/k8/shuffled": "1k-spatial-s15-fire-shuffled-r0.125-a0.9-p12026-k8",
+    "retuned/1k-spatial/scalar-best": "1k-spatial-s15-scalar-r0.125-a0-k6",
+    "retuned/1k-spatial/scalar-short": "1k-spatial-s15-scalar-r0.03125-a0-k3",
+    "retuned/1k-spatial/short_including_one_pass": "1k-spatial-s15-firefly-r0.125-a0.9-k4",
+    "retuned/1k-spatial/weak": "1k-spatial-s15-firefly-r0.125-a0.75-k6",
+    "retuned/1k-uniform/best_including_one_pass": "1k-uniform-s15-firefly-r0.125-a0.9-k8",
+    "retuned/1k-uniform/best_iterative": "1k-uniform-s15-firefly-r0.125-a0.9-k8",
+    "retuned/1k-uniform/direct": "1k-uniform-s15-single-k1",
+    "retuned/1k-uniform/firefly-best": "1k-uniform-s15-firefly-r0.125-a0.9-k8",
+    "retuned/1k-uniform/firefly-short": "1k-uniform-s15-firefly-r0.0625-a0.9-k4",
+    "retuned/1k-uniform/k12/direct": "1k-uniform-s15-single-k1",
+    "retuned/1k-uniform/k12/firefly": "1k-uniform-s15-firefly-r0.125-a0.9-k12",
+    "retuned/1k-uniform/k12/independent": "1k-uniform-s15-firefly-r0.125-a0.9-k12",
+    "retuned/1k-uniform/k12/scalar": "1k-uniform-s15-scalar-r0.125-a0-k12",
+    "retuned/1k-uniform/k16/direct": "1k-uniform-s15-single-k1",
+    "retuned/1k-uniform/k16/firefly": "1k-uniform-s15-firefly-r0.125-a0.9-k16",
+    "retuned/1k-uniform/k16/independent": "1k-uniform-s15-firefly-r0.125-a0.9-k16",
+    "retuned/1k-uniform/k16/scalar": "1k-uniform-s15-scalar-r0.125-a0-k16",
+    "retuned/1k-uniform/k2/direct": "1k-uniform-s15-single-k1",
+    "retuned/1k-uniform/k2/firefly": "1k-uniform-s15-firefly-r0.03125-a0.9-k2",
+    "retuned/1k-uniform/k2/independent": "1k-uniform-s15-firefly-r0.03125-a0.9-k2",
+    "retuned/1k-uniform/k2/scalar": "1k-uniform-s15-scalar-r0.03125-a0-k2",
+    "retuned/1k-uniform/k3/blend": "1k-uniform-s15-blend-r0.03125-a0.9-k1",
+    "retuned/1k-uniform/k3/direct": "1k-uniform-s15-single-k1",
+    "retuned/1k-uniform/k3/firefly": "1k-uniform-s15-firefly-r0.03125-a0.9-k3",
+    "retuned/1k-uniform/k3/independent": "1k-uniform-s15-firefly-r0.03125-a0.9-k3",
+    "retuned/1k-uniform/k3/repeat": "1k-uniform-s15-repeat-k3",
+    "retuned/1k-uniform/k3/scalar": "1k-uniform-s15-scalar-r0.03125-a0-k3",
+    "retuned/1k-uniform/k3/shuffled": "1k-uniform-s15-fire-shuffled-r0.03125-a0.9-p12026-k3",
+    "retuned/1k-uniform/k4/direct": "1k-uniform-s15-single-k1",
+    "retuned/1k-uniform/k4/firefly": "1k-uniform-s15-firefly-r0.03125-a0.9-k4",
+    "retuned/1k-uniform/k4/independent": "1k-uniform-s15-firefly-r0.0625-a0.9-k4",
+    "retuned/1k-uniform/k4/scalar": "1k-uniform-s15-scalar-r0.03125-a0-k4",
+    "retuned/1k-uniform/k6/direct": "1k-uniform-s15-single-k1",
+    "retuned/1k-uniform/k6/firefly": "1k-uniform-s15-firefly-r0.0625-a0.9-k6",
+    "retuned/1k-uniform/k6/independent": "1k-uniform-s15-firefly-r0.125-a0.9-k6",
+    "retuned/1k-uniform/k6/scalar": "1k-uniform-s15-scalar-r0.0625-a0-k6",
+    "retuned/1k-uniform/k8/blend": "1k-uniform-s15-blend-r0.125-a0.9-k1",
+    "retuned/1k-uniform/k8/direct": "1k-uniform-s15-single-k1",
+    "retuned/1k-uniform/k8/firefly": "1k-uniform-s15-firefly-r0.125-a0.9-k8",
+    "retuned/1k-uniform/k8/independent": "1k-uniform-s15-firefly-r0.125-a0.9-k8",
+    "retuned/1k-uniform/k8/repeat": "1k-uniform-s15-repeat-k8",
+    "retuned/1k-uniform/k8/scalar": "1k-uniform-s15-scalar-r0.125-a0-k8",
+    "retuned/1k-uniform/k8/shuffled": "1k-uniform-s15-fire-shuffled-r0.125-a0.9-p12026-k8",
+    "retuned/1k-uniform/scalar-best": "1k-uniform-s15-scalar-r0.125-a0-k16",
+    "retuned/1k-uniform/scalar-short": "1k-uniform-s15-scalar-r0.03125-a0-k3",
+    "retuned/1k-uniform/short_including_one_pass": "1k-uniform-s15-firefly-r0.0625-a0.9-k4",
+    "retuned/1k-uniform/weak": "1k-uniform-s15-firefly-r0.125-a0.75-k8",
+    "retuned/frozen/best_including_one_pass": "frozen-s15-firefly-r0.5-a0.9-k16",
+    "retuned/frozen/best_iterative": "frozen-s15-firefly-r0.5-a0.9-k16",
+    "retuned/frozen/direct": "frozen-s10-single-k1",
+    "retuned/frozen/firefly-best": "frozen-s15-firefly-r0.5-a0.9-k16",
+    "retuned/frozen/firefly-short": "frozen-s15-firefly-r0.5-a0.9-k4",
+    "retuned/frozen/k12/direct": "frozen-s15-single-k1",
+    "retuned/frozen/k12/firefly": "frozen-s15-firefly-r0.5-a0.9-k12",
+    "retuned/frozen/k12/independent": "frozen-s15-firefly-r0.5-a0.9-k12",
+    "retuned/frozen/k12/scalar": "frozen-s15-scalar-r0.5-a0-k12",
+    "retuned/frozen/k16/direct": "frozen-s15-single-k1",
+    "retuned/frozen/k16/firefly": "frozen-s15-firefly-r0.5-a0.9-k16",
+    "retuned/frozen/k16/independent": "frozen-s15-firefly-r0.5-a0.9-k16",
+    "retuned/frozen/k16/scalar": "frozen-s15-scalar-r0.5-a0-k16",
+    "retuned/frozen/k2/direct": "frozen-s10-single-k1",
+    "retuned/frozen/k2/firefly": "frozen-s10-firefly-r0.75-a0.9-k2",
+    "retuned/frozen/k2/independent": "frozen-s10-firefly-r0.75-a0.9-k2",
+    "retuned/frozen/k2/scalar": "frozen-s10-scalar-r0.75-a0-k2",
+    "retuned/frozen/k3/direct": "frozen-s15-single-k1",
+    "retuned/frozen/k3/firefly": "frozen-s15-firefly-r0.5-a0.9-k3",
+    "retuned/frozen/k3/independent": "frozen-s15-firefly-r0.5-a0.9-k3",
+    "retuned/frozen/k3/scalar": "frozen-s15-scalar-r0.5-a0-k3",
+    "retuned/frozen/k4/blend": "frozen-s15-blend-r0.5-a0.9-k1",
+    "retuned/frozen/k4/direct": "frozen-s15-single-k1",
+    "retuned/frozen/k4/firefly": "frozen-s15-firefly-r0.5-a0.9-k4",
+    "retuned/frozen/k4/independent": "frozen-s15-firefly-r0.5-a0.9-k4",
+    "retuned/frozen/k4/repeat": "frozen-s15-repeat-k4",
+    "retuned/frozen/k4/scalar": "frozen-s15-scalar-r0.5-a0-k4",
+    "retuned/frozen/k4/shuffled": "frozen-s15-fire-shuffled-r0.5-a0.9-p12026-k4",
+    "retuned/frozen/k6/direct": "frozen-s15-single-k1",
+    "retuned/frozen/k6/firefly": "frozen-s15-firefly-r0.5-a0.9-k6",
+    "retuned/frozen/k6/independent": "frozen-s15-firefly-r0.5-a0.9-k6",
+    "retuned/frozen/k6/scalar": "frozen-s15-scalar-r0.5-a0-k6",
+    "retuned/frozen/k8/blend": "frozen-s15-blend-r0.5-a0.9-k1",
+    "retuned/frozen/k8/direct": "frozen-s15-single-k1",
+    "retuned/frozen/k8/firefly": "frozen-s15-firefly-r0.5-a0.9-k8",
+    "retuned/frozen/k8/independent": "frozen-s15-firefly-r0.5-a0.9-k8",
+    "retuned/frozen/k8/repeat": "frozen-s15-repeat-k8",
+    "retuned/frozen/k8/scalar": "frozen-s15-scalar-r0.5-a0-k8",
+    "retuned/frozen/k8/shuffled": "frozen-s15-fire-shuffled-r0.5-a0.9-p12026-k8",
+    "retuned/frozen/scalar-best": "frozen-s15-scalar-r0.5-a0-k16",
+    "retuned/frozen/scalar-short": "frozen-s15-scalar-r0.5-a0-k4",
+    "retuned/frozen/short_including_one_pass": "frozen-s15-firefly-r0.5-a0.9-k4",
+    "retuned/frozen/weak": "frozen-s15-firefly-r0.5-a0.75-k16",
+    "retuned/oidn/best_including_one_pass": "oidn-snone-scalar-r0.5-a0-k12",
+    "retuned/oidn/best_iterative": "oidn-snone-scalar-r0.5-a0-k12",
+    "retuned/oidn/direct": "oidn-snone-single-k1",
+    "retuned/oidn/firefly-best": "oidn-snone-firefly-r0.25-a0.9-k3",
+    "retuned/oidn/firefly-short": "oidn-snone-firefly-r0.25-a0.9-k2",
+    "retuned/oidn/k12/direct": "oidn-snone-single-k1",
+    "retuned/oidn/k12/firefly": "oidn-snone-firefly-r0.5-a0.9-k12",
+    "retuned/oidn/k12/independent": "oidn-snone-firefly-r0.5-a0.9-k12",
+    "retuned/oidn/k12/scalar": "oidn-snone-scalar-r0.5-a0-k12",
+    "retuned/oidn/k16/direct": "oidn-snone-single-k1",
+    "retuned/oidn/k16/firefly": "oidn-snone-firefly-r0.5-a0.9-k16",
+    "retuned/oidn/k16/independent": "oidn-snone-firefly-r0.5-a0.9-k16",
+    "retuned/oidn/k16/scalar": "oidn-snone-scalar-r0.5-a0-k16",
+    "retuned/oidn/k2/direct": "oidn-snone-single-k1",
+    "retuned/oidn/k2/firefly": "oidn-snone-firefly-r0.25-a0.9-k2",
+    "retuned/oidn/k2/independent": "oidn-snone-firefly-r0.25-a0.9-k2",
+    "retuned/oidn/k2/scalar": "oidn-snone-scalar-r0.25-a0-k2",
+    "retuned/oidn/k3/blend": "oidn-snone-blend-r0.5-a0.9-k1",
+    "retuned/oidn/k3/direct": "oidn-snone-single-k1",
+    "retuned/oidn/k3/firefly": "oidn-snone-firefly-r0.5-a0.9-k3",
+    "retuned/oidn/k3/independent": "oidn-snone-firefly-r0.25-a0.9-k3",
+    "retuned/oidn/k3/repeat": "oidn-snone-repeat-k3",
+    "retuned/oidn/k3/scalar": "oidn-snone-scalar-r0.5-a0-k3",
+    "retuned/oidn/k3/shuffled": "oidn-snone-fire-shuffled-r0.5-a0.9-p12026-k3",
+    "retuned/oidn/k4/direct": "oidn-snone-single-k1",
+    "retuned/oidn/k4/firefly": "oidn-snone-firefly-r0.5-a0.9-k4",
+    "retuned/oidn/k4/independent": "oidn-snone-firefly-r0.25-a0.9-k4",
+    "retuned/oidn/k4/scalar": "oidn-snone-scalar-r0.5-a0-k4",
+    "retuned/oidn/k6/direct": "oidn-snone-single-k1",
+    "retuned/oidn/k6/firefly": "oidn-snone-firefly-r0.5-a0.9-k6",
+    "retuned/oidn/k6/independent": "oidn-snone-firefly-r0.5-a0.9-k6",
+    "retuned/oidn/k6/scalar": "oidn-snone-scalar-r0.5-a0-k6",
+    "retuned/oidn/k8/blend": "oidn-snone-blend-r0.5-a0.9-k1",
+    "retuned/oidn/k8/direct": "oidn-snone-single-k1",
+    "retuned/oidn/k8/firefly": "oidn-snone-firefly-r0.5-a0.9-k8",
+    "retuned/oidn/k8/independent": "oidn-snone-firefly-r0.5-a0.9-k8",
+    "retuned/oidn/k8/repeat": "oidn-snone-repeat-k8",
+    "retuned/oidn/k8/scalar": "oidn-snone-scalar-r0.5-a0-k8",
+    "retuned/oidn/k8/shuffled": "oidn-snone-fire-shuffled-r0.5-a0.9-p12026-k8",
+    "retuned/oidn/scalar-best": "oidn-snone-scalar-r0.5-a0-k12",
+    "retuned/oidn/scalar-short": "oidn-snone-scalar-r0.5-a0-k3",
+    "retuned/oidn/short_including_one_pass": "oidn-snone-scalar-r0.5-a0-k3",
+    "retuned/oidn/weak": "oidn-snone-firefly-r0.5-a0.25-k12"
+  },
+  "methods": [
+    {
+      "alpha": null,
+      "conditioning": "none",
+      "method": "none-snone-raw-k0",
+      "model": "none",
+      "permutation": null,
+      "rho": null,
+      "sigma_255": null,
+      "solver": "raw",
+      "step": 0,
+      "trajectory_id": "none-snone-raw"
+    },
+    {
+      "alpha": null,
+      "conditioning": "uniform",
+      "method": "frozen-s15-single-k1",
+      "model": "frozen",
+      "permutation": null,
+      "rho": null,
+      "sigma_255": 15,
+      "solver": "single",
+      "step": 1,
+      "trajectory_id": "frozen-s15-single"
+    },
+    {
+      "alpha": 0.0,
+      "conditioning": "uniform",
+      "method": "frozen-s15-scalar-r1-a0-k8",
+      "model": "frozen",
+      "permutation": null,
+      "rho": 1,
+      "sigma_255": 15,
+      "solver": "scalar",
+      "step": 8,
+      "trajectory_id": "frozen-s15-scalar-r1-a0"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "uniform",
+      "method": "frozen-s15-firefly-r1-a0.9-k8",
+      "model": "frozen",
+      "permutation": null,
+      "rho": 1,
+      "sigma_255": 15,
+      "solver": "firefly",
+      "step": 8,
+      "trajectory_id": "frozen-s15-firefly-r1-a0.9"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "uniform",
+      "method": "frozen-s15-fire-shuffled-r1-a0.9-p12026-k8",
+      "model": "frozen",
+      "permutation": 12026,
+      "rho": 1,
+      "sigma_255": 15,
+      "solver": "fire-shuffled",
+      "step": 8,
+      "trajectory_id": "frozen-s15-fire-shuffled-r1-a0.9-p12026"
+    },
+    {
+      "alpha": null,
+      "conditioning": "uniform",
+      "method": "frozen-s15-repeat-k8",
+      "model": "frozen",
+      "permutation": null,
+      "rho": null,
+      "sigma_255": 15,
+      "solver": "repeat",
+      "step": 8,
+      "trajectory_id": "frozen-s15-repeat"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "uniform",
+      "method": "frozen-s15-blend-r1-a0.9-k1",
+      "model": "frozen",
+      "permutation": null,
+      "rho": 1,
+      "sigma_255": 15,
+      "solver": "blend",
+      "step": 1,
+      "trajectory_id": "frozen-s15-blend-r1-a0.9"
+    },
+    {
+      "alpha": null,
+      "conditioning": "uniform",
+      "method": "1k-uniform-s15-single-k1",
+      "model": "1k-uniform",
+      "permutation": null,
+      "rho": null,
+      "sigma_255": 15,
+      "solver": "single",
+      "step": 1,
+      "trajectory_id": "1k-uniform-s15-single"
+    },
+    {
+      "alpha": 0.0,
+      "conditioning": "uniform",
+      "method": "1k-uniform-s15-scalar-r1-a0-k8",
+      "model": "1k-uniform",
+      "permutation": null,
+      "rho": 1,
+      "sigma_255": 15,
+      "solver": "scalar",
+      "step": 8,
+      "trajectory_id": "1k-uniform-s15-scalar-r1-a0"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "uniform",
+      "method": "1k-uniform-s15-firefly-r1-a0.9-k8",
+      "model": "1k-uniform",
+      "permutation": null,
+      "rho": 1,
+      "sigma_255": 15,
+      "solver": "firefly",
+      "step": 8,
+      "trajectory_id": "1k-uniform-s15-firefly-r1-a0.9"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "uniform",
+      "method": "1k-uniform-s15-fire-shuffled-r1-a0.9-p12026-k8",
+      "model": "1k-uniform",
+      "permutation": 12026,
+      "rho": 1,
+      "sigma_255": 15,
+      "solver": "fire-shuffled",
+      "step": 8,
+      "trajectory_id": "1k-uniform-s15-fire-shuffled-r1-a0.9-p12026"
+    },
+    {
+      "alpha": null,
+      "conditioning": "uniform",
+      "method": "1k-uniform-s15-repeat-k8",
+      "model": "1k-uniform",
+      "permutation": null,
+      "rho": null,
+      "sigma_255": 15,
+      "solver": "repeat",
+      "step": 8,
+      "trajectory_id": "1k-uniform-s15-repeat"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "uniform",
+      "method": "1k-uniform-s15-blend-r1-a0.9-k1",
+      "model": "1k-uniform",
+      "permutation": null,
+      "rho": 1,
+      "sigma_255": 15,
+      "solver": "blend",
+      "step": 1,
+      "trajectory_id": "1k-uniform-s15-blend-r1-a0.9"
+    },
+    {
+      "alpha": null,
+      "conditioning": "spatial",
+      "method": "1k-uniform-s15-single-cspatial-k1",
+      "model": "1k-uniform",
+      "permutation": null,
+      "rho": null,
+      "sigma_255": 15,
+      "solver": "single",
+      "step": 1,
+      "trajectory_id": "1k-uniform-s15-single-cspatial"
+    },
+    {
+      "alpha": 0.0,
+      "conditioning": "spatial",
+      "method": "1k-uniform-s15-scalar-r1-a0-cspatial-k8",
+      "model": "1k-uniform",
+      "permutation": null,
+      "rho": 1,
+      "sigma_255": 15,
+      "solver": "scalar",
+      "step": 8,
+      "trajectory_id": "1k-uniform-s15-scalar-r1-a0-cspatial"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "spatial",
+      "method": "1k-uniform-s15-firefly-r1-a0.9-cspatial-k8",
+      "model": "1k-uniform",
+      "permutation": null,
+      "rho": 1,
+      "sigma_255": 15,
+      "solver": "firefly",
+      "step": 8,
+      "trajectory_id": "1k-uniform-s15-firefly-r1-a0.9-cspatial"
+    },
+    {
+      "alpha": null,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-single-k1",
+      "model": "1k-spatial",
+      "permutation": null,
+      "rho": null,
+      "sigma_255": 15,
+      "solver": "single",
+      "step": 1,
+      "trajectory_id": "1k-spatial-s15-single"
+    },
+    {
+      "alpha": 0.0,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-scalar-r1-a0-k8",
+      "model": "1k-spatial",
+      "permutation": null,
+      "rho": 1,
+      "sigma_255": 15,
+      "solver": "scalar",
+      "step": 8,
+      "trajectory_id": "1k-spatial-s15-scalar-r1-a0"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-firefly-r1-a0.9-k8",
+      "model": "1k-spatial",
+      "permutation": null,
+      "rho": 1,
+      "sigma_255": 15,
+      "solver": "firefly",
+      "step": 8,
+      "trajectory_id": "1k-spatial-s15-firefly-r1-a0.9"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-fire-shuffled-r1-a0.9-p12026-k8",
+      "model": "1k-spatial",
+      "permutation": 12026,
+      "rho": 1,
+      "sigma_255": 15,
+      "solver": "fire-shuffled",
+      "step": 8,
+      "trajectory_id": "1k-spatial-s15-fire-shuffled-r1-a0.9-p12026"
+    },
+    {
+      "alpha": null,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-repeat-k8",
+      "model": "1k-spatial",
+      "permutation": null,
+      "rho": null,
+      "sigma_255": 15,
+      "solver": "repeat",
+      "step": 8,
+      "trajectory_id": "1k-spatial-s15-repeat"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-blend-r1-a0.9-k1",
+      "model": "1k-spatial",
+      "permutation": null,
+      "rho": 1,
+      "sigma_255": 15,
+      "solver": "blend",
+      "step": 1,
+      "trajectory_id": "1k-spatial-s15-blend-r1-a0.9"
+    },
+    {
+      "alpha": null,
+      "conditioning": "uniform",
+      "method": "1k-spatial-s15-single-cuniform-k1",
+      "model": "1k-spatial",
+      "permutation": null,
+      "rho": null,
+      "sigma_255": 15,
+      "solver": "single",
+      "step": 1,
+      "trajectory_id": "1k-spatial-s15-single-cuniform"
+    },
+    {
+      "alpha": 0.0,
+      "conditioning": "uniform",
+      "method": "1k-spatial-s15-scalar-r1-a0-cuniform-k8",
+      "model": "1k-spatial",
+      "permutation": null,
+      "rho": 1,
+      "sigma_255": 15,
+      "solver": "scalar",
+      "step": 8,
+      "trajectory_id": "1k-spatial-s15-scalar-r1-a0-cuniform"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "uniform",
+      "method": "1k-spatial-s15-firefly-r1-a0.9-cuniform-k8",
+      "model": "1k-spatial",
+      "permutation": null,
+      "rho": 1,
+      "sigma_255": 15,
+      "solver": "firefly",
+      "step": 8,
+      "trajectory_id": "1k-spatial-s15-firefly-r1-a0.9-cuniform"
+    },
+    {
+      "alpha": null,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-cap5x8-k1",
+      "model": "1k-spatial",
+      "permutation": null,
+      "rho": null,
+      "sigma_255": 15,
+      "solver": "cap5x8",
+      "step": 1,
+      "trajectory_id": "1k-spatial-s15-cap5x8"
+    },
+    {
+      "alpha": null,
+      "conditioning": "none",
+      "method": "none-snone-cap5x8-k0",
+      "model": "none",
+      "permutation": null,
+      "rho": null,
+      "sigma_255": null,
+      "solver": "cap5x8",
+      "step": 0,
+      "trajectory_id": "none-snone-cap5x8"
+    },
+    {
+      "alpha": null,
+      "conditioning": "guides",
+      "method": "oidn-snone-single-k1",
+      "model": "oidn",
+      "permutation": null,
+      "rho": null,
+      "sigma_255": null,
+      "solver": "single",
+      "step": 1,
+      "trajectory_id": "oidn-snone-single"
+    },
+    {
+      "alpha": 0.0,
+      "conditioning": "guides",
+      "method": "oidn-snone-scalar-r0.25-a0-k8",
+      "model": "oidn",
+      "permutation": null,
+      "rho": 0.25,
+      "sigma_255": null,
+      "solver": "scalar",
+      "step": 8,
+      "trajectory_id": "oidn-snone-scalar-r0.25-a0"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "guides",
+      "method": "oidn-snone-firefly-r0.25-a0.9-k8",
+      "model": "oidn",
+      "permutation": null,
+      "rho": 0.25,
+      "sigma_255": null,
+      "solver": "firefly",
+      "step": 8,
+      "trajectory_id": "oidn-snone-firefly-r0.25-a0.9"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "guides",
+      "method": "oidn-snone-fire-shuffled-r0.25-a0.9-p12026-k8",
+      "model": "oidn",
+      "permutation": 12026,
+      "rho": 0.25,
+      "sigma_255": null,
+      "solver": "fire-shuffled",
+      "step": 8,
+      "trajectory_id": "oidn-snone-fire-shuffled-r0.25-a0.9-p12026"
+    },
+    {
+      "alpha": null,
+      "conditioning": "guides",
+      "method": "oidn-snone-repeat-k8",
+      "model": "oidn",
+      "permutation": null,
+      "rho": null,
+      "sigma_255": null,
+      "solver": "repeat",
+      "step": 8,
+      "trajectory_id": "oidn-snone-repeat"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "guides",
+      "method": "oidn-snone-blend-r0.25-a0.9-k1",
+      "model": "oidn",
+      "permutation": null,
+      "rho": 0.25,
+      "sigma_255": null,
+      "solver": "blend",
+      "step": 1,
+      "trajectory_id": "oidn-snone-blend-r0.25-a0.9"
+    },
+    {
+      "alpha": null,
+      "conditioning": "guides",
+      "method": "oidn-snone-cap3x8-k1",
+      "model": "oidn",
+      "permutation": null,
+      "rho": null,
+      "sigma_255": null,
+      "solver": "cap3x8",
+      "step": 1,
+      "trajectory_id": "oidn-snone-cap3x8"
+    },
+    {
+      "alpha": null,
+      "conditioning": "none",
+      "method": "none-snone-cap3x8-k0",
+      "model": "none",
+      "permutation": null,
+      "rho": null,
+      "sigma_255": null,
+      "solver": "cap3x8",
+      "step": 0,
+      "trajectory_id": "none-snone-cap3x8"
+    },
+    {
+      "alpha": null,
+      "conditioning": "none",
+      "method": "none-snone-cap5x2-k0",
+      "model": "none",
+      "permutation": null,
+      "rho": null,
+      "sigma_255": null,
+      "solver": "cap5x2",
+      "step": 0,
+      "trajectory_id": "none-snone-cap5x2"
+    },
+    {
+      "alpha": 0.0,
+      "conditioning": "uniform",
+      "method": "frozen-s20-scalar-r1-a0-k3",
+      "model": "frozen",
+      "permutation": null,
+      "rho": 1,
+      "sigma_255": 20,
+      "solver": "scalar",
+      "step": 3,
+      "trajectory_id": "frozen-s20-scalar-r1-a0"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "uniform",
+      "method": "frozen-s20-firefly-r1-a0.9-k3",
+      "model": "frozen",
+      "permutation": null,
+      "rho": 1,
+      "sigma_255": 20,
+      "solver": "firefly",
+      "step": 3,
+      "trajectory_id": "frozen-s20-firefly-r1-a0.9"
+    },
+    {
+      "alpha": null,
+      "conditioning": "uniform",
+      "method": "frozen-s20-single-k1",
+      "model": "frozen",
+      "permutation": null,
+      "rho": null,
+      "sigma_255": 20,
+      "solver": "single",
+      "step": 1,
+      "trajectory_id": "frozen-s20-single"
+    },
+    {
+      "alpha": 0.0,
+      "conditioning": "uniform",
+      "method": "frozen-s20-scalar-r1-a0-k8",
+      "model": "frozen",
+      "permutation": null,
+      "rho": 1,
+      "sigma_255": 20,
+      "solver": "scalar",
+      "step": 8,
+      "trajectory_id": "frozen-s20-scalar-r1-a0"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "uniform",
+      "method": "frozen-s20-firefly-r1-a0.9-k8",
+      "model": "frozen",
+      "permutation": null,
+      "rho": 1,
+      "sigma_255": 20,
+      "solver": "firefly",
+      "step": 8,
+      "trajectory_id": "frozen-s20-firefly-r1-a0.9"
+    },
+    {
+      "alpha": 0.0,
+      "conditioning": "uniform",
+      "method": "frozen-s20-scalar-r0.75-a0-k8",
+      "model": "frozen",
+      "permutation": null,
+      "rho": 0.75,
+      "sigma_255": 20,
+      "solver": "scalar",
+      "step": 8,
+      "trajectory_id": "frozen-s20-scalar-r0.75-a0"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "uniform",
+      "method": "frozen-s20-firefly-r0.75-a0.9-k8",
+      "model": "frozen",
+      "permutation": null,
+      "rho": 0.75,
+      "sigma_255": 20,
+      "solver": "firefly",
+      "step": 8,
+      "trajectory_id": "frozen-s20-firefly-r0.75-a0.9"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "uniform",
+      "method": "frozen-s20-product-r0.75-a0.9-k8",
+      "model": "frozen",
+      "permutation": null,
+      "rho": 0.75,
+      "sigma_255": 20,
+      "solver": "product",
+      "step": 8,
+      "trajectory_id": "frozen-s20-product-r0.75-a0.9"
+    },
+    {
+      "alpha": 0.0,
+      "conditioning": "uniform",
+      "method": "1k-uniform-s15-scalar-r0.5-a0-k3",
+      "model": "1k-uniform",
+      "permutation": null,
+      "rho": 0.5,
+      "sigma_255": 15,
+      "solver": "scalar",
+      "step": 3,
+      "trajectory_id": "1k-uniform-s15-scalar-r0.5-a0"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "uniform",
+      "method": "1k-uniform-s15-firefly-r0.5-a0.9-k3",
+      "model": "1k-uniform",
+      "permutation": null,
+      "rho": 0.5,
+      "sigma_255": 15,
+      "solver": "firefly",
+      "step": 3,
+      "trajectory_id": "1k-uniform-s15-firefly-r0.5-a0.9"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "uniform",
+      "method": "1k-uniform-s15-pooled-r0.5-a0.9-k3",
+      "model": "1k-uniform",
+      "permutation": null,
+      "rho": 0.5,
+      "sigma_255": 15,
+      "solver": "pooled",
+      "step": 3,
+      "trajectory_id": "1k-uniform-s15-pooled-r0.5-a0.9"
+    },
+    {
+      "alpha": 0.0,
+      "conditioning": "uniform",
+      "method": "1k-uniform-s15-scalar-r0.75-a0-k8",
+      "model": "1k-uniform",
+      "permutation": null,
+      "rho": 0.75,
+      "sigma_255": 15,
+      "solver": "scalar",
+      "step": 8,
+      "trajectory_id": "1k-uniform-s15-scalar-r0.75-a0"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "uniform",
+      "method": "1k-uniform-s15-firefly-r0.75-a0.9-k8",
+      "model": "1k-uniform",
+      "permutation": null,
+      "rho": 0.75,
+      "sigma_255": 15,
+      "solver": "firefly",
+      "step": 8,
+      "trajectory_id": "1k-uniform-s15-firefly-r0.75-a0.9"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "uniform",
+      "method": "1k-uniform-s15-pooled-r0.75-a0.9-k8",
+      "model": "1k-uniform",
+      "permutation": null,
+      "rho": 0.75,
+      "sigma_255": 15,
+      "solver": "pooled",
+      "step": 8,
+      "trajectory_id": "1k-uniform-s15-pooled-r0.75-a0.9"
+    },
+    {
+      "alpha": 0.0,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-scalar-r0.5-a0-k2",
+      "model": "1k-spatial",
+      "permutation": null,
+      "rho": 0.5,
+      "sigma_255": 15,
+      "solver": "scalar",
+      "step": 2,
+      "trajectory_id": "1k-spatial-s15-scalar-r0.5-a0"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-firefly-r0.5-a0.9-k2",
+      "model": "1k-spatial",
+      "permutation": null,
+      "rho": 0.5,
+      "sigma_255": 15,
+      "solver": "firefly",
+      "step": 2,
+      "trajectory_id": "1k-spatial-s15-firefly-r0.5-a0.9"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-pooled-r0.5-a0.9-k2",
+      "model": "1k-spatial",
+      "permutation": null,
+      "rho": 0.5,
+      "sigma_255": 15,
+      "solver": "pooled",
+      "step": 2,
+      "trajectory_id": "1k-spatial-s15-pooled-r0.5-a0.9"
+    },
+    {
+      "alpha": 0.0,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-scalar-r0.75-a0-k8",
+      "model": "1k-spatial",
+      "permutation": null,
+      "rho": 0.75,
+      "sigma_255": 15,
+      "solver": "scalar",
+      "step": 8,
+      "trajectory_id": "1k-spatial-s15-scalar-r0.75-a0"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-firefly-r0.75-a0.9-k8",
+      "model": "1k-spatial",
+      "permutation": null,
+      "rho": 0.75,
+      "sigma_255": 15,
+      "solver": "firefly",
+      "step": 8,
+      "trajectory_id": "1k-spatial-s15-firefly-r0.75-a0.9"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-pooled-r0.75-a0.9-k8",
+      "model": "1k-spatial",
+      "permutation": null,
+      "rho": 0.75,
+      "sigma_255": 15,
+      "solver": "pooled",
+      "step": 8,
+      "trajectory_id": "1k-spatial-s15-pooled-r0.75-a0.9"
+    },
+    {
+      "alpha": 0.0,
+      "conditioning": "guides",
+      "method": "oidn-snone-scalar-r0.25-a0-k3",
+      "model": "oidn",
+      "permutation": null,
+      "rho": 0.25,
+      "sigma_255": null,
+      "solver": "scalar",
+      "step": 3,
+      "trajectory_id": "oidn-snone-scalar-r0.25-a0"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "guides",
+      "method": "oidn-snone-firefly-r0.25-a0.9-k3",
+      "model": "oidn",
+      "permutation": null,
+      "rho": 0.25,
+      "sigma_255": null,
+      "solver": "firefly",
+      "step": 3,
+      "trajectory_id": "oidn-snone-firefly-r0.25-a0.9"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "guides",
+      "method": "oidn-snone-product-r0.25-a0.9-k3",
+      "model": "oidn",
+      "permutation": null,
+      "rho": 0.25,
+      "sigma_255": null,
+      "solver": "product",
+      "step": 3,
+      "trajectory_id": "oidn-snone-product-r0.25-a0.9"
+    },
+    {
+      "alpha": 0.0,
+      "conditioning": "guides",
+      "method": "oidn-snone-scalar-r0.5-a0-k8",
+      "model": "oidn",
+      "permutation": null,
+      "rho": 0.5,
+      "sigma_255": null,
+      "solver": "scalar",
+      "step": 8,
+      "trajectory_id": "oidn-snone-scalar-r0.5-a0"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "guides",
+      "method": "oidn-snone-firefly-r0.5-a0.9-k8",
+      "model": "oidn",
+      "permutation": null,
+      "rho": 0.5,
+      "sigma_255": null,
+      "solver": "firefly",
+      "step": 8,
+      "trajectory_id": "oidn-snone-firefly-r0.5-a0.9"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "uniform",
+      "method": "frozen-s20-firefly-r0.75-a0.9-k3",
+      "model": "frozen",
+      "permutation": null,
+      "rho": 0.75,
+      "sigma_255": 20,
+      "solver": "firefly",
+      "step": 3,
+      "trajectory_id": "frozen-s20-firefly-r0.75-a0.9"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "uniform",
+      "method": "frozen-s20-firefly-r0.75-a0.9-k16",
+      "model": "frozen",
+      "permutation": null,
+      "rho": 0.75,
+      "sigma_255": 20,
+      "solver": "firefly",
+      "step": 16,
+      "trajectory_id": "frozen-s20-firefly-r0.75-a0.9"
+    },
+    {
+      "alpha": 0.75,
+      "conditioning": "uniform",
+      "method": "frozen-s20-firefly-r1-a0.75-k16",
+      "model": "frozen",
+      "permutation": null,
+      "rho": 1,
+      "sigma_255": 20,
+      "solver": "firefly",
+      "step": 16,
+      "trajectory_id": "frozen-s20-firefly-r1-a0.75"
+    },
+    {
+      "alpha": 0.0,
+      "conditioning": "uniform",
+      "method": "frozen-s20-scalar-r0.75-a0-k3",
+      "model": "frozen",
+      "permutation": null,
+      "rho": 0.75,
+      "sigma_255": 20,
+      "solver": "scalar",
+      "step": 3,
+      "trajectory_id": "frozen-s20-scalar-r0.75-a0"
+    },
+    {
+      "alpha": 0.75,
+      "conditioning": "uniform",
+      "method": "1k-uniform-s15-firefly-r0.5-a0.75-k3",
+      "model": "1k-uniform",
+      "permutation": null,
+      "rho": 0.5,
+      "sigma_255": 15,
+      "solver": "firefly",
+      "step": 3,
+      "trajectory_id": "1k-uniform-s15-firefly-r0.5-a0.75"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-firefly-r0.75-a0.9-k6",
+      "model": "1k-spatial",
+      "permutation": null,
+      "rho": 0.75,
+      "sigma_255": 15,
+      "solver": "firefly",
+      "step": 6,
+      "trajectory_id": "1k-spatial-s15-firefly-r0.75-a0.9"
+    },
+    {
+      "alpha": 0.75,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-firefly-r0.75-a0.75-k8",
+      "model": "1k-spatial",
+      "permutation": null,
+      "rho": 0.75,
+      "sigma_255": 15,
+      "solver": "firefly",
+      "step": 8,
+      "trajectory_id": "1k-spatial-s15-firefly-r0.75-a0.75"
+    },
+    {
+      "alpha": null,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-repeat-k2",
+      "model": "1k-spatial",
+      "permutation": null,
+      "rho": null,
+      "sigma_255": 15,
+      "solver": "repeat",
+      "step": 2,
+      "trajectory_id": "1k-spatial-s15-repeat"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-blend-r0.5-a0.9-k1",
+      "model": "1k-spatial",
+      "permutation": null,
+      "rho": 0.5,
+      "sigma_255": 15,
+      "solver": "blend",
+      "step": 1,
+      "trajectory_id": "1k-spatial-s15-blend-r0.5-a0.9"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-blend-r0.75-a0.9-k1",
+      "model": "1k-spatial",
+      "permutation": null,
+      "rho": 0.75,
+      "sigma_255": 15,
+      "solver": "blend",
+      "step": 1,
+      "trajectory_id": "1k-spatial-s15-blend-r0.75-a0.9"
+    },
+    {
+      "alpha": 0.25,
+      "conditioning": "guides",
+      "method": "oidn-snone-firefly-r0.5-a0.25-k16",
+      "model": "oidn",
+      "permutation": null,
+      "rho": 0.5,
+      "sigma_255": null,
+      "solver": "firefly",
+      "step": 16,
+      "trajectory_id": "oidn-snone-firefly-r0.5-a0.25"
+    },
+    {
+      "alpha": null,
+      "conditioning": "guides",
+      "method": "oidn-snone-repeat-k3",
+      "model": "oidn",
+      "permutation": null,
+      "rho": null,
+      "sigma_255": null,
+      "solver": "repeat",
+      "step": 3,
+      "trajectory_id": "oidn-snone-repeat"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "guides",
+      "method": "oidn-snone-blend-r0.5-a0.9-k1",
+      "model": "oidn",
+      "permutation": null,
+      "rho": 0.5,
+      "sigma_255": null,
+      "solver": "blend",
+      "step": 1,
+      "trajectory_id": "oidn-snone-blend-r0.5-a0.9"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-fire-shuffled-r0.5-a0.9-p12026-k2",
+      "model": "1k-spatial",
+      "permutation": 12026,
+      "rho": 0.5,
+      "sigma_255": 15,
+      "solver": "fire-shuffled",
+      "step": 2,
+      "trajectory_id": "1k-spatial-s15-fire-shuffled-r0.5-a0.9-p12026"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-flat-r0.5-a0.9-k2",
+      "model": "1k-spatial",
+      "permutation": null,
+      "rho": 0.5,
+      "sigma_255": 15,
+      "solver": "flat",
+      "step": 2,
+      "trajectory_id": "1k-spatial-s15-flat-r0.5-a0.9"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-histogram-r0.5-a0.9-p12026-k2",
+      "model": "1k-spatial",
+      "permutation": 12026,
+      "rho": 0.5,
+      "sigma_255": 15,
+      "solver": "histogram",
+      "step": 2,
+      "trajectory_id": "1k-spatial-s15-histogram-r0.5-a0.9-p12026"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-pool-shuffled-r0.5-a0.9-p12026-k2",
+      "model": "1k-spatial",
+      "permutation": 12026,
+      "rho": 0.5,
+      "sigma_255": 15,
+      "solver": "pool-shuffled",
+      "step": 2,
+      "trajectory_id": "1k-spatial-s15-pool-shuffled-r0.5-a0.9-p12026"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-pool-shuffled-r0.5-a0.9-p12027-k2",
+      "model": "1k-spatial",
+      "permutation": 12027,
+      "rho": 0.5,
+      "sigma_255": 15,
+      "solver": "pool-shuffled",
+      "step": 2,
+      "trajectory_id": "1k-spatial-s15-pool-shuffled-r0.5-a0.9-p12027"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-pool-shuffled-r0.5-a0.9-p12028-k2",
+      "model": "1k-spatial",
+      "permutation": 12028,
+      "rho": 0.5,
+      "sigma_255": 15,
+      "solver": "pool-shuffled",
+      "step": 2,
+      "trajectory_id": "1k-spatial-s15-pool-shuffled-r0.5-a0.9-p12028"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-pool-shuffled-r0.5-a0.9-p12029-k2",
+      "model": "1k-spatial",
+      "permutation": 12029,
+      "rho": 0.5,
+      "sigma_255": 15,
+      "solver": "pool-shuffled",
+      "step": 2,
+      "trajectory_id": "1k-spatial-s15-pool-shuffled-r0.5-a0.9-p12029"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-pool-shuffled-r0.5-a0.9-p12030-k2",
+      "model": "1k-spatial",
+      "permutation": 12030,
+      "rho": 0.5,
+      "sigma_255": 15,
+      "solver": "pool-shuffled",
+      "step": 2,
+      "trajectory_id": "1k-spatial-s15-pool-shuffled-r0.5-a0.9-p12030"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-fire-shuffled-r0.75-a0.9-p12026-k8",
+      "model": "1k-spatial",
+      "permutation": 12026,
+      "rho": 0.75,
+      "sigma_255": 15,
+      "solver": "fire-shuffled",
+      "step": 8,
+      "trajectory_id": "1k-spatial-s15-fire-shuffled-r0.75-a0.9-p12026"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-flat-r0.75-a0.9-k8",
+      "model": "1k-spatial",
+      "permutation": null,
+      "rho": 0.75,
+      "sigma_255": 15,
+      "solver": "flat",
+      "step": 8,
+      "trajectory_id": "1k-spatial-s15-flat-r0.75-a0.9"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-histogram-r0.75-a0.9-p12026-k8",
+      "model": "1k-spatial",
+      "permutation": 12026,
+      "rho": 0.75,
+      "sigma_255": 15,
+      "solver": "histogram",
+      "step": 8,
+      "trajectory_id": "1k-spatial-s15-histogram-r0.75-a0.9-p12026"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-pool-shuffled-r0.75-a0.9-p12026-k8",
+      "model": "1k-spatial",
+      "permutation": 12026,
+      "rho": 0.75,
+      "sigma_255": 15,
+      "solver": "pool-shuffled",
+      "step": 8,
+      "trajectory_id": "1k-spatial-s15-pool-shuffled-r0.75-a0.9-p12026"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-pool-shuffled-r0.75-a0.9-p12027-k8",
+      "model": "1k-spatial",
+      "permutation": 12027,
+      "rho": 0.75,
+      "sigma_255": 15,
+      "solver": "pool-shuffled",
+      "step": 8,
+      "trajectory_id": "1k-spatial-s15-pool-shuffled-r0.75-a0.9-p12027"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-pool-shuffled-r0.75-a0.9-p12028-k8",
+      "model": "1k-spatial",
+      "permutation": 12028,
+      "rho": 0.75,
+      "sigma_255": 15,
+      "solver": "pool-shuffled",
+      "step": 8,
+      "trajectory_id": "1k-spatial-s15-pool-shuffled-r0.75-a0.9-p12028"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-pool-shuffled-r0.75-a0.9-p12029-k8",
+      "model": "1k-spatial",
+      "permutation": 12029,
+      "rho": 0.75,
+      "sigma_255": 15,
+      "solver": "pool-shuffled",
+      "step": 8,
+      "trajectory_id": "1k-spatial-s15-pool-shuffled-r0.75-a0.9-p12029"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-pool-shuffled-r0.75-a0.9-p12030-k8",
+      "model": "1k-spatial",
+      "permutation": 12030,
+      "rho": 0.75,
+      "sigma_255": 15,
+      "solver": "pool-shuffled",
+      "step": 8,
+      "trajectory_id": "1k-spatial-s15-pool-shuffled-r0.75-a0.9-p12030"
+    },
+    {
+      "alpha": null,
+      "conditioning": "uniform",
+      "method": "frozen-s10-single-k1",
+      "model": "frozen",
+      "permutation": null,
+      "rho": null,
+      "sigma_255": 10,
+      "solver": "single",
+      "step": 1,
+      "trajectory_id": "frozen-s10-single"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "uniform",
+      "method": "frozen-s15-firefly-r0.5-a0.9-k16",
+      "model": "frozen",
+      "permutation": null,
+      "rho": 0.5,
+      "sigma_255": 15,
+      "solver": "firefly",
+      "step": 16,
+      "trajectory_id": "frozen-s15-firefly-r0.5-a0.9"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "uniform",
+      "method": "frozen-s15-firefly-r0.5-a0.9-k4",
+      "model": "frozen",
+      "permutation": null,
+      "rho": 0.5,
+      "sigma_255": 15,
+      "solver": "firefly",
+      "step": 4,
+      "trajectory_id": "frozen-s15-firefly-r0.5-a0.9"
+    },
+    {
+      "alpha": 0.75,
+      "conditioning": "uniform",
+      "method": "frozen-s15-firefly-r0.5-a0.75-k16",
+      "model": "frozen",
+      "permutation": null,
+      "rho": 0.5,
+      "sigma_255": 15,
+      "solver": "firefly",
+      "step": 16,
+      "trajectory_id": "frozen-s15-firefly-r0.5-a0.75"
+    },
+    {
+      "alpha": 0.0,
+      "conditioning": "uniform",
+      "method": "frozen-s10-scalar-r0.75-a0-k2",
+      "model": "frozen",
+      "permutation": null,
+      "rho": 0.75,
+      "sigma_255": 10,
+      "solver": "scalar",
+      "step": 2,
+      "trajectory_id": "frozen-s10-scalar-r0.75-a0"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "uniform",
+      "method": "frozen-s10-firefly-r0.75-a0.9-k2",
+      "model": "frozen",
+      "permutation": null,
+      "rho": 0.75,
+      "sigma_255": 10,
+      "solver": "firefly",
+      "step": 2,
+      "trajectory_id": "frozen-s10-firefly-r0.75-a0.9"
+    },
+    {
+      "alpha": 0.0,
+      "conditioning": "uniform",
+      "method": "frozen-s15-scalar-r0.5-a0-k3",
+      "model": "frozen",
+      "permutation": null,
+      "rho": 0.5,
+      "sigma_255": 15,
+      "solver": "scalar",
+      "step": 3,
+      "trajectory_id": "frozen-s15-scalar-r0.5-a0"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "uniform",
+      "method": "frozen-s15-firefly-r0.5-a0.9-k3",
+      "model": "frozen",
+      "permutation": null,
+      "rho": 0.5,
+      "sigma_255": 15,
+      "solver": "firefly",
+      "step": 3,
+      "trajectory_id": "frozen-s15-firefly-r0.5-a0.9"
+    },
+    {
+      "alpha": 0.0,
+      "conditioning": "uniform",
+      "method": "frozen-s15-scalar-r0.5-a0-k4",
+      "model": "frozen",
+      "permutation": null,
+      "rho": 0.5,
+      "sigma_255": 15,
+      "solver": "scalar",
+      "step": 4,
+      "trajectory_id": "frozen-s15-scalar-r0.5-a0"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "uniform",
+      "method": "frozen-s15-fire-shuffled-r0.5-a0.9-p12026-k4",
+      "model": "frozen",
+      "permutation": 12026,
+      "rho": 0.5,
+      "sigma_255": 15,
+      "solver": "fire-shuffled",
+      "step": 4,
+      "trajectory_id": "frozen-s15-fire-shuffled-r0.5-a0.9-p12026"
+    },
+    {
+      "alpha": null,
+      "conditioning": "uniform",
+      "method": "frozen-s15-repeat-k4",
+      "model": "frozen",
+      "permutation": null,
+      "rho": null,
+      "sigma_255": 15,
+      "solver": "repeat",
+      "step": 4,
+      "trajectory_id": "frozen-s15-repeat"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "uniform",
+      "method": "frozen-s15-blend-r0.5-a0.9-k1",
+      "model": "frozen",
+      "permutation": null,
+      "rho": 0.5,
+      "sigma_255": 15,
+      "solver": "blend",
+      "step": 1,
+      "trajectory_id": "frozen-s15-blend-r0.5-a0.9"
+    },
+    {
+      "alpha": 0.0,
+      "conditioning": "uniform",
+      "method": "frozen-s15-scalar-r0.5-a0-k6",
+      "model": "frozen",
+      "permutation": null,
+      "rho": 0.5,
+      "sigma_255": 15,
+      "solver": "scalar",
+      "step": 6,
+      "trajectory_id": "frozen-s15-scalar-r0.5-a0"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "uniform",
+      "method": "frozen-s15-firefly-r0.5-a0.9-k6",
+      "model": "frozen",
+      "permutation": null,
+      "rho": 0.5,
+      "sigma_255": 15,
+      "solver": "firefly",
+      "step": 6,
+      "trajectory_id": "frozen-s15-firefly-r0.5-a0.9"
+    },
+    {
+      "alpha": 0.0,
+      "conditioning": "uniform",
+      "method": "frozen-s15-scalar-r0.5-a0-k8",
+      "model": "frozen",
+      "permutation": null,
+      "rho": 0.5,
+      "sigma_255": 15,
+      "solver": "scalar",
+      "step": 8,
+      "trajectory_id": "frozen-s15-scalar-r0.5-a0"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "uniform",
+      "method": "frozen-s15-firefly-r0.5-a0.9-k8",
+      "model": "frozen",
+      "permutation": null,
+      "rho": 0.5,
+      "sigma_255": 15,
+      "solver": "firefly",
+      "step": 8,
+      "trajectory_id": "frozen-s15-firefly-r0.5-a0.9"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "uniform",
+      "method": "frozen-s15-fire-shuffled-r0.5-a0.9-p12026-k8",
+      "model": "frozen",
+      "permutation": 12026,
+      "rho": 0.5,
+      "sigma_255": 15,
+      "solver": "fire-shuffled",
+      "step": 8,
+      "trajectory_id": "frozen-s15-fire-shuffled-r0.5-a0.9-p12026"
+    },
+    {
+      "alpha": 0.0,
+      "conditioning": "uniform",
+      "method": "frozen-s15-scalar-r0.5-a0-k12",
+      "model": "frozen",
+      "permutation": null,
+      "rho": 0.5,
+      "sigma_255": 15,
+      "solver": "scalar",
+      "step": 12,
+      "trajectory_id": "frozen-s15-scalar-r0.5-a0"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "uniform",
+      "method": "frozen-s15-firefly-r0.5-a0.9-k12",
+      "model": "frozen",
+      "permutation": null,
+      "rho": 0.5,
+      "sigma_255": 15,
+      "solver": "firefly",
+      "step": 12,
+      "trajectory_id": "frozen-s15-firefly-r0.5-a0.9"
+    },
+    {
+      "alpha": 0.0,
+      "conditioning": "uniform",
+      "method": "frozen-s15-scalar-r0.5-a0-k16",
+      "model": "frozen",
+      "permutation": null,
+      "rho": 0.5,
+      "sigma_255": 15,
+      "solver": "scalar",
+      "step": 16,
+      "trajectory_id": "frozen-s15-scalar-r0.5-a0"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "uniform",
+      "method": "1k-uniform-s15-firefly-r0.125-a0.9-k8",
+      "model": "1k-uniform",
+      "permutation": null,
+      "rho": 0.125,
+      "sigma_255": 15,
+      "solver": "firefly",
+      "step": 8,
+      "trajectory_id": "1k-uniform-s15-firefly-r0.125-a0.9"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "uniform",
+      "method": "1k-uniform-s15-firefly-r0.0625-a0.9-k4",
+      "model": "1k-uniform",
+      "permutation": null,
+      "rho": 0.0625,
+      "sigma_255": 15,
+      "solver": "firefly",
+      "step": 4,
+      "trajectory_id": "1k-uniform-s15-firefly-r0.0625-a0.9"
+    },
+    {
+      "alpha": 0.75,
+      "conditioning": "uniform",
+      "method": "1k-uniform-s15-firefly-r0.125-a0.75-k8",
+      "model": "1k-uniform",
+      "permutation": null,
+      "rho": 0.125,
+      "sigma_255": 15,
+      "solver": "firefly",
+      "step": 8,
+      "trajectory_id": "1k-uniform-s15-firefly-r0.125-a0.75"
+    },
+    {
+      "alpha": 0.0,
+      "conditioning": "uniform",
+      "method": "1k-uniform-s15-scalar-r0.03125-a0-k2",
+      "model": "1k-uniform",
+      "permutation": null,
+      "rho": 0.03125,
+      "sigma_255": 15,
+      "solver": "scalar",
+      "step": 2,
+      "trajectory_id": "1k-uniform-s15-scalar-r0.03125-a0"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "uniform",
+      "method": "1k-uniform-s15-firefly-r0.03125-a0.9-k2",
+      "model": "1k-uniform",
+      "permutation": null,
+      "rho": 0.03125,
+      "sigma_255": 15,
+      "solver": "firefly",
+      "step": 2,
+      "trajectory_id": "1k-uniform-s15-firefly-r0.03125-a0.9"
+    },
+    {
+      "alpha": 0.0,
+      "conditioning": "uniform",
+      "method": "1k-uniform-s15-scalar-r0.03125-a0-k3",
+      "model": "1k-uniform",
+      "permutation": null,
+      "rho": 0.03125,
+      "sigma_255": 15,
+      "solver": "scalar",
+      "step": 3,
+      "trajectory_id": "1k-uniform-s15-scalar-r0.03125-a0"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "uniform",
+      "method": "1k-uniform-s15-firefly-r0.03125-a0.9-k3",
+      "model": "1k-uniform",
+      "permutation": null,
+      "rho": 0.03125,
+      "sigma_255": 15,
+      "solver": "firefly",
+      "step": 3,
+      "trajectory_id": "1k-uniform-s15-firefly-r0.03125-a0.9"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "uniform",
+      "method": "1k-uniform-s15-fire-shuffled-r0.03125-a0.9-p12026-k3",
+      "model": "1k-uniform",
+      "permutation": 12026,
+      "rho": 0.03125,
+      "sigma_255": 15,
+      "solver": "fire-shuffled",
+      "step": 3,
+      "trajectory_id": "1k-uniform-s15-fire-shuffled-r0.03125-a0.9-p12026"
+    },
+    {
+      "alpha": null,
+      "conditioning": "uniform",
+      "method": "1k-uniform-s15-repeat-k3",
+      "model": "1k-uniform",
+      "permutation": null,
+      "rho": null,
+      "sigma_255": 15,
+      "solver": "repeat",
+      "step": 3,
+      "trajectory_id": "1k-uniform-s15-repeat"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "uniform",
+      "method": "1k-uniform-s15-blend-r0.03125-a0.9-k1",
+      "model": "1k-uniform",
+      "permutation": null,
+      "rho": 0.03125,
+      "sigma_255": 15,
+      "solver": "blend",
+      "step": 1,
+      "trajectory_id": "1k-uniform-s15-blend-r0.03125-a0.9"
+    },
+    {
+      "alpha": 0.0,
+      "conditioning": "uniform",
+      "method": "1k-uniform-s15-scalar-r0.03125-a0-k4",
+      "model": "1k-uniform",
+      "permutation": null,
+      "rho": 0.03125,
+      "sigma_255": 15,
+      "solver": "scalar",
+      "step": 4,
+      "trajectory_id": "1k-uniform-s15-scalar-r0.03125-a0"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "uniform",
+      "method": "1k-uniform-s15-firefly-r0.03125-a0.9-k4",
+      "model": "1k-uniform",
+      "permutation": null,
+      "rho": 0.03125,
+      "sigma_255": 15,
+      "solver": "firefly",
+      "step": 4,
+      "trajectory_id": "1k-uniform-s15-firefly-r0.03125-a0.9"
+    },
+    {
+      "alpha": 0.0,
+      "conditioning": "uniform",
+      "method": "1k-uniform-s15-scalar-r0.0625-a0-k6",
+      "model": "1k-uniform",
+      "permutation": null,
+      "rho": 0.0625,
+      "sigma_255": 15,
+      "solver": "scalar",
+      "step": 6,
+      "trajectory_id": "1k-uniform-s15-scalar-r0.0625-a0"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "uniform",
+      "method": "1k-uniform-s15-firefly-r0.0625-a0.9-k6",
+      "model": "1k-uniform",
+      "permutation": null,
+      "rho": 0.0625,
+      "sigma_255": 15,
+      "solver": "firefly",
+      "step": 6,
+      "trajectory_id": "1k-uniform-s15-firefly-r0.0625-a0.9"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "uniform",
+      "method": "1k-uniform-s15-firefly-r0.125-a0.9-k6",
+      "model": "1k-uniform",
+      "permutation": null,
+      "rho": 0.125,
+      "sigma_255": 15,
+      "solver": "firefly",
+      "step": 6,
+      "trajectory_id": "1k-uniform-s15-firefly-r0.125-a0.9"
+    },
+    {
+      "alpha": 0.0,
+      "conditioning": "uniform",
+      "method": "1k-uniform-s15-scalar-r0.125-a0-k8",
+      "model": "1k-uniform",
+      "permutation": null,
+      "rho": 0.125,
+      "sigma_255": 15,
+      "solver": "scalar",
+      "step": 8,
+      "trajectory_id": "1k-uniform-s15-scalar-r0.125-a0"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "uniform",
+      "method": "1k-uniform-s15-fire-shuffled-r0.125-a0.9-p12026-k8",
+      "model": "1k-uniform",
+      "permutation": 12026,
+      "rho": 0.125,
+      "sigma_255": 15,
+      "solver": "fire-shuffled",
+      "step": 8,
+      "trajectory_id": "1k-uniform-s15-fire-shuffled-r0.125-a0.9-p12026"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "uniform",
+      "method": "1k-uniform-s15-blend-r0.125-a0.9-k1",
+      "model": "1k-uniform",
+      "permutation": null,
+      "rho": 0.125,
+      "sigma_255": 15,
+      "solver": "blend",
+      "step": 1,
+      "trajectory_id": "1k-uniform-s15-blend-r0.125-a0.9"
+    },
+    {
+      "alpha": 0.0,
+      "conditioning": "uniform",
+      "method": "1k-uniform-s15-scalar-r0.125-a0-k12",
+      "model": "1k-uniform",
+      "permutation": null,
+      "rho": 0.125,
+      "sigma_255": 15,
+      "solver": "scalar",
+      "step": 12,
+      "trajectory_id": "1k-uniform-s15-scalar-r0.125-a0"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "uniform",
+      "method": "1k-uniform-s15-firefly-r0.125-a0.9-k12",
+      "model": "1k-uniform",
+      "permutation": null,
+      "rho": 0.125,
+      "sigma_255": 15,
+      "solver": "firefly",
+      "step": 12,
+      "trajectory_id": "1k-uniform-s15-firefly-r0.125-a0.9"
+    },
+    {
+      "alpha": 0.0,
+      "conditioning": "uniform",
+      "method": "1k-uniform-s15-scalar-r0.125-a0-k16",
+      "model": "1k-uniform",
+      "permutation": null,
+      "rho": 0.125,
+      "sigma_255": 15,
+      "solver": "scalar",
+      "step": 16,
+      "trajectory_id": "1k-uniform-s15-scalar-r0.125-a0"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "uniform",
+      "method": "1k-uniform-s15-firefly-r0.125-a0.9-k16",
+      "model": "1k-uniform",
+      "permutation": null,
+      "rho": 0.125,
+      "sigma_255": 15,
+      "solver": "firefly",
+      "step": 16,
+      "trajectory_id": "1k-uniform-s15-firefly-r0.125-a0.9"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-firefly-r0.125-a0.9-k6",
+      "model": "1k-spatial",
+      "permutation": null,
+      "rho": 0.125,
+      "sigma_255": 15,
+      "solver": "firefly",
+      "step": 6,
+      "trajectory_id": "1k-spatial-s15-firefly-r0.125-a0.9"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-firefly-r0.125-a0.9-k4",
+      "model": "1k-spatial",
+      "permutation": null,
+      "rho": 0.125,
+      "sigma_255": 15,
+      "solver": "firefly",
+      "step": 4,
+      "trajectory_id": "1k-spatial-s15-firefly-r0.125-a0.9"
+    },
+    {
+      "alpha": 0.75,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-firefly-r0.125-a0.75-k6",
+      "model": "1k-spatial",
+      "permutation": null,
+      "rho": 0.125,
+      "sigma_255": 15,
+      "solver": "firefly",
+      "step": 6,
+      "trajectory_id": "1k-spatial-s15-firefly-r0.125-a0.75"
+    },
+    {
+      "alpha": 0.0,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-scalar-r0.03125-a0-k2",
+      "model": "1k-spatial",
+      "permutation": null,
+      "rho": 0.03125,
+      "sigma_255": 15,
+      "solver": "scalar",
+      "step": 2,
+      "trajectory_id": "1k-spatial-s15-scalar-r0.03125-a0"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-firefly-r0.03125-a0.9-k2",
+      "model": "1k-spatial",
+      "permutation": null,
+      "rho": 0.03125,
+      "sigma_255": 15,
+      "solver": "firefly",
+      "step": 2,
+      "trajectory_id": "1k-spatial-s15-firefly-r0.03125-a0.9"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-fire-shuffled-r0.03125-a0.9-p12026-k2",
+      "model": "1k-spatial",
+      "permutation": 12026,
+      "rho": 0.03125,
+      "sigma_255": 15,
+      "solver": "fire-shuffled",
+      "step": 2,
+      "trajectory_id": "1k-spatial-s15-fire-shuffled-r0.03125-a0.9-p12026"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-pooled-r0.03125-a0.9-k2",
+      "model": "1k-spatial",
+      "permutation": null,
+      "rho": 0.03125,
+      "sigma_255": 15,
+      "solver": "pooled",
+      "step": 2,
+      "trajectory_id": "1k-spatial-s15-pooled-r0.03125-a0.9"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-flat-r0.03125-a0.9-k2",
+      "model": "1k-spatial",
+      "permutation": null,
+      "rho": 0.03125,
+      "sigma_255": 15,
+      "solver": "flat",
+      "step": 2,
+      "trajectory_id": "1k-spatial-s15-flat-r0.03125-a0.9"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-histogram-r0.03125-a0.9-p12026-k2",
+      "model": "1k-spatial",
+      "permutation": 12026,
+      "rho": 0.03125,
+      "sigma_255": 15,
+      "solver": "histogram",
+      "step": 2,
+      "trajectory_id": "1k-spatial-s15-histogram-r0.03125-a0.9-p12026"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-pool-shuffled-r0.03125-a0.9-p12026-k2",
+      "model": "1k-spatial",
+      "permutation": 12026,
+      "rho": 0.03125,
+      "sigma_255": 15,
+      "solver": "pool-shuffled",
+      "step": 2,
+      "trajectory_id": "1k-spatial-s15-pool-shuffled-r0.03125-a0.9-p12026"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-pool-shuffled-r0.03125-a0.9-p12027-k2",
+      "model": "1k-spatial",
+      "permutation": 12027,
+      "rho": 0.03125,
+      "sigma_255": 15,
+      "solver": "pool-shuffled",
+      "step": 2,
+      "trajectory_id": "1k-spatial-s15-pool-shuffled-r0.03125-a0.9-p12027"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-pool-shuffled-r0.03125-a0.9-p12028-k2",
+      "model": "1k-spatial",
+      "permutation": 12028,
+      "rho": 0.03125,
+      "sigma_255": 15,
+      "solver": "pool-shuffled",
+      "step": 2,
+      "trajectory_id": "1k-spatial-s15-pool-shuffled-r0.03125-a0.9-p12028"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-pool-shuffled-r0.03125-a0.9-p12029-k2",
+      "model": "1k-spatial",
+      "permutation": 12029,
+      "rho": 0.03125,
+      "sigma_255": 15,
+      "solver": "pool-shuffled",
+      "step": 2,
+      "trajectory_id": "1k-spatial-s15-pool-shuffled-r0.03125-a0.9-p12029"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-pool-shuffled-r0.03125-a0.9-p12030-k2",
+      "model": "1k-spatial",
+      "permutation": 12030,
+      "rho": 0.03125,
+      "sigma_255": 15,
+      "solver": "pool-shuffled",
+      "step": 2,
+      "trajectory_id": "1k-spatial-s15-pool-shuffled-r0.03125-a0.9-p12030"
+    },
+    {
+      "alpha": 0.0,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-scalar-r0.03125-a0-k3",
+      "model": "1k-spatial",
+      "permutation": null,
+      "rho": 0.03125,
+      "sigma_255": 15,
+      "solver": "scalar",
+      "step": 3,
+      "trajectory_id": "1k-spatial-s15-scalar-r0.03125-a0"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-firefly-r0.03125-a0.9-k3",
+      "model": "1k-spatial",
+      "permutation": null,
+      "rho": 0.03125,
+      "sigma_255": 15,
+      "solver": "firefly",
+      "step": 3,
+      "trajectory_id": "1k-spatial-s15-firefly-r0.03125-a0.9"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-fire-shuffled-r0.03125-a0.9-p12026-k3",
+      "model": "1k-spatial",
+      "permutation": 12026,
+      "rho": 0.03125,
+      "sigma_255": 15,
+      "solver": "fire-shuffled",
+      "step": 3,
+      "trajectory_id": "1k-spatial-s15-fire-shuffled-r0.03125-a0.9-p12026"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-firefly-r0.0625-a0.9-k3",
+      "model": "1k-spatial",
+      "permutation": null,
+      "rho": 0.0625,
+      "sigma_255": 15,
+      "solver": "firefly",
+      "step": 3,
+      "trajectory_id": "1k-spatial-s15-firefly-r0.0625-a0.9"
+    },
+    {
+      "alpha": null,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-repeat-k3",
+      "model": "1k-spatial",
+      "permutation": null,
+      "rho": null,
+      "sigma_255": 15,
+      "solver": "repeat",
+      "step": 3,
+      "trajectory_id": "1k-spatial-s15-repeat"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-blend-r0.03125-a0.9-k1",
+      "model": "1k-spatial",
+      "permutation": null,
+      "rho": 0.03125,
+      "sigma_255": 15,
+      "solver": "blend",
+      "step": 1,
+      "trajectory_id": "1k-spatial-s15-blend-r0.03125-a0.9"
+    },
+    {
+      "alpha": 0.0,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-scalar-r0.0625-a0-k4",
+      "model": "1k-spatial",
+      "permutation": null,
+      "rho": 0.0625,
+      "sigma_255": 15,
+      "solver": "scalar",
+      "step": 4,
+      "trajectory_id": "1k-spatial-s15-scalar-r0.0625-a0"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-firefly-r0.0625-a0.9-k4",
+      "model": "1k-spatial",
+      "permutation": null,
+      "rho": 0.0625,
+      "sigma_255": 15,
+      "solver": "firefly",
+      "step": 4,
+      "trajectory_id": "1k-spatial-s15-firefly-r0.0625-a0.9"
+    },
+    {
+      "alpha": 0.0,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-scalar-r0.125-a0-k6",
+      "model": "1k-spatial",
+      "permutation": null,
+      "rho": 0.125,
+      "sigma_255": 15,
+      "solver": "scalar",
+      "step": 6,
+      "trajectory_id": "1k-spatial-s15-scalar-r0.125-a0"
+    },
+    {
+      "alpha": 0.0,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-scalar-r0.125-a0-k8",
+      "model": "1k-spatial",
+      "permutation": null,
+      "rho": 0.125,
+      "sigma_255": 15,
+      "solver": "scalar",
+      "step": 8,
+      "trajectory_id": "1k-spatial-s15-scalar-r0.125-a0"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-firefly-r0.125-a0.9-k8",
+      "model": "1k-spatial",
+      "permutation": null,
+      "rho": 0.125,
+      "sigma_255": 15,
+      "solver": "firefly",
+      "step": 8,
+      "trajectory_id": "1k-spatial-s15-firefly-r0.125-a0.9"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-fire-shuffled-r0.125-a0.9-p12026-k8",
+      "model": "1k-spatial",
+      "permutation": 12026,
+      "rho": 0.125,
+      "sigma_255": 15,
+      "solver": "fire-shuffled",
+      "step": 8,
+      "trajectory_id": "1k-spatial-s15-fire-shuffled-r0.125-a0.9-p12026"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-blend-r0.125-a0.9-k1",
+      "model": "1k-spatial",
+      "permutation": null,
+      "rho": 0.125,
+      "sigma_255": 15,
+      "solver": "blend",
+      "step": 1,
+      "trajectory_id": "1k-spatial-s15-blend-r0.125-a0.9"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-pooled-r0.125-a0.9-k8",
+      "model": "1k-spatial",
+      "permutation": null,
+      "rho": 0.125,
+      "sigma_255": 15,
+      "solver": "pooled",
+      "step": 8,
+      "trajectory_id": "1k-spatial-s15-pooled-r0.125-a0.9"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-flat-r0.125-a0.9-k8",
+      "model": "1k-spatial",
+      "permutation": null,
+      "rho": 0.125,
+      "sigma_255": 15,
+      "solver": "flat",
+      "step": 8,
+      "trajectory_id": "1k-spatial-s15-flat-r0.125-a0.9"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-histogram-r0.125-a0.9-p12026-k8",
+      "model": "1k-spatial",
+      "permutation": 12026,
+      "rho": 0.125,
+      "sigma_255": 15,
+      "solver": "histogram",
+      "step": 8,
+      "trajectory_id": "1k-spatial-s15-histogram-r0.125-a0.9-p12026"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-pool-shuffled-r0.125-a0.9-p12026-k8",
+      "model": "1k-spatial",
+      "permutation": 12026,
+      "rho": 0.125,
+      "sigma_255": 15,
+      "solver": "pool-shuffled",
+      "step": 8,
+      "trajectory_id": "1k-spatial-s15-pool-shuffled-r0.125-a0.9-p12026"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-pool-shuffled-r0.125-a0.9-p12027-k8",
+      "model": "1k-spatial",
+      "permutation": 12027,
+      "rho": 0.125,
+      "sigma_255": 15,
+      "solver": "pool-shuffled",
+      "step": 8,
+      "trajectory_id": "1k-spatial-s15-pool-shuffled-r0.125-a0.9-p12027"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-pool-shuffled-r0.125-a0.9-p12028-k8",
+      "model": "1k-spatial",
+      "permutation": 12028,
+      "rho": 0.125,
+      "sigma_255": 15,
+      "solver": "pool-shuffled",
+      "step": 8,
+      "trajectory_id": "1k-spatial-s15-pool-shuffled-r0.125-a0.9-p12028"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-pool-shuffled-r0.125-a0.9-p12029-k8",
+      "model": "1k-spatial",
+      "permutation": 12029,
+      "rho": 0.125,
+      "sigma_255": 15,
+      "solver": "pool-shuffled",
+      "step": 8,
+      "trajectory_id": "1k-spatial-s15-pool-shuffled-r0.125-a0.9-p12029"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-pool-shuffled-r0.125-a0.9-p12030-k8",
+      "model": "1k-spatial",
+      "permutation": 12030,
+      "rho": 0.125,
+      "sigma_255": 15,
+      "solver": "pool-shuffled",
+      "step": 8,
+      "trajectory_id": "1k-spatial-s15-pool-shuffled-r0.125-a0.9-p12030"
+    },
+    {
+      "alpha": 0.0,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-scalar-r0.125-a0-k12",
+      "model": "1k-spatial",
+      "permutation": null,
+      "rho": 0.125,
+      "sigma_255": 15,
+      "solver": "scalar",
+      "step": 12,
+      "trajectory_id": "1k-spatial-s15-scalar-r0.125-a0"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-firefly-r0.125-a0.9-k12",
+      "model": "1k-spatial",
+      "permutation": null,
+      "rho": 0.125,
+      "sigma_255": 15,
+      "solver": "firefly",
+      "step": 12,
+      "trajectory_id": "1k-spatial-s15-firefly-r0.125-a0.9"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-firefly-r0.25-a0.9-k12",
+      "model": "1k-spatial",
+      "permutation": null,
+      "rho": 0.25,
+      "sigma_255": 15,
+      "solver": "firefly",
+      "step": 12,
+      "trajectory_id": "1k-spatial-s15-firefly-r0.25-a0.9"
+    },
+    {
+      "alpha": 0.0,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-scalar-r0.25-a0-k16",
+      "model": "1k-spatial",
+      "permutation": null,
+      "rho": 0.25,
+      "sigma_255": 15,
+      "solver": "scalar",
+      "step": 16,
+      "trajectory_id": "1k-spatial-s15-scalar-r0.25-a0"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "spatial",
+      "method": "1k-spatial-s15-firefly-r0.25-a0.9-k16",
+      "model": "1k-spatial",
+      "permutation": null,
+      "rho": 0.25,
+      "sigma_255": 15,
+      "solver": "firefly",
+      "step": 16,
+      "trajectory_id": "1k-spatial-s15-firefly-r0.25-a0.9"
+    },
+    {
+      "alpha": 0.0,
+      "conditioning": "guides",
+      "method": "oidn-snone-scalar-r0.5-a0-k12",
+      "model": "oidn",
+      "permutation": null,
+      "rho": 0.5,
+      "sigma_255": null,
+      "solver": "scalar",
+      "step": 12,
+      "trajectory_id": "oidn-snone-scalar-r0.5-a0"
+    },
+    {
+      "alpha": 0.0,
+      "conditioning": "guides",
+      "method": "oidn-snone-scalar-r0.5-a0-k3",
+      "model": "oidn",
+      "permutation": null,
+      "rho": 0.5,
+      "sigma_255": null,
+      "solver": "scalar",
+      "step": 3,
+      "trajectory_id": "oidn-snone-scalar-r0.5-a0"
+    },
+    {
+      "alpha": 0.25,
+      "conditioning": "guides",
+      "method": "oidn-snone-firefly-r0.5-a0.25-k12",
+      "model": "oidn",
+      "permutation": null,
+      "rho": 0.5,
+      "sigma_255": null,
+      "solver": "firefly",
+      "step": 12,
+      "trajectory_id": "oidn-snone-firefly-r0.5-a0.25"
+    },
+    {
+      "alpha": 0.0,
+      "conditioning": "guides",
+      "method": "oidn-snone-scalar-r0.25-a0-k2",
+      "model": "oidn",
+      "permutation": null,
+      "rho": 0.25,
+      "sigma_255": null,
+      "solver": "scalar",
+      "step": 2,
+      "trajectory_id": "oidn-snone-scalar-r0.25-a0"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "guides",
+      "method": "oidn-snone-firefly-r0.25-a0.9-k2",
+      "model": "oidn",
+      "permutation": null,
+      "rho": 0.25,
+      "sigma_255": null,
+      "solver": "firefly",
+      "step": 2,
+      "trajectory_id": "oidn-snone-firefly-r0.25-a0.9"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "guides",
+      "method": "oidn-snone-firefly-r0.5-a0.9-k3",
+      "model": "oidn",
+      "permutation": null,
+      "rho": 0.5,
+      "sigma_255": null,
+      "solver": "firefly",
+      "step": 3,
+      "trajectory_id": "oidn-snone-firefly-r0.5-a0.9"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "guides",
+      "method": "oidn-snone-fire-shuffled-r0.5-a0.9-p12026-k3",
+      "model": "oidn",
+      "permutation": 12026,
+      "rho": 0.5,
+      "sigma_255": null,
+      "solver": "fire-shuffled",
+      "step": 3,
+      "trajectory_id": "oidn-snone-fire-shuffled-r0.5-a0.9-p12026"
+    },
+    {
+      "alpha": 0.0,
+      "conditioning": "guides",
+      "method": "oidn-snone-scalar-r0.5-a0-k4",
+      "model": "oidn",
+      "permutation": null,
+      "rho": 0.5,
+      "sigma_255": null,
+      "solver": "scalar",
+      "step": 4,
+      "trajectory_id": "oidn-snone-scalar-r0.5-a0"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "guides",
+      "method": "oidn-snone-firefly-r0.5-a0.9-k4",
+      "model": "oidn",
+      "permutation": null,
+      "rho": 0.5,
+      "sigma_255": null,
+      "solver": "firefly",
+      "step": 4,
+      "trajectory_id": "oidn-snone-firefly-r0.5-a0.9"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "guides",
+      "method": "oidn-snone-firefly-r0.25-a0.9-k4",
+      "model": "oidn",
+      "permutation": null,
+      "rho": 0.25,
+      "sigma_255": null,
+      "solver": "firefly",
+      "step": 4,
+      "trajectory_id": "oidn-snone-firefly-r0.25-a0.9"
+    },
+    {
+      "alpha": 0.0,
+      "conditioning": "guides",
+      "method": "oidn-snone-scalar-r0.5-a0-k6",
+      "model": "oidn",
+      "permutation": null,
+      "rho": 0.5,
+      "sigma_255": null,
+      "solver": "scalar",
+      "step": 6,
+      "trajectory_id": "oidn-snone-scalar-r0.5-a0"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "guides",
+      "method": "oidn-snone-firefly-r0.5-a0.9-k6",
+      "model": "oidn",
+      "permutation": null,
+      "rho": 0.5,
+      "sigma_255": null,
+      "solver": "firefly",
+      "step": 6,
+      "trajectory_id": "oidn-snone-firefly-r0.5-a0.9"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "guides",
+      "method": "oidn-snone-fire-shuffled-r0.5-a0.9-p12026-k8",
+      "model": "oidn",
+      "permutation": 12026,
+      "rho": 0.5,
+      "sigma_255": null,
+      "solver": "fire-shuffled",
+      "step": 8,
+      "trajectory_id": "oidn-snone-fire-shuffled-r0.5-a0.9-p12026"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "guides",
+      "method": "oidn-snone-firefly-r0.5-a0.9-k12",
+      "model": "oidn",
+      "permutation": null,
+      "rho": 0.5,
+      "sigma_255": null,
+      "solver": "firefly",
+      "step": 12,
+      "trajectory_id": "oidn-snone-firefly-r0.5-a0.9"
+    },
+    {
+      "alpha": 0.0,
+      "conditioning": "guides",
+      "method": "oidn-snone-scalar-r0.5-a0-k16",
+      "model": "oidn",
+      "permutation": null,
+      "rho": 0.5,
+      "sigma_255": null,
+      "solver": "scalar",
+      "step": 16,
+      "trajectory_id": "oidn-snone-scalar-r0.5-a0"
+    },
+    {
+      "alpha": 0.9,
+      "conditioning": "guides",
+      "method": "oidn-snone-firefly-r0.5-a0.9-k16",
+      "model": "oidn",
+      "permutation": null,
+      "rho": 0.5,
+      "sigma_255": null,
+      "solver": "firefly",
+      "step": 16,
+      "trajectory_id": "oidn-snone-firefly-r0.5-a0.9"
+    }
+  ],
+  "pairs": {
+    "1k-spatial/blend-direct": [
+      "1k-spatial-s15-blend-r1-a0.9-k1",
+      "1k-spatial-s15-single-k1"
+    ],
+    "1k-spatial/cap-direct": [
+      "1k-spatial-s15-cap5x8-k1",
+      "1k-spatial-s15-single-k1"
+    ],
+    "1k-spatial/crossed-firefly": [
+      "1k-spatial-s15-firefly-r1-a0.9-cuniform-k8",
+      "1k-spatial-s15-firefly-r1-a0.9-k8"
+    ],
+    "1k-spatial/crossed-scalar": [
+      "1k-spatial-s15-scalar-r1-a0-cuniform-k8",
+      "1k-spatial-s15-scalar-r1-a0-k8"
+    ],
+    "1k-spatial/crossed-single": [
+      "1k-spatial-s15-single-cuniform-k1",
+      "1k-spatial-s15-single-k1"
+    ],
+    "1k-spatial/repeat-direct": [
+      "1k-spatial-s15-repeat-k8",
+      "1k-spatial-s15-single-k1"
+    ],
+    "1k-uniform/blend-direct": [
+      "1k-uniform-s15-blend-r1-a0.9-k1",
+      "1k-uniform-s15-single-k1"
+    ],
+    "1k-uniform/crossed-firefly": [
+      "1k-uniform-s15-firefly-r1-a0.9-cspatial-k8",
+      "1k-uniform-s15-firefly-r1-a0.9-k8"
+    ],
+    "1k-uniform/crossed-scalar": [
+      "1k-uniform-s15-scalar-r1-a0-cspatial-k8",
+      "1k-uniform-s15-scalar-r1-a0-k8"
+    ],
+    "1k-uniform/crossed-single": [
+      "1k-uniform-s15-single-cspatial-k1",
+      "1k-uniform-s15-single-k1"
+    ],
+    "1k-uniform/repeat-direct": [
+      "1k-uniform-s15-repeat-k8",
+      "1k-uniform-s15-single-k1"
+    ],
+    "alone/cap-raw": [
+      "none-snone-cap5x2-k0",
+      "none-snone-raw-k0"
+    ],
+    "e02/1k-spatial/best_iterative-direct": [
+      "1k-spatial-s15-firefly-r0.75-a0.9-k6",
+      "1k-spatial-s15-single-k1"
+    ],
+    "e02/1k-spatial/best_weaker_strength-direct": [
+      "1k-spatial-s15-firefly-r0.75-a0.75-k8",
+      "1k-spatial-s15-single-k1"
+    ],
+    "e02/1k-spatial/short-cap": [
+      "1k-spatial-s15-firefly-r0.5-a0.9-k2",
+      "1k-spatial-s15-cap5x8-k1"
+    ],
+    "e02/1k-spatial/short/firefly-direct": [
+      "1k-spatial-s15-firefly-r0.5-a0.9-k2",
+      "1k-spatial-s15-single-k1"
+    ],
+    "e02/1k-spatial/short/penalty": [
+      "1k-spatial-s15-firefly-r0.5-a0.9-k2",
+      "1k-spatial-s15-scalar-r0.5-a0-k2"
+    ],
+    "e02/1k-spatial/short/scalar-direct": [
+      "1k-spatial-s15-scalar-r0.5-a0-k2",
+      "1k-spatial-s15-single-k1"
+    ],
+    "e02/1k-spatial/short_including_one_pass-direct": [
+      "1k-spatial-s15-firefly-r0.5-a0.9-k2",
+      "1k-spatial-s15-single-k1"
+    ],
+    "e02/1k-uniform/best_iterative-direct": [
+      "1k-uniform-s15-firefly-r0.5-a0.9-k3",
+      "1k-uniform-s15-single-k1"
+    ],
+    "e02/1k-uniform/best_weaker_strength-direct": [
+      "1k-uniform-s15-firefly-r0.5-a0.75-k3",
+      "1k-uniform-s15-single-k1"
+    ],
+    "e02/1k-uniform/short/firefly-direct": [
+      "1k-uniform-s15-firefly-r0.5-a0.9-k3",
+      "1k-uniform-s15-single-k1"
+    ],
+    "e02/1k-uniform/short/penalty": [
+      "1k-uniform-s15-firefly-r0.5-a0.9-k3",
+      "1k-uniform-s15-scalar-r0.5-a0-k3"
+    ],
+    "e02/1k-uniform/short/scalar-direct": [
+      "1k-uniform-s15-scalar-r0.5-a0-k3",
+      "1k-uniform-s15-single-k1"
+    ],
+    "e02/1k-uniform/short_including_one_pass-direct": [
+      "1k-uniform-s15-firefly-r0.5-a0.9-k3",
+      "1k-uniform-s15-single-k1"
+    ],
+    "e02/frozen/best_iterative-direct": [
+      "frozen-s20-firefly-r0.75-a0.9-k16",
+      "frozen-s20-single-k1"
+    ],
+    "e02/frozen/best_weaker_strength-direct": [
+      "frozen-s20-firefly-r1-a0.75-k16",
+      "frozen-s20-single-k1"
+    ],
+    "e02/frozen/short/firefly-direct": [
+      "frozen-s20-firefly-r0.75-a0.9-k3",
+      "frozen-s20-single-k1"
+    ],
+    "e02/frozen/short/penalty": [
+      "frozen-s20-firefly-r0.75-a0.9-k3",
+      "frozen-s20-scalar-r0.75-a0-k3"
+    ],
+    "e02/frozen/short/scalar-direct": [
+      "frozen-s20-scalar-r0.75-a0-k3",
+      "frozen-s20-single-k1"
+    ],
+    "e02/frozen/short_including_one_pass-direct": [
+      "frozen-s20-firefly-r0.75-a0.9-k3",
+      "frozen-s20-single-k1"
+    ],
+    "e02/oidn/best_iterative-direct": [
+      "oidn-snone-firefly-r0.25-a0.9-k3",
+      "oidn-snone-single-k1"
+    ],
+    "e02/oidn/best_weaker_strength-direct": [
+      "oidn-snone-firefly-r0.5-a0.25-k16",
+      "oidn-snone-single-k1"
+    ],
+    "e02/oidn/short-cap": [
+      "oidn-snone-firefly-r0.25-a0.9-k3",
+      "oidn-snone-cap3x8-k1"
+    ],
+    "e02/oidn/short/firefly-direct": [
+      "oidn-snone-firefly-r0.25-a0.9-k3",
+      "oidn-snone-single-k1"
+    ],
+    "e02/oidn/short/penalty": [
+      "oidn-snone-firefly-r0.25-a0.9-k3",
+      "oidn-snone-scalar-r0.25-a0-k3"
+    ],
+    "e02/oidn/short/scalar-direct": [
+      "oidn-snone-scalar-r0.25-a0-k3",
+      "oidn-snone-single-k1"
+    ],
+    "e02/oidn/short_including_one_pass-direct": [
+      "oidn-snone-firefly-r0.25-a0.9-k3",
+      "oidn-snone-single-k1"
+    ],
+    "e03/frozen-3/firefly-direct": [
+      "frozen-s20-firefly-r1-a0.9-k3",
+      "frozen-s20-single-k1"
+    ],
+    "e03/frozen-3/penalty": [
+      "frozen-s20-firefly-r1-a0.9-k3",
+      "frozen-s20-scalar-r1-a0-k3"
+    ],
+    "e03/frozen-3/scalar-direct": [
+      "frozen-s20-scalar-r1-a0-k3",
+      "frozen-s20-single-k1"
+    ],
+    "e03/frozen-8-alt/firefly-direct": [
+      "frozen-s20-firefly-r0.75-a0.9-k8",
+      "frozen-s20-single-k1"
+    ],
+    "e03/frozen-8-alt/penalty": [
+      "frozen-s20-firefly-r0.75-a0.9-k8",
+      "frozen-s20-scalar-r0.75-a0-k8"
+    ],
+    "e03/frozen-8-alt/scalar-direct": [
+      "frozen-s20-scalar-r0.75-a0-k8",
+      "frozen-s20-single-k1"
+    ],
+    "e03/frozen-8-alt/winner-firefly": [
+      "frozen-s20-product-r0.75-a0.9-k8",
+      "frozen-s20-firefly-r0.75-a0.9-k8"
+    ],
+    "e03/frozen-8-alt/winner-scalar": [
+      "frozen-s20-product-r0.75-a0.9-k8",
+      "frozen-s20-scalar-r0.75-a0-k8"
+    ],
+    "e03/frozen-8/firefly-direct": [
+      "frozen-s20-firefly-r1-a0.9-k8",
+      "frozen-s20-single-k1"
+    ],
+    "e03/frozen-8/penalty": [
+      "frozen-s20-firefly-r1-a0.9-k8",
+      "frozen-s20-scalar-r1-a0-k8"
+    ],
+    "e03/frozen-8/scalar-direct": [
+      "frozen-s20-scalar-r1-a0-k8",
+      "frozen-s20-single-k1"
+    ],
+    "e03/oidn-3/firefly-direct": [
+      "oidn-snone-firefly-r0.25-a0.9-k3",
+      "oidn-snone-single-k1"
+    ],
+    "e03/oidn-3/penalty": [
+      "oidn-snone-firefly-r0.25-a0.9-k3",
+      "oidn-snone-scalar-r0.25-a0-k3"
+    ],
+    "e03/oidn-3/scalar-direct": [
+      "oidn-snone-scalar-r0.25-a0-k3",
+      "oidn-snone-single-k1"
+    ],
+    "e03/oidn-3/winner-firefly": [
+      "oidn-snone-product-r0.25-a0.9-k3",
+      "oidn-snone-firefly-r0.25-a0.9-k3"
+    ],
+    "e03/oidn-3/winner-scalar": [
+      "oidn-snone-product-r0.25-a0.9-k3",
+      "oidn-snone-scalar-r0.25-a0-k3"
+    ],
+    "e03/oidn-8/firefly-direct": [
+      "oidn-snone-firefly-r0.5-a0.9-k8",
+      "oidn-snone-single-k1"
+    ],
+    "e03/oidn-8/penalty": [
+      "oidn-snone-firefly-r0.5-a0.9-k8",
+      "oidn-snone-scalar-r0.5-a0-k8"
+    ],
+    "e03/oidn-8/scalar-direct": [
+      "oidn-snone-scalar-r0.5-a0-k8",
+      "oidn-snone-single-k1"
+    ],
+    "e03/spatial-2/firefly-direct": [
+      "1k-spatial-s15-firefly-r0.5-a0.9-k2",
+      "1k-spatial-s15-single-k1"
+    ],
+    "e03/spatial-2/penalty": [
+      "1k-spatial-s15-firefly-r0.5-a0.9-k2",
+      "1k-spatial-s15-scalar-r0.5-a0-k2"
+    ],
+    "e03/spatial-2/scalar-direct": [
+      "1k-spatial-s15-scalar-r0.5-a0-k2",
+      "1k-spatial-s15-single-k1"
+    ],
+    "e03/spatial-2/winner-firefly": [
+      "1k-spatial-s15-pooled-r0.5-a0.9-k2",
+      "1k-spatial-s15-firefly-r0.5-a0.9-k2"
+    ],
+    "e03/spatial-2/winner-scalar": [
+      "1k-spatial-s15-pooled-r0.5-a0.9-k2",
+      "1k-spatial-s15-scalar-r0.5-a0-k2"
+    ],
+    "e03/spatial-8/firefly-direct": [
+      "1k-spatial-s15-firefly-r0.75-a0.9-k8",
+      "1k-spatial-s15-single-k1"
+    ],
+    "e03/spatial-8/penalty": [
+      "1k-spatial-s15-firefly-r0.75-a0.9-k8",
+      "1k-spatial-s15-scalar-r0.75-a0-k8"
+    ],
+    "e03/spatial-8/scalar-direct": [
+      "1k-spatial-s15-scalar-r0.75-a0-k8",
+      "1k-spatial-s15-single-k1"
+    ],
+    "e03/spatial-8/winner-firefly": [
+      "1k-spatial-s15-pooled-r0.75-a0.9-k8",
+      "1k-spatial-s15-firefly-r0.75-a0.9-k8"
+    ],
+    "e03/spatial-8/winner-scalar": [
+      "1k-spatial-s15-pooled-r0.75-a0.9-k8",
+      "1k-spatial-s15-scalar-r0.75-a0-k8"
+    ],
+    "e03/uniform-3/firefly-direct": [
+      "1k-uniform-s15-firefly-r0.5-a0.9-k3",
+      "1k-uniform-s15-single-k1"
+    ],
+    "e03/uniform-3/penalty": [
+      "1k-uniform-s15-firefly-r0.5-a0.9-k3",
+      "1k-uniform-s15-scalar-r0.5-a0-k3"
+    ],
+    "e03/uniform-3/scalar-direct": [
+      "1k-uniform-s15-scalar-r0.5-a0-k3",
+      "1k-uniform-s15-single-k1"
+    ],
+    "e03/uniform-3/winner-firefly": [
+      "1k-uniform-s15-pooled-r0.5-a0.9-k3",
+      "1k-uniform-s15-firefly-r0.5-a0.9-k3"
+    ],
+    "e03/uniform-3/winner-scalar": [
+      "1k-uniform-s15-pooled-r0.5-a0.9-k3",
+      "1k-uniform-s15-scalar-r0.5-a0-k3"
+    ],
+    "e03/uniform-8/firefly-direct": [
+      "1k-uniform-s15-firefly-r0.75-a0.9-k8",
+      "1k-uniform-s15-single-k1"
+    ],
+    "e03/uniform-8/penalty": [
+      "1k-uniform-s15-firefly-r0.75-a0.9-k8",
+      "1k-uniform-s15-scalar-r0.75-a0-k8"
+    ],
+    "e03/uniform-8/scalar-direct": [
+      "1k-uniform-s15-scalar-r0.75-a0-k8",
+      "1k-uniform-s15-single-k1"
+    ],
+    "e03/uniform-8/winner-firefly": [
+      "1k-uniform-s15-pooled-r0.75-a0.9-k8",
+      "1k-uniform-s15-firefly-r0.75-a0.9-k8"
+    ],
+    "e03/uniform-8/winner-scalar": [
+      "1k-uniform-s15-pooled-r0.75-a0.9-k8",
+      "1k-uniform-s15-scalar-r0.75-a0-k8"
+    ],
+    "frozen/blend-direct": [
+      "frozen-s15-blend-r1-a0.9-k1",
+      "frozen-s15-single-k1"
+    ],
+    "frozen/repeat-direct": [
+      "frozen-s15-repeat-k8",
+      "frozen-s15-single-k1"
+    ],
+    "historical/1k-spatial/firefly-direct": [
+      "1k-spatial-s15-firefly-r1-a0.9-k8",
+      "1k-spatial-s15-single-k1"
+    ],
+    "historical/1k-spatial/penalty": [
+      "1k-spatial-s15-firefly-r1-a0.9-k8",
+      "1k-spatial-s15-scalar-r1-a0-k8"
+    ],
+    "historical/1k-spatial/placement": [
+      "1k-spatial-s15-firefly-r1-a0.9-k8",
+      "1k-spatial-s15-fire-shuffled-r1-a0.9-p12026-k8"
+    ],
+    "historical/1k-spatial/scalar-direct": [
+      "1k-spatial-s15-scalar-r1-a0-k8",
+      "1k-spatial-s15-single-k1"
+    ],
+    "historical/1k-uniform/firefly-direct": [
+      "1k-uniform-s15-firefly-r1-a0.9-k8",
+      "1k-uniform-s15-single-k1"
+    ],
+    "historical/1k-uniform/penalty": [
+      "1k-uniform-s15-firefly-r1-a0.9-k8",
+      "1k-uniform-s15-scalar-r1-a0-k8"
+    ],
+    "historical/1k-uniform/placement": [
+      "1k-uniform-s15-firefly-r1-a0.9-k8",
+      "1k-uniform-s15-fire-shuffled-r1-a0.9-p12026-k8"
+    ],
+    "historical/1k-uniform/scalar-direct": [
+      "1k-uniform-s15-scalar-r1-a0-k8",
+      "1k-uniform-s15-single-k1"
+    ],
+    "historical/frozen/firefly-direct": [
+      "frozen-s15-firefly-r1-a0.9-k8",
+      "frozen-s15-single-k1"
+    ],
+    "historical/frozen/penalty": [
+      "frozen-s15-firefly-r1-a0.9-k8",
+      "frozen-s15-scalar-r1-a0-k8"
+    ],
+    "historical/frozen/placement": [
+      "frozen-s15-firefly-r1-a0.9-k8",
+      "frozen-s15-fire-shuffled-r1-a0.9-p12026-k8"
+    ],
+    "historical/frozen/scalar-direct": [
+      "frozen-s15-scalar-r1-a0-k8",
+      "frozen-s15-single-k1"
+    ],
+    "historical/oidn/firefly-direct": [
+      "oidn-snone-firefly-r0.25-a0.9-k8",
+      "oidn-snone-single-k1"
+    ],
+    "historical/oidn/penalty": [
+      "oidn-snone-firefly-r0.25-a0.9-k8",
+      "oidn-snone-scalar-r0.25-a0-k8"
+    ],
+    "historical/oidn/placement": [
+      "oidn-snone-firefly-r0.25-a0.9-k8",
+      "oidn-snone-fire-shuffled-r0.25-a0.9-p12026-k8"
+    ],
+    "historical/oidn/scalar-direct": [
+      "oidn-snone-scalar-r0.25-a0-k8",
+      "oidn-snone-single-k1"
+    ],
+    "oidn/blend-direct": [
+      "oidn-snone-blend-r0.25-a0.9-k1",
+      "oidn-snone-single-k1"
+    ],
+    "oidn/cap-direct": [
+      "oidn-snone-cap3x8-k1",
+      "oidn-snone-single-k1"
+    ],
+    "oidn/repeat-direct": [
+      "oidn-snone-repeat-k8",
+      "oidn-snone-single-k1"
+    ],
+    "pool/fixed/k2/firefly-direct": [
+      "1k-spatial-s15-firefly-r0.5-a0.9-k2",
+      "1k-spatial-s15-single-k1"
+    ],
+    "pool/fixed/k2/histogram-firefly": [
+      "1k-spatial-s15-histogram-r0.5-a0.9-p12026-k2",
+      "1k-spatial-s15-firefly-r0.5-a0.9-k2"
+    ],
+    "pool/fixed/k2/penalty": [
+      "1k-spatial-s15-firefly-r0.5-a0.9-k2",
+      "1k-spatial-s15-scalar-r0.5-a0-k2"
+    ],
+    "pool/fixed/k2/placement": [
+      "1k-spatial-s15-firefly-r0.5-a0.9-k2",
+      "1k-spatial-s15-fire-shuffled-r0.5-a0.9-p12026-k2"
+    ],
+    "pool/fixed/k2/pooled-1k-spatial": [
+      "1k-spatial-s15-pooled-r0.5-a0.9-k2",
+      "1k-spatial-s15-single-k1"
+    ],
+    "pool/fixed/k2/pooled-cap-1k-spatial": [
+      "1k-spatial-s15-pooled-r0.5-a0.9-k2",
+      "1k-spatial-s15-cap5x8-k1"
+    ],
+    "pool/fixed/k2/pooled-cap-oidn": [
+      "1k-spatial-s15-pooled-r0.5-a0.9-k2",
+      "oidn-snone-cap3x8-k1"
+    ],
+    "pool/fixed/k2/pooled-direct": [
+      "1k-spatial-s15-pooled-r0.5-a0.9-k2",
+      "1k-spatial-s15-single-k1"
+    ],
+    "pool/fixed/k2/pooled-firefly": [
+      "1k-spatial-s15-pooled-r0.5-a0.9-k2",
+      "1k-spatial-s15-firefly-r0.5-a0.9-k2"
+    ],
+    "pool/fixed/k2/pooled-flat": [
+      "1k-spatial-s15-pooled-r0.5-a0.9-k2",
+      "1k-spatial-s15-flat-r0.5-a0.9-k2"
+    ],
+    "pool/fixed/k2/pooled-histogram": [
+      "1k-spatial-s15-pooled-r0.5-a0.9-k2",
+      "1k-spatial-s15-histogram-r0.5-a0.9-p12026-k2"
+    ],
+    "pool/fixed/k2/pooled-oidn": [
+      "1k-spatial-s15-pooled-r0.5-a0.9-k2",
+      "oidn-snone-single-k1"
+    ],
+    "pool/fixed/k2/pooled-scalar": [
+      "1k-spatial-s15-pooled-r0.5-a0.9-k2",
+      "1k-spatial-s15-scalar-r0.5-a0-k2"
+    ],
+    "pool/fixed/k2/pooled-shuffle": [
+      "1k-spatial-s15-pooled-r0.5-a0.9-k2",
+      [
+        "1k-spatial-s15-pool-shuffled-r0.5-a0.9-p12026-k2",
+        "1k-spatial-s15-pool-shuffled-r0.5-a0.9-p12027-k2",
+        "1k-spatial-s15-pool-shuffled-r0.5-a0.9-p12028-k2",
+        "1k-spatial-s15-pool-shuffled-r0.5-a0.9-p12029-k2",
+        "1k-spatial-s15-pool-shuffled-r0.5-a0.9-p12030-k2"
+      ]
+    ],
+    "pool/fixed/k2/scalar-direct": [
+      "1k-spatial-s15-scalar-r0.5-a0-k2",
+      "1k-spatial-s15-single-k1"
+    ],
+    "pool/fixed/k8/firefly-direct": [
+      "1k-spatial-s15-firefly-r0.75-a0.9-k8",
+      "1k-spatial-s15-single-k1"
+    ],
+    "pool/fixed/k8/histogram-firefly": [
+      "1k-spatial-s15-histogram-r0.75-a0.9-p12026-k8",
+      "1k-spatial-s15-firefly-r0.75-a0.9-k8"
+    ],
+    "pool/fixed/k8/penalty": [
+      "1k-spatial-s15-firefly-r0.75-a0.9-k8",
+      "1k-spatial-s15-scalar-r0.75-a0-k8"
+    ],
+    "pool/fixed/k8/placement": [
+      "1k-spatial-s15-firefly-r0.75-a0.9-k8",
+      "1k-spatial-s15-fire-shuffled-r0.75-a0.9-p12026-k8"
+    ],
+    "pool/fixed/k8/pooled-1k-spatial": [
+      "1k-spatial-s15-pooled-r0.75-a0.9-k8",
+      "1k-spatial-s15-single-k1"
+    ],
+    "pool/fixed/k8/pooled-cap-1k-spatial": [
+      "1k-spatial-s15-pooled-r0.75-a0.9-k8",
+      "1k-spatial-s15-cap5x8-k1"
+    ],
+    "pool/fixed/k8/pooled-cap-oidn": [
+      "1k-spatial-s15-pooled-r0.75-a0.9-k8",
+      "oidn-snone-cap3x8-k1"
+    ],
+    "pool/fixed/k8/pooled-direct": [
+      "1k-spatial-s15-pooled-r0.75-a0.9-k8",
+      "1k-spatial-s15-single-k1"
+    ],
+    "pool/fixed/k8/pooled-firefly": [
+      "1k-spatial-s15-pooled-r0.75-a0.9-k8",
+      "1k-spatial-s15-firefly-r0.75-a0.9-k8"
+    ],
+    "pool/fixed/k8/pooled-flat": [
+      "1k-spatial-s15-pooled-r0.75-a0.9-k8",
+      "1k-spatial-s15-flat-r0.75-a0.9-k8"
+    ],
+    "pool/fixed/k8/pooled-histogram": [
+      "1k-spatial-s15-pooled-r0.75-a0.9-k8",
+      "1k-spatial-s15-histogram-r0.75-a0.9-p12026-k8"
+    ],
+    "pool/fixed/k8/pooled-oidn": [
+      "1k-spatial-s15-pooled-r0.75-a0.9-k8",
+      "oidn-snone-single-k1"
+    ],
+    "pool/fixed/k8/pooled-scalar": [
+      "1k-spatial-s15-pooled-r0.75-a0.9-k8",
+      "1k-spatial-s15-scalar-r0.75-a0-k8"
+    ],
+    "pool/fixed/k8/pooled-shuffle": [
+      "1k-spatial-s15-pooled-r0.75-a0.9-k8",
+      [
+        "1k-spatial-s15-pool-shuffled-r0.75-a0.9-p12026-k8",
+        "1k-spatial-s15-pool-shuffled-r0.75-a0.9-p12027-k8",
+        "1k-spatial-s15-pool-shuffled-r0.75-a0.9-p12028-k8",
+        "1k-spatial-s15-pool-shuffled-r0.75-a0.9-p12029-k8",
+        "1k-spatial-s15-pool-shuffled-r0.75-a0.9-p12030-k8"
+      ]
+    ],
+    "pool/fixed/k8/scalar-direct": [
+      "1k-spatial-s15-scalar-r0.75-a0-k8",
+      "1k-spatial-s15-single-k1"
+    ],
+    "pool/retuned/k2/firefly-direct": [
+      "1k-spatial-s15-firefly-r0.03125-a0.9-k2",
+      "1k-spatial-s15-single-k1"
+    ],
+    "pool/retuned/k2/histogram-firefly": [
+      "1k-spatial-s15-histogram-r0.03125-a0.9-p12026-k2",
+      "1k-spatial-s15-firefly-r0.03125-a0.9-k2"
+    ],
+    "pool/retuned/k2/penalty": [
+      "1k-spatial-s15-firefly-r0.03125-a0.9-k2",
+      "1k-spatial-s15-scalar-r0.03125-a0-k2"
+    ],
+    "pool/retuned/k2/placement": [
+      "1k-spatial-s15-firefly-r0.03125-a0.9-k2",
+      "1k-spatial-s15-fire-shuffled-r0.03125-a0.9-p12026-k2"
+    ],
+    "pool/retuned/k2/pooled-1k-spatial": [
+      "1k-spatial-s15-pooled-r0.03125-a0.9-k2",
+      "1k-spatial-s15-single-k1"
+    ],
+    "pool/retuned/k2/pooled-cap-1k-spatial": [
+      "1k-spatial-s15-pooled-r0.03125-a0.9-k2",
+      "1k-spatial-s15-cap5x8-k1"
+    ],
+    "pool/retuned/k2/pooled-cap-oidn": [
+      "1k-spatial-s15-pooled-r0.03125-a0.9-k2",
+      "oidn-snone-cap3x8-k1"
+    ],
+    "pool/retuned/k2/pooled-direct": [
+      "1k-spatial-s15-pooled-r0.03125-a0.9-k2",
+      "1k-spatial-s15-single-k1"
+    ],
+    "pool/retuned/k2/pooled-firefly": [
+      "1k-spatial-s15-pooled-r0.03125-a0.9-k2",
+      "1k-spatial-s15-firefly-r0.03125-a0.9-k2"
+    ],
+    "pool/retuned/k2/pooled-flat": [
+      "1k-spatial-s15-pooled-r0.03125-a0.9-k2",
+      "1k-spatial-s15-flat-r0.03125-a0.9-k2"
+    ],
+    "pool/retuned/k2/pooled-histogram": [
+      "1k-spatial-s15-pooled-r0.03125-a0.9-k2",
+      "1k-spatial-s15-histogram-r0.03125-a0.9-p12026-k2"
+    ],
+    "pool/retuned/k2/pooled-oidn": [
+      "1k-spatial-s15-pooled-r0.03125-a0.9-k2",
+      "oidn-snone-single-k1"
+    ],
+    "pool/retuned/k2/pooled-scalar": [
+      "1k-spatial-s15-pooled-r0.03125-a0.9-k2",
+      "1k-spatial-s15-scalar-r0.03125-a0-k2"
+    ],
+    "pool/retuned/k2/pooled-shuffle": [
+      "1k-spatial-s15-pooled-r0.03125-a0.9-k2",
+      [
+        "1k-spatial-s15-pool-shuffled-r0.03125-a0.9-p12026-k2",
+        "1k-spatial-s15-pool-shuffled-r0.03125-a0.9-p12027-k2",
+        "1k-spatial-s15-pool-shuffled-r0.03125-a0.9-p12028-k2",
+        "1k-spatial-s15-pool-shuffled-r0.03125-a0.9-p12029-k2",
+        "1k-spatial-s15-pool-shuffled-r0.03125-a0.9-p12030-k2"
+      ]
+    ],
+    "pool/retuned/k2/scalar-direct": [
+      "1k-spatial-s15-scalar-r0.03125-a0-k2",
+      "1k-spatial-s15-single-k1"
+    ],
+    "pool/retuned/k8/firefly-direct": [
+      "1k-spatial-s15-firefly-r0.125-a0.9-k8",
+      "1k-spatial-s15-single-k1"
+    ],
+    "pool/retuned/k8/histogram-firefly": [
+      "1k-spatial-s15-histogram-r0.125-a0.9-p12026-k8",
+      "1k-spatial-s15-firefly-r0.125-a0.9-k8"
+    ],
+    "pool/retuned/k8/penalty": [
+      "1k-spatial-s15-firefly-r0.125-a0.9-k8",
+      "1k-spatial-s15-scalar-r0.125-a0-k8"
+    ],
+    "pool/retuned/k8/placement": [
+      "1k-spatial-s15-firefly-r0.125-a0.9-k8",
+      "1k-spatial-s15-fire-shuffled-r0.125-a0.9-p12026-k8"
+    ],
+    "pool/retuned/k8/pooled-1k-spatial": [
+      "1k-spatial-s15-pooled-r0.125-a0.9-k8",
+      "1k-spatial-s15-single-k1"
+    ],
+    "pool/retuned/k8/pooled-cap-1k-spatial": [
+      "1k-spatial-s15-pooled-r0.125-a0.9-k8",
+      "1k-spatial-s15-cap5x8-k1"
+    ],
+    "pool/retuned/k8/pooled-cap-oidn": [
+      "1k-spatial-s15-pooled-r0.125-a0.9-k8",
+      "oidn-snone-cap3x8-k1"
+    ],
+    "pool/retuned/k8/pooled-direct": [
+      "1k-spatial-s15-pooled-r0.125-a0.9-k8",
+      "1k-spatial-s15-single-k1"
+    ],
+    "pool/retuned/k8/pooled-firefly": [
+      "1k-spatial-s15-pooled-r0.125-a0.9-k8",
+      "1k-spatial-s15-firefly-r0.125-a0.9-k8"
+    ],
+    "pool/retuned/k8/pooled-flat": [
+      "1k-spatial-s15-pooled-r0.125-a0.9-k8",
+      "1k-spatial-s15-flat-r0.125-a0.9-k8"
+    ],
+    "pool/retuned/k8/pooled-histogram": [
+      "1k-spatial-s15-pooled-r0.125-a0.9-k8",
+      "1k-spatial-s15-histogram-r0.125-a0.9-p12026-k8"
+    ],
+    "pool/retuned/k8/pooled-oidn": [
+      "1k-spatial-s15-pooled-r0.125-a0.9-k8",
+      "oidn-snone-single-k1"
+    ],
+    "pool/retuned/k8/pooled-scalar": [
+      "1k-spatial-s15-pooled-r0.125-a0.9-k8",
+      "1k-spatial-s15-scalar-r0.125-a0-k8"
+    ],
+    "pool/retuned/k8/pooled-shuffle": [
+      "1k-spatial-s15-pooled-r0.125-a0.9-k8",
+      [
+        "1k-spatial-s15-pool-shuffled-r0.125-a0.9-p12026-k8",
+        "1k-spatial-s15-pool-shuffled-r0.125-a0.9-p12027-k8",
+        "1k-spatial-s15-pool-shuffled-r0.125-a0.9-p12028-k8",
+        "1k-spatial-s15-pool-shuffled-r0.125-a0.9-p12029-k8",
+        "1k-spatial-s15-pool-shuffled-r0.125-a0.9-p12030-k8"
+      ]
+    ],
+    "pool/retuned/k8/scalar-direct": [
+      "1k-spatial-s15-scalar-r0.125-a0-k8",
+      "1k-spatial-s15-single-k1"
+    ],
+    "retuned/1k-spatial/best_including_one_pass-direct": [
+      "1k-spatial-s15-firefly-r0.125-a0.9-k6",
+      "1k-spatial-s15-single-k1"
+    ],
+    "retuned/1k-spatial/best_iterative-direct": [
+      "1k-spatial-s15-firefly-r0.125-a0.9-k6",
+      "1k-spatial-s15-single-k1"
+    ],
+    "retuned/1k-spatial/firefly-best-direct": [
+      "1k-spatial-s15-firefly-r0.125-a0.9-k6",
+      "1k-spatial-s15-single-k1"
+    ],
+    "retuned/1k-spatial/firefly-short-direct": [
+      "1k-spatial-s15-firefly-r0.125-a0.9-k4",
+      "1k-spatial-s15-single-k1"
+    ],
+    "retuned/1k-spatial/k12/firefly-direct": [
+      "1k-spatial-s15-firefly-r0.125-a0.9-k12",
+      "1k-spatial-s15-single-k1"
+    ],
+    "retuned/1k-spatial/k12/independent-scalar": [
+      "1k-spatial-s15-firefly-r0.25-a0.9-k12",
+      "1k-spatial-s15-scalar-r0.125-a0-k12"
+    ],
+    "retuned/1k-spatial/k12/penalty": [
+      "1k-spatial-s15-firefly-r0.125-a0.9-k12",
+      "1k-spatial-s15-scalar-r0.125-a0-k12"
+    ],
+    "retuned/1k-spatial/k12/scalar-direct": [
+      "1k-spatial-s15-scalar-r0.125-a0-k12",
+      "1k-spatial-s15-single-k1"
+    ],
+    "retuned/1k-spatial/k16/firefly-direct": [
+      "1k-spatial-s15-firefly-r0.25-a0.9-k16",
+      "1k-spatial-s15-single-k1"
+    ],
+    "retuned/1k-spatial/k16/independent-scalar": [
+      "1k-spatial-s15-firefly-r0.25-a0.9-k16",
+      "1k-spatial-s15-scalar-r0.25-a0-k16"
+    ],
+    "retuned/1k-spatial/k16/penalty": [
+      "1k-spatial-s15-firefly-r0.25-a0.9-k16",
+      "1k-spatial-s15-scalar-r0.25-a0-k16"
+    ],
+    "retuned/1k-spatial/k16/scalar-direct": [
+      "1k-spatial-s15-scalar-r0.25-a0-k16",
+      "1k-spatial-s15-single-k1"
+    ],
+    "retuned/1k-spatial/k2/firefly-direct": [
+      "1k-spatial-s15-firefly-r0.03125-a0.9-k2",
+      "1k-spatial-s15-single-k1"
+    ],
+    "retuned/1k-spatial/k2/independent-scalar": [
+      "1k-spatial-s15-firefly-r0.03125-a0.9-k2",
+      "1k-spatial-s15-scalar-r0.03125-a0-k2"
+    ],
+    "retuned/1k-spatial/k2/penalty": [
+      "1k-spatial-s15-firefly-r0.03125-a0.9-k2",
+      "1k-spatial-s15-scalar-r0.03125-a0-k2"
+    ],
+    "retuned/1k-spatial/k2/scalar-direct": [
+      "1k-spatial-s15-scalar-r0.03125-a0-k2",
+      "1k-spatial-s15-single-k1"
+    ],
+    "retuned/1k-spatial/k3/firefly-blend": [
+      "1k-spatial-s15-firefly-r0.03125-a0.9-k3",
+      "1k-spatial-s15-blend-r0.03125-a0.9-k1"
+    ],
+    "retuned/1k-spatial/k3/firefly-direct": [
+      "1k-spatial-s15-firefly-r0.03125-a0.9-k3",
+      "1k-spatial-s15-single-k1"
+    ],
+    "retuned/1k-spatial/k3/firefly-repeat": [
+      "1k-spatial-s15-firefly-r0.03125-a0.9-k3",
+      "1k-spatial-s15-repeat-k3"
+    ],
+    "retuned/1k-spatial/k3/independent-scalar": [
+      "1k-spatial-s15-firefly-r0.0625-a0.9-k3",
+      "1k-spatial-s15-scalar-r0.03125-a0-k3"
+    ],
+    "retuned/1k-spatial/k3/penalty": [
+      "1k-spatial-s15-firefly-r0.03125-a0.9-k3",
+      "1k-spatial-s15-scalar-r0.03125-a0-k3"
+    ],
+    "retuned/1k-spatial/k3/placement": [
+      "1k-spatial-s15-firefly-r0.03125-a0.9-k3",
+      "1k-spatial-s15-fire-shuffled-r0.03125-a0.9-p12026-k3"
+    ],
+    "retuned/1k-spatial/k3/scalar-direct": [
+      "1k-spatial-s15-scalar-r0.03125-a0-k3",
+      "1k-spatial-s15-single-k1"
+    ],
+    "retuned/1k-spatial/k4/firefly-direct": [
+      "1k-spatial-s15-firefly-r0.0625-a0.9-k4",
+      "1k-spatial-s15-single-k1"
+    ],
+    "retuned/1k-spatial/k4/independent-scalar": [
+      "1k-spatial-s15-firefly-r0.125-a0.9-k4",
+      "1k-spatial-s15-scalar-r0.0625-a0-k4"
+    ],
+    "retuned/1k-spatial/k4/penalty": [
+      "1k-spatial-s15-firefly-r0.0625-a0.9-k4",
+      "1k-spatial-s15-scalar-r0.0625-a0-k4"
+    ],
+    "retuned/1k-spatial/k4/scalar-direct": [
+      "1k-spatial-s15-scalar-r0.0625-a0-k4",
+      "1k-spatial-s15-single-k1"
+    ],
+    "retuned/1k-spatial/k6/firefly-direct": [
+      "1k-spatial-s15-firefly-r0.125-a0.9-k6",
+      "1k-spatial-s15-single-k1"
+    ],
+    "retuned/1k-spatial/k6/independent-scalar": [
+      "1k-spatial-s15-firefly-r0.125-a0.9-k6",
+      "1k-spatial-s15-scalar-r0.125-a0-k6"
+    ],
+    "retuned/1k-spatial/k6/penalty": [
+      "1k-spatial-s15-firefly-r0.125-a0.9-k6",
+      "1k-spatial-s15-scalar-r0.125-a0-k6"
+    ],
+    "retuned/1k-spatial/k6/scalar-direct": [
+      "1k-spatial-s15-scalar-r0.125-a0-k6",
+      "1k-spatial-s15-single-k1"
+    ],
+    "retuned/1k-spatial/k8/firefly-blend": [
+      "1k-spatial-s15-firefly-r0.125-a0.9-k8",
+      "1k-spatial-s15-blend-r0.125-a0.9-k1"
+    ],
+    "retuned/1k-spatial/k8/firefly-direct": [
+      "1k-spatial-s15-firefly-r0.125-a0.9-k8",
+      "1k-spatial-s15-single-k1"
+    ],
+    "retuned/1k-spatial/k8/firefly-repeat": [
+      "1k-spatial-s15-firefly-r0.125-a0.9-k8",
+      "1k-spatial-s15-repeat-k8"
+    ],
+    "retuned/1k-spatial/k8/independent-scalar": [
+      "1k-spatial-s15-firefly-r0.125-a0.9-k8",
+      "1k-spatial-s15-scalar-r0.125-a0-k8"
+    ],
+    "retuned/1k-spatial/k8/penalty": [
+      "1k-spatial-s15-firefly-r0.125-a0.9-k8",
+      "1k-spatial-s15-scalar-r0.125-a0-k8"
+    ],
+    "retuned/1k-spatial/k8/placement": [
+      "1k-spatial-s15-firefly-r0.125-a0.9-k8",
+      "1k-spatial-s15-fire-shuffled-r0.125-a0.9-p12026-k8"
+    ],
+    "retuned/1k-spatial/k8/scalar-direct": [
+      "1k-spatial-s15-scalar-r0.125-a0-k8",
+      "1k-spatial-s15-single-k1"
+    ],
+    "retuned/1k-spatial/scalar-best-direct": [
+      "1k-spatial-s15-scalar-r0.125-a0-k6",
+      "1k-spatial-s15-single-k1"
+    ],
+    "retuned/1k-spatial/scalar-short-direct": [
+      "1k-spatial-s15-scalar-r0.03125-a0-k3",
+      "1k-spatial-s15-single-k1"
+    ],
+    "retuned/1k-spatial/short_including_one_pass-direct": [
+      "1k-spatial-s15-firefly-r0.125-a0.9-k4",
+      "1k-spatial-s15-single-k1"
+    ],
+    "retuned/1k-spatial/weak-direct": [
+      "1k-spatial-s15-firefly-r0.125-a0.75-k6",
+      "1k-spatial-s15-single-k1"
+    ],
+    "retuned/1k-uniform/best_including_one_pass-direct": [
+      "1k-uniform-s15-firefly-r0.125-a0.9-k8",
+      "1k-uniform-s15-single-k1"
+    ],
+    "retuned/1k-uniform/best_iterative-direct": [
+      "1k-uniform-s15-firefly-r0.125-a0.9-k8",
+      "1k-uniform-s15-single-k1"
+    ],
+    "retuned/1k-uniform/firefly-best-direct": [
+      "1k-uniform-s15-firefly-r0.125-a0.9-k8",
+      "1k-uniform-s15-single-k1"
+    ],
+    "retuned/1k-uniform/firefly-short-direct": [
+      "1k-uniform-s15-firefly-r0.0625-a0.9-k4",
+      "1k-uniform-s15-single-k1"
+    ],
+    "retuned/1k-uniform/k12/firefly-direct": [
+      "1k-uniform-s15-firefly-r0.125-a0.9-k12",
+      "1k-uniform-s15-single-k1"
+    ],
+    "retuned/1k-uniform/k12/independent-scalar": [
+      "1k-uniform-s15-firefly-r0.125-a0.9-k12",
+      "1k-uniform-s15-scalar-r0.125-a0-k12"
+    ],
+    "retuned/1k-uniform/k12/penalty": [
+      "1k-uniform-s15-firefly-r0.125-a0.9-k12",
+      "1k-uniform-s15-scalar-r0.125-a0-k12"
+    ],
+    "retuned/1k-uniform/k12/scalar-direct": [
+      "1k-uniform-s15-scalar-r0.125-a0-k12",
+      "1k-uniform-s15-single-k1"
+    ],
+    "retuned/1k-uniform/k16/firefly-direct": [
+      "1k-uniform-s15-firefly-r0.125-a0.9-k16",
+      "1k-uniform-s15-single-k1"
+    ],
+    "retuned/1k-uniform/k16/independent-scalar": [
+      "1k-uniform-s15-firefly-r0.125-a0.9-k16",
+      "1k-uniform-s15-scalar-r0.125-a0-k16"
+    ],
+    "retuned/1k-uniform/k16/penalty": [
+      "1k-uniform-s15-firefly-r0.125-a0.9-k16",
+      "1k-uniform-s15-scalar-r0.125-a0-k16"
+    ],
+    "retuned/1k-uniform/k16/scalar-direct": [
+      "1k-uniform-s15-scalar-r0.125-a0-k16",
+      "1k-uniform-s15-single-k1"
+    ],
+    "retuned/1k-uniform/k2/firefly-direct": [
+      "1k-uniform-s15-firefly-r0.03125-a0.9-k2",
+      "1k-uniform-s15-single-k1"
+    ],
+    "retuned/1k-uniform/k2/independent-scalar": [
+      "1k-uniform-s15-firefly-r0.03125-a0.9-k2",
+      "1k-uniform-s15-scalar-r0.03125-a0-k2"
+    ],
+    "retuned/1k-uniform/k2/penalty": [
+      "1k-uniform-s15-firefly-r0.03125-a0.9-k2",
+      "1k-uniform-s15-scalar-r0.03125-a0-k2"
+    ],
+    "retuned/1k-uniform/k2/scalar-direct": [
+      "1k-uniform-s15-scalar-r0.03125-a0-k2",
+      "1k-uniform-s15-single-k1"
+    ],
+    "retuned/1k-uniform/k3/firefly-blend": [
+      "1k-uniform-s15-firefly-r0.03125-a0.9-k3",
+      "1k-uniform-s15-blend-r0.03125-a0.9-k1"
+    ],
+    "retuned/1k-uniform/k3/firefly-direct": [
+      "1k-uniform-s15-firefly-r0.03125-a0.9-k3",
+      "1k-uniform-s15-single-k1"
+    ],
+    "retuned/1k-uniform/k3/firefly-repeat": [
+      "1k-uniform-s15-firefly-r0.03125-a0.9-k3",
+      "1k-uniform-s15-repeat-k3"
+    ],
+    "retuned/1k-uniform/k3/independent-scalar": [
+      "1k-uniform-s15-firefly-r0.03125-a0.9-k3",
+      "1k-uniform-s15-scalar-r0.03125-a0-k3"
+    ],
+    "retuned/1k-uniform/k3/penalty": [
+      "1k-uniform-s15-firefly-r0.03125-a0.9-k3",
+      "1k-uniform-s15-scalar-r0.03125-a0-k3"
+    ],
+    "retuned/1k-uniform/k3/placement": [
+      "1k-uniform-s15-firefly-r0.03125-a0.9-k3",
+      "1k-uniform-s15-fire-shuffled-r0.03125-a0.9-p12026-k3"
+    ],
+    "retuned/1k-uniform/k3/scalar-direct": [
+      "1k-uniform-s15-scalar-r0.03125-a0-k3",
+      "1k-uniform-s15-single-k1"
+    ],
+    "retuned/1k-uniform/k4/firefly-direct": [
+      "1k-uniform-s15-firefly-r0.03125-a0.9-k4",
+      "1k-uniform-s15-single-k1"
+    ],
+    "retuned/1k-uniform/k4/independent-scalar": [
+      "1k-uniform-s15-firefly-r0.0625-a0.9-k4",
+      "1k-uniform-s15-scalar-r0.03125-a0-k4"
+    ],
+    "retuned/1k-uniform/k4/penalty": [
+      "1k-uniform-s15-firefly-r0.03125-a0.9-k4",
+      "1k-uniform-s15-scalar-r0.03125-a0-k4"
+    ],
+    "retuned/1k-uniform/k4/scalar-direct": [
+      "1k-uniform-s15-scalar-r0.03125-a0-k4",
+      "1k-uniform-s15-single-k1"
+    ],
+    "retuned/1k-uniform/k6/firefly-direct": [
+      "1k-uniform-s15-firefly-r0.0625-a0.9-k6",
+      "1k-uniform-s15-single-k1"
+    ],
+    "retuned/1k-uniform/k6/independent-scalar": [
+      "1k-uniform-s15-firefly-r0.125-a0.9-k6",
+      "1k-uniform-s15-scalar-r0.0625-a0-k6"
+    ],
+    "retuned/1k-uniform/k6/penalty": [
+      "1k-uniform-s15-firefly-r0.0625-a0.9-k6",
+      "1k-uniform-s15-scalar-r0.0625-a0-k6"
+    ],
+    "retuned/1k-uniform/k6/scalar-direct": [
+      "1k-uniform-s15-scalar-r0.0625-a0-k6",
+      "1k-uniform-s15-single-k1"
+    ],
+    "retuned/1k-uniform/k8/firefly-blend": [
+      "1k-uniform-s15-firefly-r0.125-a0.9-k8",
+      "1k-uniform-s15-blend-r0.125-a0.9-k1"
+    ],
+    "retuned/1k-uniform/k8/firefly-direct": [
+      "1k-uniform-s15-firefly-r0.125-a0.9-k8",
+      "1k-uniform-s15-single-k1"
+    ],
+    "retuned/1k-uniform/k8/firefly-repeat": [
+      "1k-uniform-s15-firefly-r0.125-a0.9-k8",
+      "1k-uniform-s15-repeat-k8"
+    ],
+    "retuned/1k-uniform/k8/independent-scalar": [
+      "1k-uniform-s15-firefly-r0.125-a0.9-k8",
+      "1k-uniform-s15-scalar-r0.125-a0-k8"
+    ],
+    "retuned/1k-uniform/k8/penalty": [
+      "1k-uniform-s15-firefly-r0.125-a0.9-k8",
+      "1k-uniform-s15-scalar-r0.125-a0-k8"
+    ],
+    "retuned/1k-uniform/k8/placement": [
+      "1k-uniform-s15-firefly-r0.125-a0.9-k8",
+      "1k-uniform-s15-fire-shuffled-r0.125-a0.9-p12026-k8"
+    ],
+    "retuned/1k-uniform/k8/scalar-direct": [
+      "1k-uniform-s15-scalar-r0.125-a0-k8",
+      "1k-uniform-s15-single-k1"
+    ],
+    "retuned/1k-uniform/scalar-best-direct": [
+      "1k-uniform-s15-scalar-r0.125-a0-k16",
+      "1k-uniform-s15-single-k1"
+    ],
+    "retuned/1k-uniform/scalar-short-direct": [
+      "1k-uniform-s15-scalar-r0.03125-a0-k3",
+      "1k-uniform-s15-single-k1"
+    ],
+    "retuned/1k-uniform/short_including_one_pass-direct": [
+      "1k-uniform-s15-firefly-r0.0625-a0.9-k4",
+      "1k-uniform-s15-single-k1"
+    ],
+    "retuned/1k-uniform/weak-direct": [
+      "1k-uniform-s15-firefly-r0.125-a0.75-k8",
+      "1k-uniform-s15-single-k1"
+    ],
+    "retuned/frozen/best_including_one_pass-direct": [
+      "frozen-s15-firefly-r0.5-a0.9-k16",
+      "frozen-s10-single-k1"
+    ],
+    "retuned/frozen/best_iterative-direct": [
+      "frozen-s15-firefly-r0.5-a0.9-k16",
+      "frozen-s10-single-k1"
+    ],
+    "retuned/frozen/firefly-best-direct": [
+      "frozen-s15-firefly-r0.5-a0.9-k16",
+      "frozen-s10-single-k1"
+    ],
+    "retuned/frozen/firefly-short-direct": [
+      "frozen-s15-firefly-r0.5-a0.9-k4",
+      "frozen-s10-single-k1"
+    ],
+    "retuned/frozen/k12/firefly-direct": [
+      "frozen-s15-firefly-r0.5-a0.9-k12",
+      "frozen-s15-single-k1"
+    ],
+    "retuned/frozen/k12/independent-scalar": [
+      "frozen-s15-firefly-r0.5-a0.9-k12",
+      "frozen-s15-scalar-r0.5-a0-k12"
+    ],
+    "retuned/frozen/k12/penalty": [
+      "frozen-s15-firefly-r0.5-a0.9-k12",
+      "frozen-s15-scalar-r0.5-a0-k12"
+    ],
+    "retuned/frozen/k12/scalar-direct": [
+      "frozen-s15-scalar-r0.5-a0-k12",
+      "frozen-s15-single-k1"
+    ],
+    "retuned/frozen/k16/firefly-direct": [
+      "frozen-s15-firefly-r0.5-a0.9-k16",
+      "frozen-s15-single-k1"
+    ],
+    "retuned/frozen/k16/independent-scalar": [
+      "frozen-s15-firefly-r0.5-a0.9-k16",
+      "frozen-s15-scalar-r0.5-a0-k16"
+    ],
+    "retuned/frozen/k16/penalty": [
+      "frozen-s15-firefly-r0.5-a0.9-k16",
+      "frozen-s15-scalar-r0.5-a0-k16"
+    ],
+    "retuned/frozen/k16/scalar-direct": [
+      "frozen-s15-scalar-r0.5-a0-k16",
+      "frozen-s15-single-k1"
+    ],
+    "retuned/frozen/k2/firefly-direct": [
+      "frozen-s10-firefly-r0.75-a0.9-k2",
+      "frozen-s10-single-k1"
+    ],
+    "retuned/frozen/k2/independent-scalar": [
+      "frozen-s10-firefly-r0.75-a0.9-k2",
+      "frozen-s10-scalar-r0.75-a0-k2"
+    ],
+    "retuned/frozen/k2/penalty": [
+      "frozen-s10-firefly-r0.75-a0.9-k2",
+      "frozen-s10-scalar-r0.75-a0-k2"
+    ],
+    "retuned/frozen/k2/scalar-direct": [
+      "frozen-s10-scalar-r0.75-a0-k2",
+      "frozen-s10-single-k1"
+    ],
+    "retuned/frozen/k3/firefly-direct": [
+      "frozen-s15-firefly-r0.5-a0.9-k3",
+      "frozen-s15-single-k1"
+    ],
+    "retuned/frozen/k3/independent-scalar": [
+      "frozen-s15-firefly-r0.5-a0.9-k3",
+      "frozen-s15-scalar-r0.5-a0-k3"
+    ],
+    "retuned/frozen/k3/penalty": [
+      "frozen-s15-firefly-r0.5-a0.9-k3",
+      "frozen-s15-scalar-r0.5-a0-k3"
+    ],
+    "retuned/frozen/k3/scalar-direct": [
+      "frozen-s15-scalar-r0.5-a0-k3",
+      "frozen-s15-single-k1"
+    ],
+    "retuned/frozen/k4/firefly-blend": [
+      "frozen-s15-firefly-r0.5-a0.9-k4",
+      "frozen-s15-blend-r0.5-a0.9-k1"
+    ],
+    "retuned/frozen/k4/firefly-direct": [
+      "frozen-s15-firefly-r0.5-a0.9-k4",
+      "frozen-s15-single-k1"
+    ],
+    "retuned/frozen/k4/firefly-repeat": [
+      "frozen-s15-firefly-r0.5-a0.9-k4",
+      "frozen-s15-repeat-k4"
+    ],
+    "retuned/frozen/k4/independent-scalar": [
+      "frozen-s15-firefly-r0.5-a0.9-k4",
+      "frozen-s15-scalar-r0.5-a0-k4"
+    ],
+    "retuned/frozen/k4/penalty": [
+      "frozen-s15-firefly-r0.5-a0.9-k4",
+      "frozen-s15-scalar-r0.5-a0-k4"
+    ],
+    "retuned/frozen/k4/placement": [
+      "frozen-s15-firefly-r0.5-a0.9-k4",
+      "frozen-s15-fire-shuffled-r0.5-a0.9-p12026-k4"
+    ],
+    "retuned/frozen/k4/scalar-direct": [
+      "frozen-s15-scalar-r0.5-a0-k4",
+      "frozen-s15-single-k1"
+    ],
+    "retuned/frozen/k6/firefly-direct": [
+      "frozen-s15-firefly-r0.5-a0.9-k6",
+      "frozen-s15-single-k1"
+    ],
+    "retuned/frozen/k6/independent-scalar": [
+      "frozen-s15-firefly-r0.5-a0.9-k6",
+      "frozen-s15-scalar-r0.5-a0-k6"
+    ],
+    "retuned/frozen/k6/penalty": [
+      "frozen-s15-firefly-r0.5-a0.9-k6",
+      "frozen-s15-scalar-r0.5-a0-k6"
+    ],
+    "retuned/frozen/k6/scalar-direct": [
+      "frozen-s15-scalar-r0.5-a0-k6",
+      "frozen-s15-single-k1"
+    ],
+    "retuned/frozen/k8/firefly-blend": [
+      "frozen-s15-firefly-r0.5-a0.9-k8",
+      "frozen-s15-blend-r0.5-a0.9-k1"
+    ],
+    "retuned/frozen/k8/firefly-direct": [
+      "frozen-s15-firefly-r0.5-a0.9-k8",
+      "frozen-s15-single-k1"
+    ],
+    "retuned/frozen/k8/firefly-repeat": [
+      "frozen-s15-firefly-r0.5-a0.9-k8",
+      "frozen-s15-repeat-k8"
+    ],
+    "retuned/frozen/k8/independent-scalar": [
+      "frozen-s15-firefly-r0.5-a0.9-k8",
+      "frozen-s15-scalar-r0.5-a0-k8"
+    ],
+    "retuned/frozen/k8/penalty": [
+      "frozen-s15-firefly-r0.5-a0.9-k8",
+      "frozen-s15-scalar-r0.5-a0-k8"
+    ],
+    "retuned/frozen/k8/placement": [
+      "frozen-s15-firefly-r0.5-a0.9-k8",
+      "frozen-s15-fire-shuffled-r0.5-a0.9-p12026-k8"
+    ],
+    "retuned/frozen/k8/scalar-direct": [
+      "frozen-s15-scalar-r0.5-a0-k8",
+      "frozen-s15-single-k1"
+    ],
+    "retuned/frozen/scalar-best-direct": [
+      "frozen-s15-scalar-r0.5-a0-k16",
+      "frozen-s10-single-k1"
+    ],
+    "retuned/frozen/scalar-short-direct": [
+      "frozen-s15-scalar-r0.5-a0-k4",
+      "frozen-s10-single-k1"
+    ],
+    "retuned/frozen/short_including_one_pass-direct": [
+      "frozen-s15-firefly-r0.5-a0.9-k4",
+      "frozen-s10-single-k1"
+    ],
+    "retuned/frozen/weak-direct": [
+      "frozen-s15-firefly-r0.5-a0.75-k16",
+      "frozen-s10-single-k1"
+    ],
+    "retuned/oidn/best_including_one_pass-direct": [
+      "oidn-snone-scalar-r0.5-a0-k12",
+      "oidn-snone-single-k1"
+    ],
+    "retuned/oidn/best_iterative-direct": [
+      "oidn-snone-scalar-r0.5-a0-k12",
+      "oidn-snone-single-k1"
+    ],
+    "retuned/oidn/firefly-best-direct": [
+      "oidn-snone-firefly-r0.25-a0.9-k3",
+      "oidn-snone-single-k1"
+    ],
+    "retuned/oidn/firefly-short-direct": [
+      "oidn-snone-firefly-r0.25-a0.9-k2",
+      "oidn-snone-single-k1"
+    ],
+    "retuned/oidn/k12/firefly-direct": [
+      "oidn-snone-firefly-r0.5-a0.9-k12",
+      "oidn-snone-single-k1"
+    ],
+    "retuned/oidn/k12/independent-scalar": [
+      "oidn-snone-firefly-r0.5-a0.9-k12",
+      "oidn-snone-scalar-r0.5-a0-k12"
+    ],
+    "retuned/oidn/k12/penalty": [
+      "oidn-snone-firefly-r0.5-a0.9-k12",
+      "oidn-snone-scalar-r0.5-a0-k12"
+    ],
+    "retuned/oidn/k12/scalar-direct": [
+      "oidn-snone-scalar-r0.5-a0-k12",
+      "oidn-snone-single-k1"
+    ],
+    "retuned/oidn/k16/firefly-direct": [
+      "oidn-snone-firefly-r0.5-a0.9-k16",
+      "oidn-snone-single-k1"
+    ],
+    "retuned/oidn/k16/independent-scalar": [
+      "oidn-snone-firefly-r0.5-a0.9-k16",
+      "oidn-snone-scalar-r0.5-a0-k16"
+    ],
+    "retuned/oidn/k16/penalty": [
+      "oidn-snone-firefly-r0.5-a0.9-k16",
+      "oidn-snone-scalar-r0.5-a0-k16"
+    ],
+    "retuned/oidn/k16/scalar-direct": [
+      "oidn-snone-scalar-r0.5-a0-k16",
+      "oidn-snone-single-k1"
+    ],
+    "retuned/oidn/k2/firefly-direct": [
+      "oidn-snone-firefly-r0.25-a0.9-k2",
+      "oidn-snone-single-k1"
+    ],
+    "retuned/oidn/k2/independent-scalar": [
+      "oidn-snone-firefly-r0.25-a0.9-k2",
+      "oidn-snone-scalar-r0.25-a0-k2"
+    ],
+    "retuned/oidn/k2/penalty": [
+      "oidn-snone-firefly-r0.25-a0.9-k2",
+      "oidn-snone-scalar-r0.25-a0-k2"
+    ],
+    "retuned/oidn/k2/scalar-direct": [
+      "oidn-snone-scalar-r0.25-a0-k2",
+      "oidn-snone-single-k1"
+    ],
+    "retuned/oidn/k3/firefly-blend": [
+      "oidn-snone-firefly-r0.5-a0.9-k3",
+      "oidn-snone-blend-r0.5-a0.9-k1"
+    ],
+    "retuned/oidn/k3/firefly-direct": [
+      "oidn-snone-firefly-r0.5-a0.9-k3",
+      "oidn-snone-single-k1"
+    ],
+    "retuned/oidn/k3/firefly-repeat": [
+      "oidn-snone-firefly-r0.5-a0.9-k3",
+      "oidn-snone-repeat-k3"
+    ],
+    "retuned/oidn/k3/independent-scalar": [
+      "oidn-snone-firefly-r0.25-a0.9-k3",
+      "oidn-snone-scalar-r0.5-a0-k3"
+    ],
+    "retuned/oidn/k3/penalty": [
+      "oidn-snone-firefly-r0.5-a0.9-k3",
+      "oidn-snone-scalar-r0.5-a0-k3"
+    ],
+    "retuned/oidn/k3/placement": [
+      "oidn-snone-firefly-r0.5-a0.9-k3",
+      "oidn-snone-fire-shuffled-r0.5-a0.9-p12026-k3"
+    ],
+    "retuned/oidn/k3/scalar-direct": [
+      "oidn-snone-scalar-r0.5-a0-k3",
+      "oidn-snone-single-k1"
+    ],
+    "retuned/oidn/k4/firefly-direct": [
+      "oidn-snone-firefly-r0.5-a0.9-k4",
+      "oidn-snone-single-k1"
+    ],
+    "retuned/oidn/k4/independent-scalar": [
+      "oidn-snone-firefly-r0.25-a0.9-k4",
+      "oidn-snone-scalar-r0.5-a0-k4"
+    ],
+    "retuned/oidn/k4/penalty": [
+      "oidn-snone-firefly-r0.5-a0.9-k4",
+      "oidn-snone-scalar-r0.5-a0-k4"
+    ],
+    "retuned/oidn/k4/scalar-direct": [
+      "oidn-snone-scalar-r0.5-a0-k4",
+      "oidn-snone-single-k1"
+    ],
+    "retuned/oidn/k6/firefly-direct": [
+      "oidn-snone-firefly-r0.5-a0.9-k6",
+      "oidn-snone-single-k1"
+    ],
+    "retuned/oidn/k6/independent-scalar": [
+      "oidn-snone-firefly-r0.5-a0.9-k6",
+      "oidn-snone-scalar-r0.5-a0-k6"
+    ],
+    "retuned/oidn/k6/penalty": [
+      "oidn-snone-firefly-r0.5-a0.9-k6",
+      "oidn-snone-scalar-r0.5-a0-k6"
+    ],
+    "retuned/oidn/k6/scalar-direct": [
+      "oidn-snone-scalar-r0.5-a0-k6",
+      "oidn-snone-single-k1"
+    ],
+    "retuned/oidn/k8/firefly-blend": [
+      "oidn-snone-firefly-r0.5-a0.9-k8",
+      "oidn-snone-blend-r0.5-a0.9-k1"
+    ],
+    "retuned/oidn/k8/firefly-direct": [
+      "oidn-snone-firefly-r0.5-a0.9-k8",
+      "oidn-snone-single-k1"
+    ],
+    "retuned/oidn/k8/firefly-repeat": [
+      "oidn-snone-firefly-r0.5-a0.9-k8",
+      "oidn-snone-repeat-k8"
+    ],
+    "retuned/oidn/k8/independent-scalar": [
+      "oidn-snone-firefly-r0.5-a0.9-k8",
+      "oidn-snone-scalar-r0.5-a0-k8"
+    ],
+    "retuned/oidn/k8/penalty": [
+      "oidn-snone-firefly-r0.5-a0.9-k8",
+      "oidn-snone-scalar-r0.5-a0-k8"
+    ],
+    "retuned/oidn/k8/placement": [
+      "oidn-snone-firefly-r0.5-a0.9-k8",
+      "oidn-snone-fire-shuffled-r0.5-a0.9-p12026-k8"
+    ],
+    "retuned/oidn/k8/scalar-direct": [
+      "oidn-snone-scalar-r0.5-a0-k8",
+      "oidn-snone-single-k1"
+    ],
+    "retuned/oidn/scalar-best-direct": [
+      "oidn-snone-scalar-r0.5-a0-k12",
+      "oidn-snone-single-k1"
+    ],
+    "retuned/oidn/scalar-short-direct": [
+      "oidn-snone-scalar-r0.5-a0-k3",
+      "oidn-snone-single-k1"
+    ],
+    "retuned/oidn/short_including_one_pass-direct": [
+      "oidn-snone-scalar-r0.5-a0-k3",
+      "oidn-snone-single-k1"
+    ],
+    "retuned/oidn/weak-direct": [
+      "oidn-snone-firefly-r0.5-a0.25-k12",
+      "oidn-snone-single-k1"
+    ],
+    "spatial-oidn/direct": [
+      "1k-spatial-s15-single-k1",
+      "oidn-snone-single-k1"
+    ],
+    "spatial-uniform/direct": [
+      "1k-spatial-s15-single-k1",
+      "1k-uniform-s15-single-k1"
+    ]
+  }
+}

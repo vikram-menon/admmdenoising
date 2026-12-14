@@ -1,0 +1,144 @@
+{
+  "occupancy_matches": [
+    [
+      [
+        "glass-wedge",
+        "audit-v2"
+      ],
+      [
+        "thin-harp",
+        "dev-v2"
+      ]
+    ],
+    [
+      [
+        "texture-patchwork",
+        "audit-v2"
+      ],
+      [
+        "emitter-beacon",
+        "train-v2"
+      ],
+      [
+        "outdoor-screens",
+        "train-v2"
+      ]
+    ],
+    [
+      [
+        "glossy-goblets",
+        "test-v2"
+      ],
+      [
+        "media-smoke",
+        "test-v2"
+      ]
+    ],
+    [
+      [
+        "indirect-annex",
+        "test-v2"
+      ],
+      [
+        "glass-prisms",
+        "train-v2"
+      ]
+    ]
+  ],
+  "occupancy_unique": 81,
+  "templates": {
+    "closed-interior": 11,
+    "open-sky": 10,
+    "studio": 69
+  },
+  "typed_fingerprints": {
+    "0389ec47052b58ead3741adf52b906021dacc88e864f98a07965c788703bfdf4": "glass-aquarium",
+    "0ea215c10735ff25c450d9bf511e7e34830a2e07f7a4e4a15c40bf59992be0d4": "diffuse-hall-of-steps",
+    "0f1cc02507f86b850e37494d2d4df948c823bca7f43f6ca3d972ac867305596a": "emitter-reflector",
+    "12ca1ff7c50598faff6411ab1b14ab58eafb9501e2b7dab483b5691e21fae169": "thin-pines",
+    "139102dc9b51fe35df6176ae02cb42fb56dac44c9363a4820c8684919782403b": "emitter-kiln",
+    "17695c8f323e240d6b89f350623323fe6355e26389bcd1598a3701ee6fef29ea": "outdoor-plaza",
+    "17dec1546e08f9a5c7fbad9640774ee6820839df43eb0d6f3dfeb322206421ec": "emitter-chamber",
+    "1abfc89b7c2d56154f7d3f1d96ef22e37f590e55c8fbb7bc1e3a63076d1ee573": "outdoor-court",
+    "1b2bdb828d68181c630b162d4b3cfe454ac493a24bbc0a9aa24c8fc61a0336fa": "glossy-sundial",
+    "1eb14ac3ff36f4a6c1321a3e8693ca4fe3ff7933e793dae239fb4fc94a211e9f": "media-mist",
+    "1fae39d004661e6827b11659e784c8c24f7595a7f2021a991d57a811f3776100": "thin-rail",
+    "21399e67e3d8000ce3f0505ed6285b2d8884d052665096e4bd0c0fddaa432dce": "emitter-signal",
+    "258ea0cf4bc1c5cc7abe422be67714369c8cab8ef5614b6f2036e25e856621ed": "indirect-vault",
+    "2855f6998395b7d9e469443d61057b8ca4ae5fa9bb559d93bba2f78ce9d73c1a": "texture-inlay",
+    "2a70722ed7cdd92cde89be1ae0754e9e55053d88218c44770a2a91609f50182c": "diffuse-split-arcade",
+    "2f6a0c3a49217141dcb6ceea6f428169843e5d2f87c6d28e122e13273b55e545": "media-fog",
+    "3634b48b17b6f837b3b48094ed3f4f6e0037bd0da6db493e80a8e45247199215": "outdoor-park",
+    "3722903f3c2ad7a4f9f9a5f7759dff8d963c33cfeb59357e8c73f415ebabeb8f": "glass-droplets",
+    "3923567897813cd240669f2825744af5e7c807ecf5a7788d70970e57f72836c5": "diffuse-ziggurat",
+    "3ac049bbf566a83e751f80ad755036079b8be328d0735562cde9c49f36078047": "emitter-theater",
+    "3fabf0baa13031ff1cb19ec0a7e84fb12dbfaf309f0434e74d94be8d5ebc556a": "thin-fan",
+    "3ff7bc786adf7abc35210f067cecdbea0af53efd86782a1de0f6ff830beacd1f": "outdoor-quarry",
+    "401f0b5c076b95284d3da9a3c1af403091acc248a3b068d6688bd6c1c58900ed": "glossy-totem",
+    "40cd6a9091970acad5e9f9df9527cc94a010cde8739659c63c4689471a5c6ad3": "thin-spokes",
+    "41b9238e76c86e92fda1bbdc50606bb25a4acf4e7c01fd17e5b3769eac204548": "thin-screen",
+    "42232be6ab5eee0139517e74584a76ad69f505d4fc390acd73ff85882038ae1c": "diffuse-maze-end",
+    "4994b92244350418af9f2efd7b106a9fe4d45d598478497bbd7014ff82463882": "glossy-funnel",
+    "4b997987c02179f58827e29a990f4fdea0cbca62b7bab7c10d6c11bbe5ef8ccd": "indirect-shelter",
+    "4c991d5c62979b2932b3ca9f6ec407d17ee82533daffb4324013ec5e871680e2": "glossy-billiards",
+    "4e2fed01c2b3e75963f4bc0816680e61cfbfecb635f2a21e3a2e5934d7d979a1": "emitter-lanterns",
+    "4fe2aab52cf9f22ecb4a7e32955989a2e90a1495c5574a6d8881ce465078f821": "glossy-pinball",
+    "50b20522bbfa117de66aba4b506b4003f75f29e65fad8f627b008ea084c45261": "outdoor-screens",
+    "52740883507b0a0cf2b4254064643259c94e4053dfe80f6a33b91fdd38b3fdba": "emitter-beacon",
+    "569746b2555cd61d9c01834ec8ca06b67a16e8d448e031553d9f0a005a00798d": "indirect-workshop",
+    "5dfcfbe4231845261a7ded6a32bc5960967820b60ecef2685c713ebfc3e5f93b": "indirect-annex",
+    "60145545372b961d04905f9e1cd66a83700e1b0fb953a2cee8b955bf6453fd70": "glass-portal",
+    "65a5e451ede6492b45d31240d2937e2b0addb1a34c62dc597e9ce8c78ae634ab": "diffuse-well",
+    "65ae818ef0059f0a0338a1afbd420f60b9c0498102c0dc9d0c8568705f4b855f": "texture-mosaic",
+    "673308a8b662ad2aac5ff3bab68a044ce66c10722820dbe833a1b1495bec8f8a": "emitter-jewels",
+    "67a082cbf765e9617deac7d58aca4ab084edec7e27156d35c1e0330ce4cd781d": "glass-beads",
+    "6907ae41868f96b766934e1f3048996566b5f751e0346c4121e14784894dfcd2": "glass-prisms",
+    "696aaa990cefa4ce3ea46ea6701c99dbedca15553c64776e1d6271f69da785f3": "indirect-side-door",
+    "6da95847e623d47bf3d7a7b7c39539c670a8a74c084c0cb9770d17f81373e75d": "thin-trellis",
+    "73b9b1921d6c5fa18973bc095ccb3e9d31e3e1baa28f2c5e67635484d4fe051b": "glossy-cluster",
+    "78aa9b9c17315f00892434cf335c6736aa3279e676ba41951f148f6fd74a9b9e": "diffuse-corner-store",
+    "78bc988a2263cf9234434de0e3d07652eef3188e35fb41965d54d43789bbd77c": "media-haze",
+    "7969d258f342fbc9bc6a429874105257686c86e9704438e412445f7527b3b85a": "indirect-basement",
+    "7ed036c1ae4c3bed8b09657c3fdea7c16d14179b0fcb157f9d73daa9b3b4e26d": "outdoor-steps",
+    "7fcd210bc946641c89fd695ac105836934d359dcba3866e8515373641d174ed2": "emitter-runway",
+    "82264420cb2dd2317c7ac4dceb75ce88fa0fc69a467710adcdd31788ccae27c4": "diffuse-crossing",
+    "88d53a34626c072152fa41dd1e948f70834bbce1a5cd0a64e7b5bd0e07ad5b9b": "thin-awning",
+    "8b0ca9a950fe22be91fd9da5f080729a4ff26a95318705113809a7cf6b7aedec": "texture-weave",
+    "904e589a89774fc6fa0d5070dbce70334184d73ed43280e88b6d99d2788edd69": "glossy-goblets",
+    "92161b6b0646b80889c0855e7962e261931204393a5c2d1d6c9b570737d49d8d": "glossy-gallery",
+    "9548809503982ab0e7fb4d2bc72b3988c41f5b4cdfe710ebb124b87ce569b4f1": "glossy-lab",
+    "9941eff3a6aa6a6901da6e0c1efdf688915364daf988c05a38247fdfaca2907a": "indirect-turning-hall",
+    "99932860c6923c080bd0e6832fbf81d93e7e5bba3828db194a9615d03d99436a": "texture-carpet",
+    "99a36b98b273d00ba49611eec2252d2d47c681779f6a4d078abf34aed3a6f348": "glass-collector",
+    "99fd7adacd24ed2ff8da8c616a3ade738aa3cf8a297fdc77158d625c0dfbf030": "diffuse-monument",
+    "9e5878079ef58c4f8df5af3594ec38cd427dfb0327655052cc021bf9708b7bb5": "outdoor-obelisk",
+    "a2c2ebe5a73ad7aaa68aa0b76247342286b38943a07151f9601fc9d3101256b1": "texture-the-cube",
+    "aac0d75910c922a7d3b0938208c16330b373133111e46a8dfa6afd3439694249": "indirect-crypt",
+    "ac0e7952387de52f89919f37fe59ef9740cbb6296fe807cc61c5243601d3987f": "texture-fresco",
+    "b02174742329b6ed861af11a220117eece570526f87bb32ca366da8c171b864c": "glossy-balance",
+    "b5d6c6f021057fdaba6f23a07b67954d64d81a02b396d298dd29a0e4abbf77f4": "indirect-underpass",
+    "b9f2b84d61ddb5118b4101a180fbabbe4a1ca87f6ccc7caeb3e5519cc200f262": "outdoor-canyon",
+    "bbf16113f161e95d17db1fb2dff358f4a5cd964413fea8617f5ecf2642f5afd3": "indirect-mezzanine",
+    "bd434a9ea33ea9cb81e51225a61a1a03f4121bd2ed5ed84a44609fc9738cd5e3": "outdoor-ruin",
+    "bf210c5a1b63c4bbd891c1a562af0b15bff62b5ac0ac4ceb2e5c04e33eedd1a6": "indirect-library",
+    "c2c93a3409e368d41b4639c9d9e4b54a2a8d79d7a0bd0b19cfdf368fad33ef6b": "glass-wedge",
+    "c2d3f1275720267683a489cd8bd46e92228b85e4921f704ed6225a0a4e55504b": "texture-linen",
+    "cae66a4c48a2eb7f080b2970538e0060b78f51f9ce0f1eb255b223680cc27ea1": "thin-harp",
+    "cc08f362117cd5747cd740f699cd5f076b6efb4d061e211e7109cab2db517e83": "texture-patchwork",
+    "cd3b504b2d63068bc69954421f31de26bd7dd21fb1ac5fab39ad387713b8cd45": "texture-parquet",
+    "cf7cc28c0e4044ed5d2018b880d31ab720ec92d561fd7c373cff4e106a21d569": "media-smoke",
+    "d4ae2dd8c7f3befa21e04687a302464b79856710177ffad6fdd888002ffcf884": "texture-tiles",
+    "d5fe1edfb4b9d2dc0fdb653c1a66893288a1536db2eb742a4682084a22760eb7": "emitter-alcoves",
+    "d9945b128f64e1e2f5e9c1f8def87a5c92756f320b0731b001ea7c55f0445e3b": "diffuse-loading-bay",
+    "dd30bc18c53acca43d768e9c480c3aa9d6c6bedeb5f3b358cc85de69f33c34be": "glass-lens",
+    "e1503ef130e1f9f517c6ffc7a4cd6f350baff4895ac61335d7b58e0fbf3142fe": "thin-reeds",
+    "eac86de732ffd44f1bdcb849873d054fae938d645088c2a093ed60ae46842510": "glossy-turntable",
+    "ee38aed812da41cc9f2079aed89a1f4d286910444f471227afd3292b28c47f38": "thin-woven",
+    "f03086ed046544d573abd9c627429e30fa9769469758c7724707cd00a672a879": "outdoor-stone-garden",
+    "f0b3ff599770e1d8b139c6a27c835b526b2125957d68a4dd056e526df5bd51da": "diffuse-terrace",
+    "f83cfe1008dc0c8319b4e2d1fd86793b6cc390a991e031b4b5209c59eb214585": "glass-vitrine",
+    "fd65b86f4c67e58c6270879622ea4abcf6ce43d24b39c91b6e03dadc71277d2f": "glass-pendulum"
+  },
+  "typed_unique": 86,
+  "v1_exact_matches": []
+}

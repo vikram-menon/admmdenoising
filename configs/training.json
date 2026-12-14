@@ -1,0 +1,10 @@
+{
+  "seed": 62026,
+  "updates_per_arm": 1000,
+  "batch_size": 4,
+  "patch_size": 64,
+  "loss_border": 8,
+  "iterate_steps": [3, 7],
+  "learning_rate": 0.0001,
+  "checkpoint_every": 100
+}

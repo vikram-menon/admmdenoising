@@ -1,0 +1,550 @@
+{
+  "checkpoint_index": "eb526b4d94c167f049c9a999416fbbe6cce76e0da5b3bbe26f19e42a66c38694",
+  "distribution_order": [
+    "raw-only",
+    "mixed"
+  ],
+  "evaluation_split": "dev-v2",
+  "input": "Raw linear RGB, fixed original firefly map derived from the low-spp observation.",
+  "model_count": 12,
+  "models": [
+    {
+      "alpha_C": 0,
+      "architecture": "admmdenoising.ffdnet.ColorFFDNet",
+      "checkpoint": "artifacts/training/followups/E09/e09-20261212-paired/export/raw-only-62026-1000.pt",
+      "checkpoint_sha256": "47786d4f045b9250e9ca6ae5cfb3c707fe1032b8e3c062914788f52d86d5001b",
+      "conditioning": "uniform",
+      "corpus_sha256": "8cf2b0f1bc4e8246be82a892eb53542fe1c4290a46bdb9dd009f72db3e9708d7",
+      "distribution": "raw-only",
+      "draw_sha256": "8d770bfda900ca53dd5836365c7c9aa866802a98a72ce1c914c6e50490177c9a",
+      "id": "raw-only-62026-uniform",
+      "initial_state_sha256": "92b003cd1f24e9d2d093a6130523bcd40bb974b03461d5d1cf3dc771e080ba97",
+      "knee": 0.12,
+      "model_sha256": "5ea97aa9949165d936d540963302c53c0634a345757e7f2aabcb0a09becf42ba",
+      "next_eligible": [
+        "single",
+        "firefly"
+      ],
+      "pretrained_sha256": "286f04f7e3a20254c067ba95efb5d3339f4fc8a09a365a93cd469184d4cdb279",
+      "sigma_255": 15,
+      "solver": {
+        "firefly": {
+          "alpha_W": 0.9,
+          "rho": 1.0,
+          "step": 8
+        },
+        "scalar": {
+          "alpha_W": 0,
+          "rho": 1.0,
+          "step": 8
+        },
+        "single": {
+          "step": 1
+        }
+      },
+      "state_path": [
+        "state",
+        "model",
+        "uniform"
+      ],
+      "status": "verified",
+      "training_seed": 62026,
+      "update": 1000,
+      "white": 4.0
+    },
+    {
+      "alpha_C": 0.9,
+      "architecture": "admmdenoising.ffdnet.ColorFFDNet",
+      "checkpoint": "artifacts/training/followups/E09/e09-20261212-paired/export/raw-only-62026-1000.pt",
+      "checkpoint_sha256": "47786d4f045b9250e9ca6ae5cfb3c707fe1032b8e3c062914788f52d86d5001b",
+      "conditioning": "spatial",
+      "corpus_sha256": "8cf2b0f1bc4e8246be82a892eb53542fe1c4290a46bdb9dd009f72db3e9708d7",
+      "distribution": "raw-only",
+      "draw_sha256": "8d770bfda900ca53dd5836365c7c9aa866802a98a72ce1c914c6e50490177c9a",
+      "id": "raw-only-62026-spatial",
+      "initial_state_sha256": "92b003cd1f24e9d2d093a6130523bcd40bb974b03461d5d1cf3dc771e080ba97",
+      "knee": 0.12,
+      "model_sha256": "c7f2a4245a9494ea4951e270d4db0820d953ad4a9c4aed52ce0e2167ca0c48b8",
+      "next_eligible": [
+        "single",
+        "firefly"
+      ],
+      "pretrained_sha256": "286f04f7e3a20254c067ba95efb5d3339f4fc8a09a365a93cd469184d4cdb279",
+      "sigma_255": 15,
+      "solver": {
+        "firefly": {
+          "alpha_W": 0.9,
+          "rho": 1.0,
+          "step": 8
+        },
+        "scalar": {
+          "alpha_W": 0,
+          "rho": 1.0,
+          "step": 8
+        },
+        "single": {
+          "step": 1
+        }
+      },
+      "state_path": [
+        "state",
+        "model",
+        "spatial"
+      ],
+      "status": "verified",
+      "training_seed": 62026,
+      "update": 1000,
+      "white": 4.0
+    },
+    {
+      "alpha_C": 0,
+      "architecture": "admmdenoising.ffdnet.ColorFFDNet",
+      "checkpoint": "artifacts/training/followups/E09/e09-20261212-paired/export/raw-only-62027-1000.pt",
+      "checkpoint_sha256": "528f13bef824bcd630d9f70e9882b0c8da29f36bdee3d1440e0c37d9f0fd863d",
+      "conditioning": "uniform",
+      "corpus_sha256": "8cf2b0f1bc4e8246be82a892eb53542fe1c4290a46bdb9dd009f72db3e9708d7",
+      "distribution": "raw-only",
+      "draw_sha256": "96bbe2afbdf56ab0be1fc90b4d0880c7a9588e23a221fd9fd5ebb6af78440ca8",
+      "id": "raw-only-62027-uniform",
+      "initial_state_sha256": "92b003cd1f24e9d2d093a6130523bcd40bb974b03461d5d1cf3dc771e080ba97",
+      "knee": 0.12,
+      "model_sha256": "297a4d6f7417a78d200271e786faede7da2b42aa565a9a4ee615ba93ef9593a8",
+      "next_eligible": [
+        "single",
+        "firefly"
+      ],
+      "pretrained_sha256": "286f04f7e3a20254c067ba95efb5d3339f4fc8a09a365a93cd469184d4cdb279",
+      "sigma_255": 15,
+      "solver": {
+        "firefly": {
+          "alpha_W": 0.9,
+          "rho": 1.0,
+          "step": 8
+        },
+        "scalar": {
+          "alpha_W": 0,
+          "rho": 1.0,
+          "step": 8
+        },
+        "single": {
+          "step": 1
+        }
+      },
+      "state_path": [
+        "state",
+        "model",
+        "uniform"
+      ],
+      "status": "verified",
+      "training_seed": 62027,
+      "update": 1000,
+      "white": 4.0
+    },
+    {
+      "alpha_C": 0.9,
+      "architecture": "admmdenoising.ffdnet.ColorFFDNet",
+      "checkpoint": "artifacts/training/followups/E09/e09-20261212-paired/export/raw-only-62027-1000.pt",
+      "checkpoint_sha256": "528f13bef824bcd630d9f70e9882b0c8da29f36bdee3d1440e0c37d9f0fd863d",
+      "conditioning": "spatial",
+      "corpus_sha256": "8cf2b0f1bc4e8246be82a892eb53542fe1c4290a46bdb9dd009f72db3e9708d7",
+      "distribution": "raw-only",
+      "draw_sha256": "96bbe2afbdf56ab0be1fc90b4d0880c7a9588e23a221fd9fd5ebb6af78440ca8",
+      "id": "raw-only-62027-spatial",
+      "initial_state_sha256": "92b003cd1f24e9d2d093a6130523bcd40bb974b03461d5d1cf3dc771e080ba97",
+      "knee": 0.12,
+      "model_sha256": "e596f4dd64e57af18ebe74f4792ad7497d11c2340b5ff16514de8cb5995b957e",
+      "next_eligible": [
+        "single",
+        "firefly"
+      ],
+      "pretrained_sha256": "286f04f7e3a20254c067ba95efb5d3339f4fc8a09a365a93cd469184d4cdb279",
+      "sigma_255": 15,
+      "solver": {
+        "firefly": {
+          "alpha_W": 0.9,
+          "rho": 1.0,
+          "step": 8
+        },
+        "scalar": {
+          "alpha_W": 0,
+          "rho": 1.0,
+          "step": 8
+        },
+        "single": {
+          "step": 1
+        }
+      },
+      "state_path": [
+        "state",
+        "model",
+        "spatial"
+      ],
+      "status": "verified",
+      "training_seed": 62027,
+      "update": 1000,
+      "white": 4.0
+    },
+    {
+      "alpha_C": 0,
+      "architecture": "admmdenoising.ffdnet.ColorFFDNet",
+      "checkpoint": "artifacts/training/followups/E09/e09-20261212-paired/export/raw-only-62028-1000.pt",
+      "checkpoint_sha256": "4de331b798a05618d1777ae60dc6a33a48579f7f64279c4dce4d8312f7820c8c",
+      "conditioning": "uniform",
+      "corpus_sha256": "8cf2b0f1bc4e8246be82a892eb53542fe1c4290a46bdb9dd009f72db3e9708d7",
+      "distribution": "raw-only",
+      "draw_sha256": "8f7390b527719395e48a6b424318f9b01989efb1b40b6d82e86d65bfb02f797f",
+      "id": "raw-only-62028-uniform",
+      "initial_state_sha256": "92b003cd1f24e9d2d093a6130523bcd40bb974b03461d5d1cf3dc771e080ba97",
+      "knee": 0.12,
+      "model_sha256": "926137dceed9094b6292eeeded56d900cad76fa55316dc909b1ecaf526e4613b",
+      "next_eligible": [
+        "single",
+        "firefly"
+      ],
+      "pretrained_sha256": "286f04f7e3a20254c067ba95efb5d3339f4fc8a09a365a93cd469184d4cdb279",
+      "sigma_255": 15,
+      "solver": {
+        "firefly": {
+          "alpha_W": 0.9,
+          "rho": 1.0,
+          "step": 8
+        },
+        "scalar": {
+          "alpha_W": 0,
+          "rho": 1.0,
+          "step": 8
+        },
+        "single": {
+          "step": 1
+        }
+      },
+      "state_path": [
+        "state",
+        "model",
+        "uniform"
+      ],
+      "status": "verified",
+      "training_seed": 62028,
+      "update": 1000,
+      "white": 4.0
+    },
+    {
+      "alpha_C": 0.9,
+      "architecture": "admmdenoising.ffdnet.ColorFFDNet",
+      "checkpoint": "artifacts/training/followups/E09/e09-20261212-paired/export/raw-only-62028-1000.pt",
+      "checkpoint_sha256": "4de331b798a05618d1777ae60dc6a33a48579f7f64279c4dce4d8312f7820c8c",
+      "conditioning": "spatial",
+      "corpus_sha256": "8cf2b0f1bc4e8246be82a892eb53542fe1c4290a46bdb9dd009f72db3e9708d7",
+      "distribution": "raw-only",
+      "draw_sha256": "8f7390b527719395e48a6b424318f9b01989efb1b40b6d82e86d65bfb02f797f",
+      "id": "raw-only-62028-spatial",
+      "initial_state_sha256": "92b003cd1f24e9d2d093a6130523bcd40bb974b03461d5d1cf3dc771e080ba97",
+      "knee": 0.12,
+      "model_sha256": "13179a28c6ceac45572e6a297a1ad1487028d39d5b3110e1fc9e63af38a591be",
+      "next_eligible": [
+        "single",
+        "firefly"
+      ],
+      "pretrained_sha256": "286f04f7e3a20254c067ba95efb5d3339f4fc8a09a365a93cd469184d4cdb279",
+      "sigma_255": 15,
+      "solver": {
+        "firefly": {
+          "alpha_W": 0.9,
+          "rho": 1.0,
+          "step": 8
+        },
+        "scalar": {
+          "alpha_W": 0,
+          "rho": 1.0,
+          "step": 8
+        },
+        "single": {
+          "step": 1
+        }
+      },
+      "state_path": [
+        "state",
+        "model",
+        "spatial"
+      ],
+      "status": "verified",
+      "training_seed": 62028,
+      "update": 1000,
+      "white": 4.0
+    },
+    {
+      "alpha_C": 0,
+      "architecture": "admmdenoising.ffdnet.ColorFFDNet",
+      "checkpoint": "artifacts/training/followups/E09/e09-20261212-paired/export/mixed-62026-1000.pt",
+      "checkpoint_sha256": "734ecdf7abcac6a0f0372ba08f908c54f639149a6c3c00d62830a0a4eca36fcb",
+      "conditioning": "uniform",
+      "corpus_sha256": "8cf2b0f1bc4e8246be82a892eb53542fe1c4290a46bdb9dd009f72db3e9708d7",
+      "distribution": "mixed",
+      "draw_sha256": "8d770bfda900ca53dd5836365c7c9aa866802a98a72ce1c914c6e50490177c9a",
+      "id": "mixed-62026-uniform",
+      "initial_state_sha256": "92b003cd1f24e9d2d093a6130523bcd40bb974b03461d5d1cf3dc771e080ba97",
+      "knee": 0.12,
+      "model_sha256": "4915e446d791391c0d880187690fadce2d5840de4ef14d930bc869e2366cab3d",
+      "next_eligible": [
+        "single",
+        "firefly"
+      ],
+      "pretrained_sha256": "286f04f7e3a20254c067ba95efb5d3339f4fc8a09a365a93cd469184d4cdb279",
+      "sigma_255": 15,
+      "solver": {
+        "firefly": {
+          "alpha_W": 0.9,
+          "rho": 1.0,
+          "step": 8
+        },
+        "scalar": {
+          "alpha_W": 0,
+          "rho": 1.0,
+          "step": 8
+        },
+        "single": {
+          "step": 1
+        }
+      },
+      "state_path": [
+        "state",
+        "model",
+        "uniform"
+      ],
+      "status": "verified",
+      "training_seed": 62026,
+      "update": 1000,
+      "white": 4.0
+    },
+    {
+      "alpha_C": 0.9,
+      "architecture": "admmdenoising.ffdnet.ColorFFDNet",
+      "checkpoint": "artifacts/training/followups/E09/e09-20261212-paired/export/mixed-62026-1000.pt",
+      "checkpoint_sha256": "734ecdf7abcac6a0f0372ba08f908c54f639149a6c3c00d62830a0a4eca36fcb",
+      "conditioning": "spatial",
+      "corpus_sha256": "8cf2b0f1bc4e8246be82a892eb53542fe1c4290a46bdb9dd009f72db3e9708d7",
+      "distribution": "mixed",
+      "draw_sha256": "8d770bfda900ca53dd5836365c7c9aa866802a98a72ce1c914c6e50490177c9a",
+      "id": "mixed-62026-spatial",
+      "initial_state_sha256": "92b003cd1f24e9d2d093a6130523bcd40bb974b03461d5d1cf3dc771e080ba97",
+      "knee": 0.12,
+      "model_sha256": "49d343adf716a8af5db2362fa37dcbe253e2f6fb41de9b8c9844ef8de7971f6d",
+      "next_eligible": [
+        "single",
+        "firefly"
+      ],
+      "pretrained_sha256": "286f04f7e3a20254c067ba95efb5d3339f4fc8a09a365a93cd469184d4cdb279",
+      "sigma_255": 15,
+      "solver": {
+        "firefly": {
+          "alpha_W": 0.9,
+          "rho": 1.0,
+          "step": 8
+        },
+        "scalar": {
+          "alpha_W": 0,
+          "rho": 1.0,
+          "step": 8
+        },
+        "single": {
+          "step": 1
+        }
+      },
+      "state_path": [
+        "state",
+        "model",
+        "spatial"
+      ],
+      "status": "verified",
+      "training_seed": 62026,
+      "update": 1000,
+      "white": 4.0
+    },
+    {
+      "alpha_C": 0,
+      "architecture": "admmdenoising.ffdnet.ColorFFDNet",
+      "checkpoint": "artifacts/training/followups/E09/e09-20261212-paired/export/mixed-62027-1000.pt",
+      "checkpoint_sha256": "028e38457aaa7a44d7586e6c41f296a7e5febc9bccfafe73208fec8046216246",
+      "conditioning": "uniform",
+      "corpus_sha256": "8cf2b0f1bc4e8246be82a892eb53542fe1c4290a46bdb9dd009f72db3e9708d7",
+      "distribution": "mixed",
+      "draw_sha256": "96bbe2afbdf56ab0be1fc90b4d0880c7a9588e23a221fd9fd5ebb6af78440ca8",
+      "id": "mixed-62027-uniform",
+      "initial_state_sha256": "92b003cd1f24e9d2d093a6130523bcd40bb974b03461d5d1cf3dc771e080ba97",
+      "knee": 0.12,
+      "model_sha256": "0893a549eb4424fc10f1efa013e0093a9bdce37fb69ba8d4cee5f3540bed9356",
+      "next_eligible": [
+        "single",
+        "firefly"
+      ],
+      "pretrained_sha256": "286f04f7e3a20254c067ba95efb5d3339f4fc8a09a365a93cd469184d4cdb279",
+      "sigma_255": 15,
+      "solver": {
+        "firefly": {
+          "alpha_W": 0.9,
+          "rho": 1.0,
+          "step": 8
+        },
+        "scalar": {
+          "alpha_W": 0,
+          "rho": 1.0,
+          "step": 8
+        },
+        "single": {
+          "step": 1
+        }
+      },
+      "state_path": [
+        "state",
+        "model",
+        "uniform"
+      ],
+      "status": "verified",
+      "training_seed": 62027,
+      "update": 1000,
+      "white": 4.0
+    },
+    {
+      "alpha_C": 0.9,
+      "architecture": "admmdenoising.ffdnet.ColorFFDNet",
+      "checkpoint": "artifacts/training/followups/E09/e09-20261212-paired/export/mixed-62027-1000.pt",
+      "checkpoint_sha256": "028e38457aaa7a44d7586e6c41f296a7e5febc9bccfafe73208fec8046216246",
+      "conditioning": "spatial",
+      "corpus_sha256": "8cf2b0f1bc4e8246be82a892eb53542fe1c4290a46bdb9dd009f72db3e9708d7",
+      "distribution": "mixed",
+      "draw_sha256": "96bbe2afbdf56ab0be1fc90b4d0880c7a9588e23a221fd9fd5ebb6af78440ca8",
+      "id": "mixed-62027-spatial",
+      "initial_state_sha256": "92b003cd1f24e9d2d093a6130523bcd40bb974b03461d5d1cf3dc771e080ba97",
+      "knee": 0.12,
+      "model_sha256": "978fd4aa49e00b3dc6032a828ff75901f3a949ecfa475356a6fe9f115175b72c",
+      "next_eligible": [
+        "single",
+        "firefly"
+      ],
+      "pretrained_sha256": "286f04f7e3a20254c067ba95efb5d3339f4fc8a09a365a93cd469184d4cdb279",
+      "sigma_255": 15,
+      "solver": {
+        "firefly": {
+          "alpha_W": 0.9,
+          "rho": 1.0,
+          "step": 8
+        },
+        "scalar": {
+          "alpha_W": 0,
+          "rho": 1.0,
+          "step": 8
+        },
+        "single": {
+          "step": 1
+        }
+      },
+      "state_path": [
+        "state",
+        "model",
+        "spatial"
+      ],
+      "status": "verified",
+      "training_seed": 62027,
+      "update": 1000,
+      "white": 4.0
+    },
+    {
+      "alpha_C": 0,
+      "architecture": "admmdenoising.ffdnet.ColorFFDNet",
+      "checkpoint": "artifacts/training/followups/E09/e09-20261212-paired/export/mixed-62028-1000.pt",
+      "checkpoint_sha256": "62569ea1567349d942785c51c702d30cfb6da77037757685adb478a190dd3c4c",
+      "conditioning": "uniform",
+      "corpus_sha256": "8cf2b0f1bc4e8246be82a892eb53542fe1c4290a46bdb9dd009f72db3e9708d7",
+      "distribution": "mixed",
+      "draw_sha256": "8f7390b527719395e48a6b424318f9b01989efb1b40b6d82e86d65bfb02f797f",
+      "id": "mixed-62028-uniform",
+      "initial_state_sha256": "92b003cd1f24e9d2d093a6130523bcd40bb974b03461d5d1cf3dc771e080ba97",
+      "knee": 0.12,
+      "model_sha256": "bd5bcdb7d2590ad4c39e9c64aca33bcb5f0776d785e2ec5f2c1e6229873d59c3",
+      "next_eligible": [
+        "single",
+        "firefly"
+      ],
+      "pretrained_sha256": "286f04f7e3a20254c067ba95efb5d3339f4fc8a09a365a93cd469184d4cdb279",
+      "sigma_255": 15,
+      "solver": {
+        "firefly": {
+          "alpha_W": 0.9,
+          "rho": 1.0,
+          "step": 8
+        },
+        "scalar": {
+          "alpha_W": 0,
+          "rho": 1.0,
+          "step": 8
+        },
+        "single": {
+          "step": 1
+        }
+      },
+      "state_path": [
+        "state",
+        "model",
+        "uniform"
+      ],
+      "status": "verified",
+      "training_seed": 62028,
+      "update": 1000,
+      "white": 4.0
+    },
+    {
+      "alpha_C": 0.9,
+      "architecture": "admmdenoising.ffdnet.ColorFFDNet",
+      "checkpoint": "artifacts/training/followups/E09/e09-20261212-paired/export/mixed-62028-1000.pt",
+      "checkpoint_sha256": "62569ea1567349d942785c51c702d30cfb6da77037757685adb478a190dd3c4c",
+      "conditioning": "spatial",
+      "corpus_sha256": "8cf2b0f1bc4e8246be82a892eb53542fe1c4290a46bdb9dd009f72db3e9708d7",
+      "distribution": "mixed",
+      "draw_sha256": "8f7390b527719395e48a6b424318f9b01989efb1b40b6d82e86d65bfb02f797f",
+      "id": "mixed-62028-spatial",
+      "initial_state_sha256": "92b003cd1f24e9d2d093a6130523bcd40bb974b03461d5d1cf3dc771e080ba97",
+      "knee": 0.12,
+      "model_sha256": "515fa162221a9778e1b6fce77bb03e7c5614780e92426d2e930628d38d2d6b24",
+      "next_eligible": [
+        "single",
+        "firefly"
+      ],
+      "pretrained_sha256": "286f04f7e3a20254c067ba95efb5d3339f4fc8a09a365a93cd469184d4cdb279",
+      "sigma_255": 15,
+      "solver": {
+        "firefly": {
+          "alpha_W": 0.9,
+          "rho": 1.0,
+          "step": 8
+        },
+        "scalar": {
+          "alpha_W": 0,
+          "rho": 1.0,
+          "step": 8
+        },
+        "single": {
+          "step": 1
+        }
+      },
+      "state_path": [
+        "state",
+        "model",
+        "spatial"
+      ],
+      "status": "verified",
+      "training_seed": 62028,
+      "update": 1000,
+      "white": 4.0
+    }
+  ],
+  "paired_batch_size": 4,
+  "protocol": "Fixed 1k. Use all paired seeds. Average scores only. Scalar rho=1 identity diagnostic.",
+  "run": "e09-20261212-paired",
+  "seed_order": [
+    62026,
+    62027,
+    62028
+  ],
+  "selection": null,
+  "training_split": "train-v2"
+}

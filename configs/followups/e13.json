@@ -1,0 +1,59 @@
+{
+  "id": "e13-20261212-180101",
+  "start": "2026-12-12T18:01:01-05:00",
+  "budget_minutes": [100,140],
+  "reserve_minutes": 15,
+  "workers": 2,
+  "torch_threads": 4,
+  "interop_threads": 1,
+  "precision": "CPU FP32 channels-last deterministic PyTorch inference mode, eval",
+  "distribution": "mixed",
+  "conditioning": "spatial",
+  "update": 1000,
+  "seeds": [62026,62027,62028],
+  "sigma_255": 15,
+  "hdr": [0.12,4.0],
+  "alpha_C": 0.9,
+  "alpha_W": {"S":0.0,"F":0.9,"P":0.9},
+  "K": 8,
+  "centers": ["0.03125","0.0625","0.125","0.2","0.25","0.3","0.35","0.4","0.45","0.5","0.55","0.6","0.75"],
+  "old": ["0.125","0.5","0.75"],
+  "order": ["0.4","0.35","0.45","0.3","0.25","0.55","0.6","0.2","0.0625","0.03125"],
+  "maps": {
+    "O":"D(y,C), one verified first step shared by all loops per case and fit",
+    "C":"Maps.conditioning(spatial,15) fixed from y with positive firefly alpha 0.9",
+    "S":"Maps.weight(scalar,rho,0)",
+    "F":"Maps.weight(firefly,rho,0.9) individual low-spp draws",
+    "P":"Maps.weight(pooled,rho,0.9) native geometry-filtered 5x5 relative standard error",
+    "K8":"x1=y, z1=O, u1=y-O, E03 continuation to z8, 7 new calls per fresh trajectory"
+  },
+  "selection":"Minimize mean-reference scene-balanced q for each S,F,P on 10 dev parents, both spp, all repeats and fits. Choose smallest numeric center within 1e-7 of minimum. Repeat on 9 after whole-parent exclusion, original subset and omitted fits for diagnostics only. Transfer full dense S,P only.",
+  "comparisons":{
+    "fixed":["S-O","F-S","P-S","F-O","P-O","P-F"],
+    "both_grids_full_and_folds":["P(S)-S(S)","F(S)-S(S)","P(P)-S(S)","F(F)-S(S)","P(P)-O","F(F)-O","P(P)-F(F)","S(S)-O","P(S)-O","P(P)-P(S)"],
+    "tuning":["S-S_old","F-F_old","P-P_old"],
+    "test-v2":["P(S)-S(S)","P(P)-S(S)","P(P)-P(S)","S(S)-O","P(S)-O","P(P)-O"]
+  },
+  "test_roles":["O","S(S)","P(S)","P(P)"],
+  "reuse":{
+    "dev-v2":"Verified E09 O via controls, E09s S,F,P from the original three centers. Rebuild old means first.",
+    "test-v2":"E10 mixed spatial single, verified E11 spatial S or P at 0.5 only if requested and available. Verify model, C, W, first step, inputs, targets and hashes. Compute missing loops. Independently rescore. Alias equal settings before execution."
+  },
+  "verification_only":["First sorted parent, repeat 1, both spp, all 3 fits, replay O","dev-v2 S,F,P at 0.5 versus E09s","test-v2 mixed spatial firefly at 1 versus E10 after transfer lock only","Cold eight steps versus continuation on a required scalar, plus fresh process replay"],
+  "tolerance":{"rgb_max":0.0002,"rgb_rms":0.000005},
+  "expected":{
+    "dev-v2":{"parents":10,"cases":60,"pairs":180,"settings":40,"predictions":7200,"scores":21600,"new":5400,"new_scores":16200,"new_steps":43200,"reused":1800},
+    "test-v2":{"parents":20,"cases":120,"pairs":360,"equal":[1080,3240],"different":[1440,4320],"new_if_E11":[0,360,720,1080],"new_calls_each":7,"new_steps_each":8}
+  },
+  "aggregation":"Fit scores within observation, repeats within spp, both spp within scene, equal parents. Sum counts over distinct observations after averaging fits.",
+  "intervals":"paired percentile 95%, recompute ratios, sorted parents PCG64, separate splits and references, conditional on choices",
+  "draws":10000,
+  "bootstrap_seed":74013,
+  "tie":1e-7,
+  "references":["mean","A","B"],
+  "figures":"q and e grid curves, paired fold and test plots. Best, lower median, worst case delta q with nearest fit, ascending case ID and seed ties, crop_box 64 matched dev and both test contrasts.",
+  "E09s":"f7b5b414f5276a9096933a05ad4b6a532720127ea70f744788dd37dc7b4eec85",
+  "registry":"43ad48ac6b33d1a5ecf5e7eed41e7c1cf0d3f4935a1b17c4fffd7f87c2ff3784",
+  "inventory":"4bea76a9dc55d6d9235cece0dec5a5fbea5526f8ea834ee7f2dd4761fb2d03f1",
+  "E10_plan":"a66944d97a28f5c6b7d654e6db3e15598a348d67575a28385befec910261c0af"
+}

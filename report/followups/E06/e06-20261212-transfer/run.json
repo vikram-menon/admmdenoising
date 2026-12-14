@@ -1,0 +1,612 @@
+{
+  "argv": [
+    "C:\\Users\\vikra\\Documents\\umd\\740\\admmdenoise\\admmdenoising\\src\\admmdenoising\\e06_plan.py"
+  ],
+  "backend": {
+    "assets": {
+      "1k-spatial": {
+        "path": "artifacts\\training\\full-frame\\colab-a100\\latest.pt",
+        "sha256": "66a8d28a92769bbd65d049deea7627ec61017cf590545caf95a6567955786d3b",
+        "state_key": "spatial",
+        "training_corpus_sha256": "485f14d56325709e45a40ed375fd3fb3e59c5c24e800a594c2dc19d0ecd8a37c",
+        "training_seed": 62026,
+        "training_status_sha256": "2a3ffa06aa08b1e378f8b23cdbf7f3d55f2dc6ac1e50dc44178b7ee3524cd868",
+        "updates": 1000
+      },
+      "1k-uniform": {
+        "path": "artifacts\\training\\full-frame\\colab-a100\\latest.pt",
+        "sha256": "66a8d28a92769bbd65d049deea7627ec61017cf590545caf95a6567955786d3b",
+        "state_key": "uniform",
+        "training_corpus_sha256": "485f14d56325709e45a40ed375fd3fb3e59c5c24e800a594c2dc19d0ecd8a37c",
+        "training_seed": 62026,
+        "training_status_sha256": "2a3ffa06aa08b1e378f8b23cdbf7f3d55f2dc6ac1e50dc44178b7ee3524cd868",
+        "updates": 1000
+      },
+      "2k-spatial": {
+        "path": "artifacts\\training\\full-frame\\colab-a100\\extended\\latest.pt",
+        "sha256": "a61ea07a87ffe594ecc891f31fb059614a2c66aede84d98462e8bcf1f18ed936",
+        "state_key": "spatial",
+        "training_corpus_sha256": "485f14d56325709e45a40ed375fd3fb3e59c5c24e800a594c2dc19d0ecd8a37c",
+        "training_seed": 62026,
+        "training_status_sha256": "77507cab747c6cdc6ce37123484054df7174431c1dc32db29f622824babcaae2",
+        "updates": 2000
+      },
+      "2k-uniform": {
+        "path": "artifacts\\training\\full-frame\\colab-a100\\extended\\latest.pt",
+        "sha256": "a61ea07a87ffe594ecc891f31fb059614a2c66aede84d98462e8bcf1f18ed936",
+        "state_key": "uniform",
+        "training_corpus_sha256": "485f14d56325709e45a40ed375fd3fb3e59c5c24e800a594c2dc19d0ecd8a37c",
+        "training_seed": 62026,
+        "training_status_sha256": "77507cab747c6cdc6ce37123484054df7174431c1dc32db29f622824babcaae2",
+        "updates": 2000
+      },
+      "frozen": {
+        "path": "artifacts\\dependencies\\ffdnet_color.pth",
+        "sha256": "286f04f7e3a20254c067ba95efb5d3339f4fc8a09a365a93cd469184d4cdb279"
+      },
+      "oidn": {
+        "dlls": {
+          "artifacts\\dependencies\\oidn\\oidn-2.3.3.x64.windows\\bin\\OpenImageDenoise.dll": "d98d56950bf6e2a6e1f9b03be3dd09cd2e658cf86b1058e4fab9148a6a377e2f",
+          "artifacts\\dependencies\\oidn\\oidn-2.3.3.x64.windows\\bin\\OpenImageDenoise_core.dll": "721e571fcb663ef369829ce52a67c76f8fa5b77b2cee1cc81b39c972062113f9",
+          "artifacts\\dependencies\\oidn\\oidn-2.3.3.x64.windows\\bin\\OpenImageDenoise_device_cpu.dll": "45147e36a5eef5de5b10380cba4029957a32231061f171f9f98950feb73a4070",
+          "artifacts\\dependencies\\oidn\\oidn-2.3.3.x64.windows\\bin\\OpenImageDenoise_device_cuda.dll": "cab11dda5f515b019bb6eb9237a8944e1838a97f989834ef0520d8274ca5a9e5",
+          "artifacts\\dependencies\\oidn\\oidn-2.3.3.x64.windows\\bin\\OpenImageDenoise_device_hip.dll": "f976c1ba32c3caf56e3b8cf084c84e9d3d720f17d110c6f368ed3f62b182a30b",
+          "artifacts\\dependencies\\oidn\\oidn-2.3.3.x64.windows\\bin\\OpenImageDenoise_device_sycl.dll": "ad538b4763b9b3759fa53b84ede10fa7f5b747afb621478f8c592e8e12444b8f",
+          "artifacts\\dependencies\\oidn\\oidn-2.3.3.x64.windows\\bin\\sycl8.dll": "93b48858a83d265d694f47a4de381d0cbe241da21a3936f1c81e186514ad4113",
+          "artifacts\\dependencies\\oidn\\oidn-2.3.3.x64.windows\\bin\\tbb12.dll": "bd1a76d99bb3e9fe08643a98b11ed1eebcb2b6b7b6da60d01925a52077e9a00a",
+          "artifacts\\dependencies\\oidn\\oidn-2.3.3.x64.windows\\bin\\tbbbind.dll": "85aeec2b9d79e4c51a178ae12b7f13a3e374983e9b8828f0d83aa746a33d80f8",
+          "artifacts\\dependencies\\oidn\\oidn-2.3.3.x64.windows\\bin\\tbbbind_2_0.dll": "6e9e540361518c2e7fce1679c76892961d08f1991fffd402b8f030b570e03056",
+          "artifacts\\dependencies\\oidn\\oidn-2.3.3.x64.windows\\bin\\tbbbind_2_5.dll": "f98de08d03e7dc9a9d917a7c32e2d53a3c6184fbf4d99bcf4e54bfb6f88f3c5d",
+          "artifacts\\dependencies\\oidn\\oidn-2.3.3.x64.windows\\bin\\ur_adapter_level_zero.dll": "4b8f44de3667e46c9fb99f0f3943ce619cc45f154f611449c9521a131ee2b819",
+          "artifacts\\dependencies\\oidn\\oidn-2.3.3.x64.windows\\bin\\ur_loader.dll": "61e84c488e71575523c75a3286f952593bf48d027ff5994d7e22238546df9d9f",
+          "artifacts\\dependencies\\oidn\\oidn-2.3.3.x64.windows\\bin\\ur_win_proxy_loader.dll": "40f0bbf2975ba539be35647b311b1904f9da6149fe8ea2987cc44cf6189c461f"
+        },
+        "path": "artifacts\\dependencies\\oidn\\oidn-2.3.3.x64.windows\\bin\\OpenImageDenoise.dll",
+        "sha256": "d98d56950bf6e2a6e1f9b03be3dd09cd2e658cf86b1058e4fab9148a6a377e2f",
+        "version": 20303
+      }
+    },
+    "directml": {
+      "adapter_index": 1,
+      "exports": {
+        "1k-spatial": {
+          "export": {
+            "checkpoint_sha256": "66a8d28a92769bbd65d049deea7627ec61017cf590545caf95a6567955786d3b",
+            "input_shape": [
+              1,
+              13,
+              128,
+              128
+            ],
+            "onnx_version": "1.17.0",
+            "opset": 17,
+            "precision": "float32",
+            "state_key": "spatial",
+            "torch_version": "2.10.0+cpu"
+          },
+          "path": "artifacts\\training\\followups\\E02\\e02-20261211-directml\\models\\1k-spatial.onnx",
+          "sha256": "76661396b44ffb1aba873772e1bca7eab1a9cf5f615efa37fdab2d8695cad8ac"
+        },
+        "1k-uniform": {
+          "export": {
+            "checkpoint_sha256": "66a8d28a92769bbd65d049deea7627ec61017cf590545caf95a6567955786d3b",
+            "input_shape": [
+              1,
+              13,
+              128,
+              128
+            ],
+            "onnx_version": "1.17.0",
+            "opset": 17,
+            "precision": "float32",
+            "state_key": "uniform",
+            "torch_version": "2.10.0+cpu"
+          },
+          "path": "artifacts\\training\\followups\\E02\\e02-20261211-directml\\models\\1k-uniform.onnx",
+          "sha256": "d309fb7b3403672ba537af3b0b1ef647b62e4be74b338bf7dc3e1c476c56ec02"
+        },
+        "frozen": {
+          "export": {
+            "checkpoint_sha256": "286f04f7e3a20254c067ba95efb5d3339f4fc8a09a365a93cd469184d4cdb279",
+            "input_shape": [
+              1,
+              13,
+              128,
+              128
+            ],
+            "onnx_version": "1.17.0",
+            "opset": 17,
+            "precision": "float32",
+            "state_key": null,
+            "torch_version": "2.10.0+cpu"
+          },
+          "path": "artifacts\\training\\followups\\E02\\e02-20261211-directml\\models\\frozen.onnx",
+          "sha256": "fc7124c07431e2001e1a752ce0c4a76c680040dae8798e8822152e7b28575453"
+        }
+      },
+      "onnx": "1.17.0",
+      "ort": "1.23.0",
+      "runtime_sha256": {
+        "DirectML.dll": "b07437b62e1589805eb2345899eabd598da07cbc592ae327186d995efa689ac5",
+        "onnxruntime.dll": "6091711eca0f42b6a2555e651f1fba8e3139c3ae67e9e008b7b48a128558bc69",
+        "onnxruntime_providers_shared.dll": "865f899e4c36d9d28fb6338f3537e32d36f6b14f7701e356ea719b57fbfe26d4",
+        "onnxruntime_pybind11_state.pyd": "3b49272e958300c604117e0e8cd7f7c3fe08a802fc00d595a6c9b0f721d3c5bb"
+      },
+      "source_sha256": "3d0c2c359906860df715b20e17e0bdd37d2006c74de2f35187048cf9261ac5d5"
+    },
+    "fallback": false,
+    "gpu": {
+      "adapter": 1,
+      "driver": "32.0.12019.1028",
+      "dxgi": [
+        "AMD Radeon(TM) Graphics",
+        "AMD Radeon RX 6800S",
+        "Microsoft Basic Render Driver"
+      ],
+      "name": "AMD Radeon RX 6800S"
+    },
+    "linked": {
+      "report/followups/E01/e01-20261211-cpu/run.json": "35664189f3ba565864cfb20e4198cb938843ccd070ab5b5cb68ba14cbf496b6a",
+      "report/followups/E02/e02-20261211-directml/selected-by-k.json": "ab4f2b8184d92bf6ae056a6015ca41cd0cf18f2596543d45edb88824475abc2d",
+      "report/followups/E03/e03-20261211-directml/lock.json": "e3243d5c1783eeac4f25ec5aef0207c389ec49ee3b852c5fb173635b62c825b8",
+      "report/followups/E04/e04-20261211-directml/lock.json": "dd3edc679f9058fbf71fad39f82a396ea5f6aa080d35e9638d2e59352fab9ad8",
+      "report/followups/E04/e04-20261211-directml/run.json": "63946e0489f2a6e14bc9e1661642dd9b34eedaaa8d7cf9d89378fd38576c15ba",
+      "report/followups/E04/e04-20261211-directml/selection.json": "3ad638528f90cbb61c0dd6c8c19b9e1194dbf1291fa4ae79f0476e4dbad7c106"
+    },
+    "provider": "DmlExecutionProvider",
+    "settings": {
+      "calibration_run_sha256": "e61c1242035b627865253e88f1368a1d8a07cb94df1e94bd9eef828487618a49",
+      "dataset_sha256": "7761ccfbef3550f17b7261a15a1475f41381b73062b282561fc9bcf4ac939ec1",
+      "ffdnet": {
+        "encoding_ranking": [
+          {
+            "mean_relative_rgb_rmse": 0.345051934759903,
+            "setting": "0.12/15"
+          },
+          {
+            "mean_relative_rgb_rmse": 0.35259358285922426,
+            "setting": "0.03/15"
+          },
+          {
+            "mean_relative_rgb_rmse": 0.3597432742104888,
+            "setting": "0.03/30"
+          },
+          {
+            "mean_relative_rgb_rmse": 0.37384561241930664,
+            "setting": "0.12/30"
+          },
+          {
+            "mean_relative_rgb_rmse": 0.6482936485569935,
+            "setting": "0.12/5"
+          },
+          {
+            "mean_relative_rgb_rmse": 0.6818204542322873,
+            "setting": "0.03/5"
+          }
+        ],
+        "fixed": {
+          "brightness_floor": 0.01,
+          "dim_quantile": 0.25,
+          "ffdnet_knees": [
+            0.03,
+            0.12
+          ],
+          "ffdnet_sigmas_255": [
+            5,
+            15,
+            30
+          ],
+          "ffdnet_white": 4.0,
+          "highlight_quantile": 0.99,
+          "iterations": 8,
+          "low_variance_quantile": 0.25,
+          "map_strengths": [
+            0.5,
+            0.9
+          ],
+          "outlier_absolute_threshold": 0.02,
+          "outlier_relative_threshold": 0.5,
+          "scalar_penalties": [
+            0.25,
+            1.0,
+            4.0
+          ],
+          "shuffle_seed": 12026
+        },
+        "knee": 0.12,
+        "map_ranking": [
+          {
+            "mean_relative_rgb_rmse": 0.31377655351636136,
+            "setting": "firefly@0.9"
+          },
+          {
+            "mean_relative_rgb_rmse": 0.31791107436497107,
+            "setting": "variance-firefly@0.9"
+          },
+          {
+            "mean_relative_rgb_rmse": 0.32402335592337245,
+            "setting": "firefly@0.5"
+          },
+          {
+            "mean_relative_rgb_rmse": 0.3255931026452792,
+            "setting": "variance-firefly@0.5"
+          },
+          {
+            "mean_relative_rgb_rmse": 0.3299149026351593,
+            "setting": "variance@0.5"
+          },
+          {
+            "mean_relative_rgb_rmse": 0.3305754988189077,
+            "setting": "variance@0.9"
+          },
+          {
+            "mean_relative_rgb_rmse": 0.33227181944518486,
+            "setting": "pooled-relative@0.9"
+          },
+          {
+            "mean_relative_rgb_rmse": 0.33568078922863837,
+            "setting": "pooled-relative@0.5"
+          }
+        ],
+        "maps": [
+          [
+            "firefly",
+            0.9
+          ],
+          [
+            "variance-firefly",
+            0.9
+          ]
+        ],
+        "rho": 1.0,
+        "run_sha256": "23d72badc593529bc6e0764b8d8572a42b00b3a5fb170fab67fb3a5b0514e07b",
+        "scalar_ranking": [
+          {
+            "mean_relative_rgb_rmse": 0.3450518816761729,
+            "setting": "1"
+          },
+          {
+            "mean_relative_rgb_rmse": 0.43191800947095405,
+            "setting": "4"
+          },
+          {
+            "mean_relative_rgb_rmse": 0.6303330926023436,
+            "setting": "0.25"
+          }
+        ],
+        "sigma_255": 15
+      },
+      "oidn_ranking": [
+        {
+          "mean_relative_rgb_rmse": 0.26505078575479857,
+          "setting": "0.25"
+        },
+        {
+          "mean_relative_rgb_rmse": 0.27929852494653773,
+          "setting": "1"
+        },
+        {
+          "mean_relative_rgb_rmse": 0.324691981060506,
+          "setting": "4"
+        }
+      ],
+      "oidn_rho": 0.25,
+      "oidn_version": 20303
+    },
+    "threads": 8
+  },
+  "bm3d_files": {
+    "artifacts/training/followups/E06/bm309/bm3d/__init__.py": "c92eba0979a6b779422938b8a1795b6769c0e67f1df8547de1b90dc9655266fb",
+    "artifacts/training/followups/E06/bm309/bm3d/bm3d_ctypes.py": "7d80de7ab60316c60d93d025a0e8b06051fcd77b51c3d0fa61de411f5e5ebf90",
+    "artifacts/training/followups/E06/bm309/bm3d/bm3d_thr.so": "22a8bb46873ddb7b5f84150cd695453395463ba3dedbbc474320e31c5d41778b",
+    "artifacts/training/followups/E06/bm309/bm3d/bm3d_thr_mac.so": "c8479adfc1b39cc832799bd4a20dec3df2df4f92c5ef7d203392a41976dbd758",
+    "artifacts/training/followups/E06/bm309/bm3d/bm3d_thr_win.so": "bf61ff01aa19475889c7f6df7c7690c244a78ef39239b0f7795ac2e89b5ac425",
+    "artifacts/training/followups/E06/bm309/bm3d/bm3d_wie.so": "2ba01c1eb2754778571c979b377ce6753aff456ccea4c9090194be80fc55e313",
+    "artifacts/training/followups/E06/bm309/bm3d/bm3d_wie_mac.so": "5ce078534f2a0740549628ca8e4bd1eb34b146b3a558968ede44b04b1d9d4fc1",
+    "artifacts/training/followups/E06/bm309/bm3d/bm3d_wie_win.so": "6f5d44c8cf2bef6539deba1c8e5989c3d4869482f83bf52de46e4722816b621b",
+    "artifacts/training/followups/E06/bm309/bm3d/param_matching_data.mat": "5f3974cbba676c80f268b1ccefa4a763fd808f353b38ca1f2a3ac6688ccd7593",
+    "artifacts/training/followups/E06/bm309/bm3d/profiles.py": "78b8bd29723390e2cdd6ebf5eb80905ed3a0496ce6782ce680b509306af63364",
+    "artifacts/training/followups/E06/bm309/pywt/__init__.py": "dac32a36f8a4cad826bf816263b4fb30b6fac9f654cd815b64b3305b119256c0",
+    "artifacts/training/followups/E06/bm309/pywt/_c99_config.py": "e6507cfe210eda19f41dbf7bdebe8e3b18f55ad03f91656676aaacb59488d931",
+    "artifacts/training/followups/E06/bm309/pywt/_cwt.py": "0e6f475c042d128bc2b7f80ade254eb2c921fbd3fc7f8b79116c1eb3f45cb2d7",
+    "artifacts/training/followups/E06/bm309/pywt/_doc_utils.py": "09c83a387df9c459a4610ddfdb8f6a559eafde361c21f82f9d59b5abd6d41d07",
+    "artifacts/training/followups/E06/bm309/pywt/_dwt.py": "97cf7a57acb48ac4514262b1d60434b7a4688d3cb9b91b84be231b8e4a61aa5d",
+    "artifacts/training/followups/E06/bm309/pywt/_extensions/_cwt.cp312-win_amd64.pyd": "5965b78b0c9387455b12bb98d9c3c3746474f0968c6c9c44759667cac65fb8ed",
+    "artifacts/training/followups/E06/bm309/pywt/_extensions/_dwt.cp312-win_amd64.pyd": "b0b1756dbfaf2cf64f32c9e06222376e6f1b366e6ed7829e519cff58db11790b",
+    "artifacts/training/followups/E06/bm309/pywt/_extensions/_pywt.cp312-win_amd64.pyd": "6394647f76c808eb34544ae2808281a5d6e12ba00b1adabb284d877cc4aff3c3",
+    "artifacts/training/followups/E06/bm309/pywt/_extensions/_swt.cp312-win_amd64.pyd": "4e90f81f77090e6a5692ef195ab7dc647058ecc3f86e607a0ca570343e88ba58",
+    "artifacts/training/followups/E06/bm309/pywt/_functions.py": "11b93e4493cec71c79c75028908e680e3511d04a057dc09daccf1abc91ba6a95",
+    "artifacts/training/followups/E06/bm309/pywt/_mra.py": "71eaf470cff641ced164b0ce7c0965dbd486127870e394a575d14149434bfab2",
+    "artifacts/training/followups/E06/bm309/pywt/_multidim.py": "c976622f0ccaa692649114d76e830e2dcefe9c5b7c3a1d81cb10d5fb4b873ab4",
+    "artifacts/training/followups/E06/bm309/pywt/_multilevel.py": "e5b99f7a108321dd39d770d7a1768318c0ee22a0ebb8b37a67619a527149c480",
+    "artifacts/training/followups/E06/bm309/pywt/_pytest.py": "a27d0f2c117170fe575260cda334fd16dd73ab0cd1a6ba8a5ba0988e7b0455a3",
+    "artifacts/training/followups/E06/bm309/pywt/_pytesttester.py": "a01c68f04d9f175c9a3a3246bc74e8cfb753ea2a944b9c4bf6837ba47f4f05db",
+    "artifacts/training/followups/E06/bm309/pywt/_swt.py": "17d3517158dd3eaa08b07804426c99c2424235319af1419f8c630ea65a79b5c5",
+    "artifacts/training/followups/E06/bm309/pywt/_thresholding.py": "f26452f3ff06fec41c5a65c4915ea1ab222b84b3b00577d44ea08da358f1299f",
+    "artifacts/training/followups/E06/bm309/pywt/_utils.py": "528f0193e355e55d2a24c8fdc5008195fcf5a5848b0eeb52b58fa5244283290e",
+    "artifacts/training/followups/E06/bm309/pywt/_wavelet_packets.py": "dc8cb6a7bb509803c844aee8f2d1dd037797a751d4952a10332527c8baeea18b",
+    "artifacts/training/followups/E06/bm309/pywt/conftest.py": "81584855e841a92adaecfb75de30896734ef4cf19b2270bcf9c39123062777b8",
+    "artifacts/training/followups/E06/bm309/pywt/data/__init__.py": "39b150b950c49c89f42b6b1203446bcc8df6be95807b5db4f329676faddcddb6",
+    "artifacts/training/followups/E06/bm309/pywt/data/_readers.py": "5bb2a405808585a48f86f3172b1e7e2834963858af30deff0909cd9f058fadcf",
+    "artifacts/training/followups/E06/bm309/pywt/data/_wavelab_signals.py": "3ab3cb94bb01767c4a64eb4496ea9d5020d061d1726a004369face5227b7112b",
+    "artifacts/training/followups/E06/bm309/pywt/data/create_dat.py": "895884dad492dd5609cc2b2ac57ed89b68cc621ff5a11a9a466c1b65bfe4d903",
+    "artifacts/training/followups/E06/bm309/pywt/tests/data/generate_matlab_data.py": "03319338857c90a60d901b9a8e1e98ffc70ae75d1a0cff0a53a19b5ed4605b61",
+    "artifacts/training/followups/E06/bm309/pywt/tests/data/generate_matlab_data_cwt.py": "bd3f4d5a2921b2a2d51a35253376384a401a33282787d668e8cbc4f58fc8d47b",
+    "artifacts/training/followups/E06/bm309/pywt/tests/test__pywt.py": "2b3b8db0850dedc7fe5cf0612856112b76be27d36ea76dbf2121ab22d3995cbd",
+    "artifacts/training/followups/E06/bm309/pywt/tests/test_concurrent.py": "0d24233245019e4c0a76dd0473810574a020e6e4683ec99b9181409d618d1915",
+    "artifacts/training/followups/E06/bm309/pywt/tests/test_cwt_wavelets.py": "d6e61aa5f3993ae4b26cc96442098904d989ac495733a794372e583406362425",
+    "artifacts/training/followups/E06/bm309/pywt/tests/test_data.py": "a5b025fd27a31c119892ed58e0f6117e7865bc8b961f2256503ed5ce6c10a1c6",
+    "artifacts/training/followups/E06/bm309/pywt/tests/test_deprecations.py": "3b92b4a4103eda586802da5963a554d6f2f6f7e9fec0a3e59228a3d8f5d42e2d",
+    "artifacts/training/followups/E06/bm309/pywt/tests/test_doc.py": "531130a6b9fdc1685b326cd86f3dfe20bfb7e79bed891b365095f6ab025989de",
+    "artifacts/training/followups/E06/bm309/pywt/tests/test_dwt_idwt.py": "84506a52e3082bdc3d88f2127a6678a38bb6816f49a34b0e4649ac659c22b885",
+    "artifacts/training/followups/E06/bm309/pywt/tests/test_functions.py": "cdc7940d94c1fbad50712196f8c0bcdbcf3bced00b7a92023e7f1d28747619ca",
+    "artifacts/training/followups/E06/bm309/pywt/tests/test_matlab_compatibility.py": "ad254b84b64d8c8b6ac4fe543cf002ed7968793541b6bc6d9402df0ea10132fa",
+    "artifacts/training/followups/E06/bm309/pywt/tests/test_matlab_compatibility_cwt.py": "a0d03d8e72062d54814dcd093a44ac2081c85b633bd4c28cb45898675516c60b",
+    "artifacts/training/followups/E06/bm309/pywt/tests/test_modes.py": "9fa1682680f1949ce03caef927927ff07e60d5f34a58d5f83e4f23ee4a49a25a",
+    "artifacts/training/followups/E06/bm309/pywt/tests/test_mra.py": "ffc62cb3cda9de35679c7ae11046db5632ca1e8c885138d09f52cd12e9057a0d",
+    "artifacts/training/followups/E06/bm309/pywt/tests/test_multidim.py": "430437a56c7c2ff253a63a7808dad40d51ea6499a9f4aa9e1ce0055d38d45e93",
+    "artifacts/training/followups/E06/bm309/pywt/tests/test_multilevel.py": "b83b0e6c825c5c13cfb20aad81a964402aa94ae9db734ec4b45eb1c0c00ad2cc",
+    "artifacts/training/followups/E06/bm309/pywt/tests/test_perfect_reconstruction.py": "ad890b4ef41f352a2631b671cfb8836cac6ac07ac664e77bad69e79c63b7e64f",
+    "artifacts/training/followups/E06/bm309/pywt/tests/test_swt.py": "a1b8bcff84909e83bfc5cdc6fcee1153ddab55461181cd79498ac8e6a6574962",
+    "artifacts/training/followups/E06/bm309/pywt/tests/test_thresholding.py": "2e76d54a558cef52c1f245c7f79d2cbe4df813cfbb1f9fe186fa7356233dc384",
+    "artifacts/training/followups/E06/bm309/pywt/tests/test_wavelet.py": "8b5a04d565054ed96cafa596e4f0746a9ad497e794b439746c0f2f6652f38b96",
+    "artifacts/training/followups/E06/bm309/pywt/tests/test_wp.py": "2e55ce8d9db304f3ac45518894cfa6b7d49309f24501fe85f32a397f854e8643",
+    "artifacts/training/followups/E06/bm309/pywt/tests/test_wp2d.py": "cf973f7dc7943a9e13a8dd6a88d5136b996912be6168f4c08a5611fe1f98ed9e",
+    "artifacts/training/followups/E06/bm309/pywt/tests/test_wpnd.py": "8595fc2e01c4025a4530d5520c858590e403533395e93f67bf302d60d91c8df7",
+    "artifacts/training/followups/E06/bm309/pywt/version.py": "da86b8710fcc5dbf7ac4059386605c651609a7df7d88ee68bbe7baa29d577c28"
+  },
+  "command": "python -u -m admmdenoising.e06_plan",
+  "config": {
+    "alpha": 0.9,
+    "alpha_c": 0.9,
+    "bootstrap": {
+      "draws": 10000,
+      "seed": 74005
+    },
+    "criterion": "Complete K8 matched pooled minus scalar on 120 audit inputs. At least two families below -1e-7 for direction, at least two upper 95% limits below zero for interval support. Separate neural count. Under two eligible families unassessed.",
+    "dataset": "v2",
+    "drunet_sha256": "479abe3c5327dfd10ff54a80ec7d4098ca80752a5c9492cdff31cee430bec4b4",
+    "e05_handoff": "report/followups/E05/HANDOFF.md",
+    "example_seed": 74006,
+    "example_sha256": "079229e13faff0a262a9d3eb9a7fa60868203f9b8545de6fb75aadf6fbca4296",
+    "extension": [
+      0.03125,
+      16
+    ],
+    "failure": "Stop on integrity mismatch. Exclude incomplete or invalid grid configurations. Preserve failures and paired subsets. No imputation or audit substitutions.",
+    "fixed_oidn": [
+      [
+        3,
+        0.5
+      ],
+      [
+        12,
+        0.5
+      ]
+    ],
+    "gpu": "AMD Radeon RX 6800S",
+    "grid_k": [
+      2,
+      4,
+      8
+    ],
+    "grid_weights": [
+      "scalar",
+      "firefly",
+      "pooled"
+    ],
+    "id": "e06-20261212-transfer",
+    "optix_session": "e06-optix-1212",
+    "pilot": [
+      "glossy-gallery",
+      "indirect-underpass"
+    ],
+    "pilot_repeat": 1,
+    "primary_k": 8,
+    "representatives": {
+      "BM3D": "bm3d",
+      "DRUNet": "drunet",
+      "FFDNet": "1k-spatial",
+      "OIDN": "oidn",
+      "OptiX": "optix"
+    },
+    "rho": [
+      0.0625,
+      0.125,
+      0.25,
+      0.5,
+      0.75,
+      1,
+      1.5,
+      2,
+      4,
+      8
+    ],
+    "roster": [
+      "oidn",
+      "oidn-rgb",
+      "1k-spatial",
+      "1k-uniform",
+      "frozen",
+      "drunet",
+      "bm3d",
+      "optix",
+      "sbmc"
+    ],
+    "shuffles": [
+      12026,
+      12027,
+      12028,
+      12029,
+      12030
+    ],
+    "sigma_255": {
+      "1k-spatial": [
+        15
+      ],
+      "1k-uniform": [
+        15
+      ],
+      "bm3d": [
+        5,
+        10,
+        15,
+        20,
+        30,
+        50
+      ],
+      "drunet": [
+        5,
+        10,
+        15,
+        20,
+        30,
+        50
+      ],
+      "frozen": [
+        5,
+        10,
+        15,
+        20,
+        30
+      ],
+      "oidn": [
+        null
+      ],
+      "oidn-rgb": [
+        null
+      ],
+      "optix": [
+        null
+      ]
+    },
+    "splits": {
+      "audit-v2": 120,
+      "dev-v2": 60
+    },
+    "threads": 8,
+    "tie": 1e-07
+  },
+  "cpu": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",
+  "dirty": {
+    "configs/followups/e06.json": "88b81e0f46443e7987fbb8b8b0502165d9729b692ed76f357587fc41ec5ff1cc",
+    "src/admmdenoising/e06_bm.py": "d45179b75207fad43d06c34f768eb9cd37d88a7882e362a83f3dc3ce67fb04c5",
+    "src/admmdenoising/e06_plan.py": "5cb247c9a6045eafd481af5a4dad56971387d0e1ee2ead67bd480a7a01816364"
+  },
+  "disk_free": 225044443136,
+  "expected": {
+    "audit": 120,
+    "dev": 60,
+    "direct_sigmas": {
+      "1k-spatial": [
+        15
+      ],
+      "1k-uniform": [
+        15
+      ],
+      "bm3d": [
+        5,
+        10,
+        15,
+        20,
+        30,
+        50
+      ],
+      "drunet": [
+        5,
+        10,
+        15,
+        20,
+        30,
+        50
+      ],
+      "frozen": [
+        5,
+        10,
+        15,
+        20,
+        30
+      ],
+      "oidn": [
+        null
+      ],
+      "oidn-rgb": [
+        null
+      ],
+      "optix": [
+        null
+      ]
+    },
+    "extra_per_oidn": 20,
+    "full_counts": "deduplicate in lock",
+    "grid_per_input": 90,
+    "matched_with_direct": 31,
+    "one_boundary_per_side": 9,
+    "pilot_per_adapter": 4,
+    "refs": [
+      "mean",
+      "A",
+      "B"
+    ]
+  },
+  "grid_policy": "D strength first, scalar center per K. Independent winners secondary. No flat or shuffle tuning.",
+  "input_policy": "E05 read_inputs. Samples and noisy AOVs only to D/W. Targets only in scorer. No audits before lock.",
+  "inventory": {
+    "bytes": 7945245380,
+    "cases": "74f7f5d8a967f8e0dee62cffeaa7ccfabb26e9aadf0afb9430723bc5c2418f4c",
+    "layouts": 90,
+    "ledger_and_sizes": 810,
+    "sealed": "train and test metadata and sizes only",
+    "seeds": 22960,
+    "sha256_recomputed": {
+      "audit-v2": 180,
+      "dev-v2": 90
+    }
+  },
+  "local_files": {
+    "drunet_color.pth": "479abe3c5327dfd10ff54a80ec7d4098ca80752a5c9492cdff31cee430bec4b4",
+    "example.png": "079229e13faff0a262a9d3eb9a7fa60868203f9b8545de6fb75aadf6fbca4296"
+  },
+  "memory": 16354062336,
+  "platform": "Windows-11-10.0.26300-SP0",
+  "precision": "FP32 adapters/solve, FP64 metrics and BM3D color transform with FP32 native returns",
+  "previous": {
+    "coverage": "f08c7cbacf32a1b1fd904ba97db30c8d3c0e1f2c14af529e138dbf6d0a61ba62",
+    "data/renders/v2/dataset.json": "e84c3b03cd6f7c6be81a6e91930a470eb48b320969165649ace4332449999edf",
+    "method-registry": "5333cc5622e2cef35057d9cbee8171a9bc4ce35a679d56cb84f17fd5a8a5845c",
+    "report/followups/E05/HANDOFF.md": "ee920ee1606496d865be026c31f9a3f8047a71aaa414e81b73757001c053a045",
+    "report/followups/E05/e05-20261211-v2/audit-inputs.json": "acd755a6d452c301f4ecb29b81f5f9c3940508ad5b94118b10b1a1eddeb4c29a",
+    "report/followups/E05/e05-20261211-v2/checksums.csv": "5ee3c00df740f2d209f3e73a83ae9d92d7ef5a30fc0308e7138a0bb8256b52c3",
+    "report/followups/E05/e05-20261211-v2/comparisons/checksums.json": "f31e4e6a15fad34217af2c3fcd08a49567e2154211a5bf8a85b1fcd83d8c3972",
+    "report/followups/E05/e05-20261211-v2/dataset-audit.json": "26e64e65aa53bca19b4d27e77c770e0903d7d26c5be828664d7c6052c81223d6",
+    "report/followups/E05/e05-20261211-v2/development-dataset.json": "869e154058938ca23cd36f4a389af76a904fbd16d559e42f6504353f52c6fb2c",
+    "report/followups/E05/e05-20261211-v2/grid-plan.json": "f8e78255023bf8a884e8648d1db574e799f98e94bd0f9f57bf144f096d09939a",
+    "report/followups/E05/e05-20261211-v2/lock.json": "2db132f3d67a73f4bdba0dd918602a5ae6bee55010cbd9a6552f566233dd99d4",
+    "report/followups/E05/e05-20261211-v2/pilot-decision.json": "900ec3d265f2853d4c8fac745a19b693d12f11d953465f7ac6dfafae6c3b3fa0",
+    "report/followups/E05/e05-20261211-v2/reserved-manifest.json": "be49318b88acf4cf44ade7e43075abc3e36bb416f92b978b60c9bcd4cbd09aba",
+    "report/followups/E05/e05-20261211-v2/run.json": "601fe38284686ad83fa0a62513e98eaaa6b194ba1ba18fc1ac9535e47f029cdd",
+    "report/followups/E05/e05-20261211-v2/selection.json": "ded10249360bb283c0dc97f5d588d653913a4e920bec226f335a60b7db9ea882",
+    "report/followups/E05/e05-20261211-v2/split-seeds.json": "0f1b18599baa808482521496142c4dd1422358852209a18a7119620ddd753cc5",
+    "report/followups/E05/e05-20261211-v2/transfer-environment.json": "f752f0b820babeb581551f6ae164aae386bd618cc50ae9d56de17123ec19576c",
+    "report/followups/E05/e05-20261211-v2/verification.json": "c6962d884e44c21e18ef9c90f60fa149c4dfac197913e957d88e92227e1c566f"
+  },
+  "processors": 16,
+  "python": "3.12.12 | packaged by Anaconda, Inc. | (main, Oct 21 2025, 20:05:38) [MSC v.1929 64 bit (AMD64)]",
+  "revision": "8b69ecd24a1e20084e9b625463a0d8d7c6f9ea81",
+  "run": "e06-20261212-transfer",
+  "scripts": "Subsequent stages have separate versioned plans and receipts.",
+  "seed_plan": "0f1b18599baa808482521496142c4dd1422358852209a18a7119620ddd753cc5",
+  "timing": "Setup separate. Shared prefixes debited through K. Maps, preprocessing, D and solver wall. No scoring, IO, render or end-to-end claims.",
+  "utc": "2026-12-12T06:21:24.649412+00:00",
+  "versions": {
+    "Pillow": "12.1.0",
+    "PyWavelets": "1.8.0",
+    "bm3d": "3.0.9",
+    "numpy": "1.26.4",
+    "onnx": "1.17.0",
+    "onnxruntime-directml": "1.23.0",
+    "psutil": "7.2.1",
+    "scipy": "1.17.0",
+    "torch": "2.10.0"
+  }
+}

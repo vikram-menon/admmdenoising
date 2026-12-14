@@ -1,3 +1,83 @@
-# admmdenoising
+# Spatial penalties for Monte Carlo denoising
 
-Course project for image denoising with ADMM.
+[Final report (v9, PDF)](report/reportv9.pdf) · [Code](src/admmdenoising) · [Experiments](experiments) · [Study summaries](results/) · [Tables](results/tables.md) · [Figures](results/paper_figures/) · [Two archives](#archives)
+
+Does the location of a large ADMM penalty matter when the denoiser stays fixed? Across 20 held-out scenes, the eight-step frozen FFDNet solver reduced relative RGB error by **3.87%** over scalar ADMM. It improved 18 scenes. The comparison with one call depended on the sample budget. Guided OptiX had the lowest mean error among the one-pass baselines.
+
+| Held-out comparison | Mean relative error ↓ |
+| --- | ---: |
+| Frozen FFDNet, one call | 0.55128 |
+| Frozen FFDNet, scalar ADMM | 0.55735 |
+| Frozen FFDNet, dominance-weighted ADMM | 0.53577 |
+| Mixed-training spatial FFDNet, scalar ADMM | 0.42931 |
+| Same trained model, pooled ADMM | 0.41062 |
+| Guided OptiX, one call | 0.25603 |
+
+Each observation's linear RGB RMSE is divided by its noisy input's RMSE. Repeats, sample counts and scenes receive equal weight. The trained comparison averages three fits at mean penalty 0.5. [See Tables 3 and 5 and the placement controls](results).
+
+To download just this submission, use the branch’s **Download ZIP** option on GitHub or clone with the following command.
+
+```sh
+git clone --single-branch --branch submission-vikram https://github.com/vikram-menon/admmdenoising.git
+```
+
+## Read the code
+
+1. [ADMM](src/admmdenoising/solver.py) implements the data update, denoising step, scaled dual update and residual diagnostics.
+2. [Sample statistics](src/admmdenoising/weights.py) estimate uncertainty from individual rays. [Map construction](src/admmdenoising/e05_maps.py) separates the solver penalty from the noise field supplied to [FFDNet](src/admmdenoising/ffdnet.py).
+3. [Experiment runner](experiments/reproduce.py) applies a common scoring protocol to the [configured comparisons](configs/submission.json). [Training](experiments/training.py) pairs draws across four training arms.
+4. [Paired analysis](experiments/paired.py) matches observations by scene and checks evidence before aggregation. [Tables](experiments/tables.py) and [figures](experiments/figures.py) turn those measurements into the report outputs.
+
+## Archives
+
+The [Markdown results](results/) and [paper figures](results/paper_figures/) can be read directly in the repository. Both downloads are needed to regenerate the report. The results ZIP alone is sufficient to inspect individual cases and study-level comparisons.
+
+| Download | Size | Extract into | Contents |
+| --- | ---: | --- | --- |
+| `admm-assets-v9.zip` (link pending) | 10.51 GB | `assets/` | 17 pilot and 90 main layouts, 856 render bundles, meshes, pretrained and fine-tuned weights, 128 prediction bundles |
+| `admm-results-v9.zip` (link pending) | 508.83 MB | `evidence/` | 503 measurement tables, per-study write-ups, 165 comparison images, six paper figures and supporting records |
+
+### SHA-256 checksums
+
+```text
+9d75fab961aaec95ff6c3196eb60d262561f0e3ee9444bf3e18103fc3e1bcf43  admm-assets-v9.zip
+ef7eddcd01bc9cc8fecd461f89006ec9c02fc091abe0d995211f7cd7e6cbb36c  admm-results-v9.zip
+```
+
+The results archive opens with a README. Its study index is at `evidence/results/detailed/README.md`. It preserves the precision of the raw tables. Pandas infers gzip or XZ compression when reading a filename ending in `.csv.gz` or `.csv.xz`. See [scene attribution](report/followups/E05/e05-20261211-v2/SCENES.md) and [rendering notes](data/RENDERING.md).
+
+## Run offline after installation
+
+Use Python 3.12 in a fresh virtual environment at the checkout root. Install once while online. The [experiment guide](experiments) lists additional software for native filters and rendering.
+
+```sh
+python -m venv .venv
+# Activate with .venv\Scripts\Activate.ps1 in PowerShell or source .venv/bin/activate on Linux.
+python -m pip install -r requirements.txt
+python -m pip install --no-deps -e .
+python -m experiments list
+```
+
+Extract each ZIP into its own empty folder at the repository root. Check that `assets/manifest.json` and `evidence/manifest.json` exist. Keep the results folder in that location. To store the dataset elsewhere, pass `--assets PATH` to each command. Use Python with assertions enabled.
+
+```sh
+python -m experiments verify
+python -m experiments report
+python -m experiments run E10 --model frozen --limit 1
+python -m unittest discover -s tests
+```
+
+Verification checks both manifests and each extracted file. The report command regenerates eight CSVs and six PDFs in `runs/report/` using archived pixels and recorded measurements, including timing trials. The E10 example performs fresh CPU inference and writes per-frame scores to `runs/E10/scores.csv`. For another run, choose a new directory with `--output`. Neither operation requires cloud access.
+
+## Reproduction scope
+
+[Experiments](experiments) maps E01–E14 to the scientific code, settings and evidence. The portable runner covers selected contrasts. The recorded tables retain their original rendering budgets, hardware timings and model selections. Recreating every historical job requires the original source locks, hardware and intermediate files. Use the commands above for review. The submission excludes historical job launchers and intermediate caches.
+
+[Results](results) is the starting point for grading. [Selected settings](report/followups) preserve the study definitions. Numerical evidence lives in the separate results archive.
+
+## Method references
+
+- [Mitsuba 3 documentation](https://mitsuba.readthedocs.io/en/stable/) and [render API](https://mitsuba.readthedocs.io/en/v3.7.0/src/api_reference.html)
+- [Chan et al., Plug-and-Play ADMM for Image Restoration](https://arxiv.org/abs/1605.01710)
+- [Le Pendu and Guillemot, Preconditioned PnP-ADMM with Locally Adjustable Denoiser](https://arxiv.org/abs/2110.00493)
+- [FFDNet](https://github.com/cszn/FFDNet) and [Intel Open Image Denoise](https://www.openimagedenoise.org/documentation.html)

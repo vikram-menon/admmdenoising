@@ -1,0 +1,56 @@
+{
+  "cold": {
+    "1k-spatial": 0.043563878999975714,
+    "bm3d": 0.5467999239999699,
+    "drunet": 0.8043711730001633,
+    "frozen": 0.024128946000018914,
+    "init_s": 1.9596272509998016,
+    "none": 1.419000000169035e-05,
+    "oidn": 0.012332380000316334,
+    "optix": 7.20459997864964e-05
+  },
+  "cpu": "model name\t: Intel(R) Xeon(R) CPU @ 2.00GHz",
+  "cpus": [
+    0,
+    1
+  ],
+  "cuda": "13.0",
+  "design": "ee46870a66cc301fd8e356b26ba193cef4d850e111c354415fff07d465f44c4a",
+  "env": {
+    "MKL_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1"
+  },
+  "gpu": "Tesla T4, GPU-6234e1a0-ec92-0b7e-2e47-4195a7e4d73f, 580.82.07, 15360 MiB",
+  "memory": {
+    "free_bytes": 251475288064,
+    "gpu": "281 MiB, 42, 585 MHz, P0, 27.93 W",
+    "rss_peak_kib": 1051452,
+    "torch_peak_bytes": 137384960,
+    "utc": "2026-12-12T11:56:06.205807+00:00"
+  },
+  "oidn": "9ac9dcd18318cae879efb01c14cff72c2c4275428a15e5ab6e94c8ff8a43c4dc",
+  "oidn_threads": 2,
+  "optix": "d5eacd24c18bda32f0b40d82c6fb2597c6b8fc72294b16a71c22ce164b9c26a2",
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "python": "3.13.18 (main, Oct 26 2026, 15:28:15) [GCC 13.3.0]",
+  "source": "a72fc151c343f2aa7eaf43525f8f3e77407f05d3785fae7c9c4ceb98efc8a0d4",
+  "tf32": false,
+  "torch_gpu": "Tesla T4",
+  "torch_models": [
+    "1k-spatial",
+    "drunet",
+    "frozen"
+  ],
+  "torch_threads": 1,
+  "variant": "cuda_ad_rgb",
+  "versions": {
+    "PyWavelets": "1.8.0",
+    "bm3d": "3.0.9",
+    "drjit": "1.2.0",
+    "mitsuba": "3.7.1",
+    "numpy": "2.4.6",
+    "scipy": "1.16.3",
+    "torch": "2.14.1+cu130"
+  }
+}

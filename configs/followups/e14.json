@@ -1,0 +1,38 @@
+{
+  "experiment": "E14",
+  "classification": "Post hoc diagnostic on exposed test-v2 and separately on archived audit-v2",
+  "sources": {
+    "e10_lock": "a66944d97a28f5c6b7d654e6db3e15598a348d67575a28385befec910261c0af",
+    "roadmap_4905153": "16d9a65e9897f379523c59123821fbf86a417e43cdb98dee723934092c36c5e3",
+    "e10_closeout": "f66c5a40545bf178d0d078af155a5a6a532b01edc3fcd2c27385990f731b0640",
+    "e08_closeout": "0446974ca557c40acec19113acc871b9ea0c64de00cc8d428aa9d334b8a5043d",
+    "inventory": "4bea76a9dc55d6d9235cece0dec5a5fbea5526f8ea834ee7f2dd4761fb2d03f1",
+    "checkpoint": "286f04f7e3a20254c067ba95efb5d3339f4fc8a09a365a93cd469184d4cdb279"
+  },
+  "volumes": {"test-v2": ["media-fog", "media-smoke"], "audit-v2": ["media-haze", "media-mist"]},
+  "reference_spp": {"default": 4096, "audit-v2/emitter-theater": 16384},
+  "arms": {
+    "O": ["frozen/single", "frozen-s10-single-k1", "single", 1, null, null],
+    "S": ["matched/frozen/k8/scalar", "frozen-s10-scalar-r0.75-a0-k8", "scalar", 8, 0.75, 0.0],
+    "F": ["matched/frozen/k8/firefly", "frozen-s10-firefly-r0.75-a0.9-k8", "firefly", 8, 0.75, 0.9]
+  },
+  "conditioning": "uniform",
+  "sigma_255": 10,
+  "training_seed": null,
+  "contrasts": ["F-O", "F-S", "S-O"],
+  "references": ["mean", "A", "B"],
+  "repeats": [1, 2, 3],
+  "spp": [8, 32],
+  "diagnostics": {
+    "frame": 8, "floor": 0.01, "missed_threshold": 0.02, "gradient_quantile": 0.9,
+    "score_edges": [0.25, 0.75], "rse_edges": [0.5, 1.0],
+    "crop": 64, "error_display_limit": 0.1,
+    "selection": "Largest mean-target F-O integrated absolute excess change then first repeat. Max and min window sums in row-major order."
+  },
+  "aggregation": "Equal repeats, spp and parents. Sum counts and excess. No combination of splits.",
+  "bootstrap": {"seed": 74014, "draws": 10000, "parents": 20, "percentiles": [2.5, 97.5], "epsilon": 1e-7},
+  "expected": {"splits": 2, "cases": 240, "archived": 720, "new": 0, "scores": 2160, "audit_matches": 360, "panels": 8},
+  "threads": 1,
+  "estimate_minutes": [25, 40],
+  "verification_reserve_minutes": 10
+}

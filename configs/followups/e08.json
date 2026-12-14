@@ -1,0 +1,22 @@
+{
+  "id": "e08-20261212-audit",
+  "protocol": "active same-day E08",
+  "split": "audit-v2",
+  "models": ["frozen", "1k-spatial", "oidn", "optix", "1k-uniform", "drunet", "bm3d", "oidn-rgb"],
+  "priority_models": ["frozen", "1k-spatial", "oidn", "optix"],
+  "solvers": ["single", "scalar", "firefly", "pooled"],
+  "centers": {"frozen": 0.75, "1k-spatial": 0.125, "oidn": 0.5, "optix": 0.75, "1k-uniform": 0.125, "drunet": 0.75, "bm3d": 1.0, "oidn-rgb": 0.75},
+  "references": ["mean", "A", "B"],
+  "spp": [8, 32],
+  "repeats": [1, 2, 3],
+  "resolution": 256,
+  "expected": {"parents": 20, "cases": 120, "methods": 33, "predictions": 3960, "scores": 11880, "correlations": 720},
+  "bootstrap": {"seed": 74005, "draws": 10000},
+  "tie": 1e-7,
+  "metrics": {"absolute": 0.02, "relative": 0.5, "dim": 0.25, "highlight": 0.99, "window": 11, "sigma": 1.5, "peak": 1, "exposure": 1},
+  "examples": {"ranked": [["frozen", "firefly"], ["1k-spatial", "pooled"]], "median_rank": 10, "parents": ["media-haze", "media-mist", "glossy-pinball"], "guided": ["oidn", "optix"], "crop": 64, "spp": 8, "repeat": 1},
+  "smoke_parent": "media-haze",
+  "e05_closeout": "ebf2706b95fd466b156bfbea0447a04de657e9d4a28105db9e59055596de05d8",
+  "e05_receipts": "cef10d0a7e4d47d99b824a49b85c2ad447781043a8d0bf428f8291b67ec7b82c",
+  "e06_closeout": "9e19b8ec87e8c8b3de2f7dd688d6e05d1e15f48581381695d02705fec3cd2a71"
+}

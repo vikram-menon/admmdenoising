@@ -1,0 +1,14 @@
+{
+  "protocol": "E02-v1",
+  "e01_config": "configs/followups/e01.json",
+  "e01_report": "report/followups/E01/e01-20261211-cpu",
+  "e01_manifest_sha256": "35664189f3ba565864cfb20e4198cb938843ccd070ab5b5cb68ba14cbf496b6a",
+  "steps": [1, 2, 3, 4, 6, 8, 12, 16],
+  "centers": [0.0625, 0.125, 0.25, 0.5, 0.75, 1, 1.5, 2, 4, 8],
+  "frozen_sigmas": [5, 10, 15, 20, 30],
+  "trained_sigma": 15,
+  "trained_sensitivity": [10, 20],
+  "strength_sensitivity": [0.25, 0.5, 0.75],
+  "near_minimum_fraction": 0.01,
+  "smoke_case": "glossy-dev/08spp-r1"
+}

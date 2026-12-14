@@ -1,0 +1,41 @@
+{
+  "run": "e10-20261212-locked",
+  "start_utc": "2026-12-12T19:01:20+00:00",
+  "compute_end_utc": "2026-12-12T21:41:20+00:00",
+  "end_utc": "2026-12-12T22:01:20+00:00",
+  "resolution": 256,
+  "spp": [8,32],
+  "repeats": [1,2,3],
+  "training_seeds": [62026,62027,62028],
+  "updates": 1000,
+  "splits": {"train-v2":40,"dev-v2":10,"audit-v2":20,"test-v2":20},
+  "dev_aliases": ["e02/frozen/short/firefly","e02/1k-uniform/short/firefly","e02/1k-spatial/short/firefly","e02/oidn/short/firefly"],
+  "groups": ["raw-only-uniform","raw-only-spatial","mixed-uniform","mixed-spatial"],
+  "paired_reps": "Average matched seed scores within case, repeats within spp, spp within parent, then parents equally. No image averaging.",
+  "references": ["mean","A","B"],
+  "tolerance": 1e-7,
+  "bootstrap": {"draws":10000,"seed":74010,"percentiles":[2.5,97.5]},
+  "test": "Two-sided exact paired sign flips of 20 parent differences. Primary decision by mean-reference 95% bootstrap interval for combined q. Six Holm slots, deferred e receives 1 only in adjustment.",
+  "timing": {
+    "jobs": ["raw@32","frozen/single@8","matched/frozen/k8/scalar@8","matched/frozen/k8/firefly@8","oidn/single@8","optix/single@8"],
+    "native_seed_start": 22000000, "order_seed": 74010, "repetitions": 3, "parents": 10,
+    "budget": "Same parent raw@32 median over reps then seeds, warm synchronized wall time. Require time <= anchor and mean linear RGB RMSE <= anchor for a joint hit.",
+    "session": "e10-locked-1212"
+  },
+  "hardware": "Workstation RX 6800S DirectML E06 FFDNet and DRUNet, CPU OIDN 8 threads, CPU BM3D, E09 CPU PyTorch 4 threads channels last. One Colab T4 for OptiX and all timed settings. No cross-host timing.",
+  "precision": "FP32 model and solver, FP64 scores, reference image mean, sample reductions and statistical summaries. TF32 disabled.",
+  "pins": {
+    "data/renders/v2/dataset.json":"e84c3b03cd6f7c6be81a6e91930a470eb48b320969165649ace4332449999edf",
+    "report/followups/E05/e05-20261211-v2/reserved-manifest.json":"be49318b88acf4cf44ade7e43075abc3e36bb416f92b978b60c9bcd4cbd09aba",
+    "report/followups/E05/e05-20261211-v2/split-seeds.json":"0f1b18599baa808482521496142c4dd1422358852209a18a7119620ddd753cc5",
+    "report/followups/E05/e05-20261211-v2/checksums.csv":"5ee3c00df740f2d209f3e73a83ae9d92d7ef5a30fc0308e7138a0bb8256b52c3",
+    "report/followups/E06/e06-20261212-transfer/run.json":"8c077ba48657dff9060bf96e0ec752a3be13b8bdfbd3cca3c51bddef9879f938",
+    "report/followups/E06/e06-20261212-transfer/lock.json":"d16cdbc2aa11792799d7758ee161c33e3a59691ce2b1482310c06f1e8892150b",
+    "report/followups/E06/e06-20261212-transfer/closeout.json":"9e19b8ec87e8c8b3de2f7dd688d6e05d1e15f48581381695d02705fec3cd2a71",
+    "report/followups/E07/e07-20261212-t4/execution-plan.json":"d0490f8c9345e13cf4399748b707ba7bbffea3c8e74da2f5a43f60aef9cd75c9",
+    "src/admmdenoising/e08_metrics.py":"0d331d4a5bac3ccb9fbf6198aedc053d40cea4ddd3bc7453d16f0b081b2d7c35",
+    "report/followups/E09/e09-20261212-paired/run.json":"05edea950ec5b8cfcdc76179e26d9f4dce227511dfd82d1c79cd3c704fac6ca6",
+    "report/followups/E09/e09-20261212-paired/model-registry.json":"43ad48ac6b33d1a5ecf5e7eed41e7c1cf0d3f4935a1b17c4fffd7f87c2ff3784",
+    "report/followups/E09/e09-20261212-paired/verification.json":"ea2f6742b39a2cf1d0447424b83b328edb172ae2d3bd962c6dd9cc76a588c545"
+  }
+}

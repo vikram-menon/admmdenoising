@@ -1,0 +1,139 @@
+{
+  "calibration_run_sha256": "e61c1242035b627865253e88f1368a1d8a07cb94df1e94bd9eef828487618a49",
+  "dataset_sha256": "7761ccfbef3550f17b7261a15a1475f41381b73062b282561fc9bcf4ac939ec1",
+  "ffdnet": {
+    "encoding_ranking": [
+      {
+        "mean_relative_rgb_rmse": 0.345051934759903,
+        "setting": "0.12/15"
+      },
+      {
+        "mean_relative_rgb_rmse": 0.35259358285922426,
+        "setting": "0.03/15"
+      },
+      {
+        "mean_relative_rgb_rmse": 0.3597432742104888,
+        "setting": "0.03/30"
+      },
+      {
+        "mean_relative_rgb_rmse": 0.37384561241930664,
+        "setting": "0.12/30"
+      },
+      {
+        "mean_relative_rgb_rmse": 0.6482936485569935,
+        "setting": "0.12/5"
+      },
+      {
+        "mean_relative_rgb_rmse": 0.6818204542322873,
+        "setting": "0.03/5"
+      }
+    ],
+    "fixed": {
+      "brightness_floor": 0.01,
+      "dim_quantile": 0.25,
+      "ffdnet_knees": [
+        0.03,
+        0.12
+      ],
+      "ffdnet_sigmas_255": [
+        5,
+        15,
+        30
+      ],
+      "ffdnet_white": 4.0,
+      "highlight_quantile": 0.99,
+      "iterations": 8,
+      "low_variance_quantile": 0.25,
+      "map_strengths": [
+        0.5,
+        0.9
+      ],
+      "outlier_absolute_threshold": 0.02,
+      "outlier_relative_threshold": 0.5,
+      "scalar_penalties": [
+        0.25,
+        1.0,
+        4.0
+      ],
+      "shuffle_seed": 12026
+    },
+    "knee": 0.12,
+    "map_ranking": [
+      {
+        "mean_relative_rgb_rmse": 0.31377655351636136,
+        "setting": "firefly@0.9"
+      },
+      {
+        "mean_relative_rgb_rmse": 0.31791107436497107,
+        "setting": "variance-firefly@0.9"
+      },
+      {
+        "mean_relative_rgb_rmse": 0.32402335592337245,
+        "setting": "firefly@0.5"
+      },
+      {
+        "mean_relative_rgb_rmse": 0.3255931026452792,
+        "setting": "variance-firefly@0.5"
+      },
+      {
+        "mean_relative_rgb_rmse": 0.3299149026351593,
+        "setting": "variance@0.5"
+      },
+      {
+        "mean_relative_rgb_rmse": 0.3305754988189077,
+        "setting": "variance@0.9"
+      },
+      {
+        "mean_relative_rgb_rmse": 0.33227181944518486,
+        "setting": "pooled-relative@0.9"
+      },
+      {
+        "mean_relative_rgb_rmse": 0.33568078922863837,
+        "setting": "pooled-relative@0.5"
+      }
+    ],
+    "maps": [
+      [
+        "firefly",
+        0.9
+      ],
+      [
+        "variance-firefly",
+        0.9
+      ]
+    ],
+    "rho": 1.0,
+    "run_sha256": "23d72badc593529bc6e0764b8d8572a42b00b3a5fb170fab67fb3a5b0514e07b",
+    "scalar_ranking": [
+      {
+        "mean_relative_rgb_rmse": 0.3450518816761729,
+        "setting": "1"
+      },
+      {
+        "mean_relative_rgb_rmse": 0.43191800947095405,
+        "setting": "4"
+      },
+      {
+        "mean_relative_rgb_rmse": 0.6303330926023436,
+        "setting": "0.25"
+      }
+    ],
+    "sigma_255": 15
+  },
+  "oidn_ranking": [
+    {
+      "mean_relative_rgb_rmse": 0.26505078575479857,
+      "setting": "0.25"
+    },
+    {
+      "mean_relative_rgb_rmse": 0.27929852494653773,
+      "setting": "1"
+    },
+    {
+      "mean_relative_rgb_rmse": 0.324691981060506,
+      "setting": "4"
+    }
+  ],
+  "oidn_rho": 0.25,
+  "oidn_version": 20303
+}

@@ -1,0 +1,26 @@
+{
+  "protocol": "E03-estimators-v1",
+  "settings": {
+    "frozen-3":["frozen",3,1,20],
+    "frozen-8":["frozen",8,1,20],
+    "frozen-8-alt":["frozen",8,0.75,20],
+    "uniform-3":["1k-uniform",3,0.5,15],
+    "uniform-8":["1k-uniform",8,0.75,15],
+    "spatial-2":["1k-spatial",2,0.5,15],
+    "spatial-8":["1k-spatial",8,0.75,15],
+    "oidn-3":["oidn",3,0.25,null],
+    "oidn-8":["oidn",8,0.5,null]
+  },
+  "strength": 0.9,
+  "floor": 0.01,
+  "epsilon": 1e-12,
+  "split_seed": 74003,
+  "shuffle_seeds": [12026,12027,12028,12029,12030],
+  "sparse_percent": [1,5,10,25],
+  "native": ["scalar","firefly","variance","pooled-relative","variance-firefly","dark-deficit","ess","disagreement","firefly-times-disagreement"],
+  "matched": ["dark-deficit","ess","disagreement","firefly-times-disagreement","split-advantage"],
+  "primary": "development A, scene-balanced q. Select p per sparse direction before ranking against native. Split separately vs K and K+2. No relative-variance control in ranking.",
+  "keys": ["case","setting","control"],
+  "expected": {"development":7128,"legacy":4752},
+  "score_references": ["A","B","mean-AB"]
+}

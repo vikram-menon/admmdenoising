@@ -1,0 +1,438 @@
+{
+  "seeds": [
+    62026,
+    62027,
+    62028
+  ],
+  "experiments": {
+    "E01": {
+      "title": "Matched inference",
+      "section": "5.1",
+      "splits": [
+        "development",
+        "held_out"
+      ],
+      "models": [
+        "1k-uniform",
+        "1k-spatial",
+        "2k-uniform",
+        "2k-spatial",
+        "frozen"
+      ],
+      "policies": [
+        "single",
+        "dominance"
+      ],
+      "steps": [
+        8
+      ],
+      "rho": [
+        1
+      ]
+    },
+    "E02": {
+      "title": "Iteration and convergence",
+      "section": "5.1",
+      "splits": [
+        "development",
+        "held_out"
+      ],
+      "models": [
+        "1k-spatial",
+        "1k-uniform"
+      ],
+      "policies": [
+        "single",
+        "scalar",
+        "dominance"
+      ],
+      "steps": [
+        2,
+        4,
+        8,
+        16
+      ],
+      "rho": [
+        0.5,
+        0.75,
+        1
+      ]
+    },
+    "E03": {
+      "title": "Sample statistics and placement",
+      "section": "5.1",
+      "splits": [
+        "development",
+        "held_out"
+      ],
+      "models": [
+        "1k-spatial"
+      ],
+      "policies": [
+        "single",
+        "scalar",
+        "dominance",
+        "shuffled",
+        "variance",
+        "pooled"
+      ],
+      "steps": [
+        2,
+        8
+      ],
+      "rho": [
+        0.5,
+        0.75
+      ]
+    },
+    "E04": {
+      "title": "Input preprocessing",
+      "section": "5.1",
+      "splits": [
+        "development",
+        "held_out"
+      ],
+      "models": [
+        "1k-spatial"
+      ],
+      "policies": [
+        "single",
+        "scalar",
+        "pooled",
+        "preprocess"
+      ],
+      "steps": [
+        2
+      ],
+      "rho": [
+        0.5
+      ]
+    },
+    "E05": {
+      "title": "Geometry aware pooling",
+      "section": "5.2",
+      "splits": [
+        "dev-v2",
+        "audit-v2"
+      ],
+      "models": [
+        "1k-spatial"
+      ],
+      "policies": [
+        "single",
+        "scalar",
+        "dominance",
+        "pooled",
+        "flat"
+      ],
+      "steps": [
+        8
+      ],
+      "rho": [
+        0.125,
+        0.75
+      ]
+    },
+    "E06": {
+      "title": "Denoiser transfer",
+      "section": "5.2",
+      "splits": [
+        "dev-v2",
+        "audit-v2"
+      ],
+      "models": [
+        "1k-spatial",
+        "drunet",
+        "bm3d",
+        "oidn",
+        "optix"
+      ],
+      "policies": [
+        "single",
+        "scalar",
+        "pooled"
+      ],
+      "steps": [
+        8
+      ],
+      "rho": {
+        "1k-spatial": [
+          0.125
+        ],
+        "drunet": [
+          0.75
+        ],
+        "bm3d": [
+          1
+        ],
+        "oidn": [
+          0.5
+        ],
+        "optix": [
+          0.75
+        ]
+      }
+    },
+    "E07": {
+      "title": "Rendering and inference time",
+      "section": "9",
+      "splits": [
+        "audit-v2"
+      ],
+      "models": [
+        "frozen",
+        "oidn",
+        "optix"
+      ],
+      "policies": [
+        "single",
+        "scalar",
+        "dominance"
+      ],
+      "steps": [
+        8
+      ],
+      "rho": [
+        0.75
+      ]
+    },
+    "E08": {
+      "title": "Regional error audit",
+      "section": "8",
+      "splits": [
+        "audit-v2"
+      ],
+      "models": [
+        "1k-spatial",
+        "frozen",
+        "drunet",
+        "bm3d",
+        "oidn",
+        "optix"
+      ],
+      "policies": [
+        "single",
+        "scalar",
+        "dominance",
+        "pooled"
+      ],
+      "steps": [
+        8
+      ],
+      "rho": {
+        "1k-spatial": [
+          0.125
+        ],
+        "frozen": [
+          0.75
+        ],
+        "drunet": [
+          0.75
+        ],
+        "bm3d": [
+          1
+        ],
+        "oidn": [
+          0.5
+        ],
+        "optix": [
+          0.75
+        ]
+      }
+    },
+    "E09": {
+      "title": "Matched fine tuning",
+      "section": "5.3",
+      "splits": [
+        "dev-v2"
+      ],
+      "models": [
+        "raw-only-uniform",
+        "raw-only-spatial",
+        "mixed-uniform",
+        "mixed-spatial"
+      ],
+      "policies": [
+        "single",
+        "scalar",
+        "dominance",
+        "pooled"
+      ],
+      "steps": [
+        8
+      ],
+      "rho": [
+        0.125,
+        0.5,
+        0.75,
+        1
+      ]
+    },
+    "E10": {
+      "title": "Held out evaluation",
+      "section": "6",
+      "splits": [
+        "test-v2"
+      ],
+      "models": [
+        "frozen",
+        "drunet",
+        "bm3d",
+        "oidn",
+        "optix"
+      ],
+      "policies": [
+        "single",
+        "scalar",
+        "dominance"
+      ],
+      "steps": [
+        8
+      ],
+      "rho": [
+        0.75
+      ]
+    },
+    "E11": {
+      "title": "Trained penalty comparison",
+      "section": "7.1",
+      "splits": [
+        "test-v2"
+      ],
+      "models": [
+        "mixed-spatial"
+      ],
+      "policies": [
+        "single",
+        "scalar",
+        "dominance",
+        "pooled"
+      ],
+      "steps": [
+        8
+      ],
+      "rho": [
+        0.5,
+        1
+      ]
+    },
+    "E12": {
+      "title": "Placement and RGB controls",
+      "section": "7.2\u20137.3",
+      "splits": [
+        "dev-v2",
+        "test-v2"
+      ],
+      "models": [
+        "mixed-spatial",
+        "mixed-uniform"
+      ],
+      "policies": [
+        "single",
+        "pooled",
+        "shifted",
+        "permuted",
+        "flat",
+        "residual"
+      ],
+      "steps": [
+        8
+      ],
+      "rho": [
+        0.5
+      ],
+      "overrides": {
+        "test-v2": {
+          "mixed-spatial": {
+            "policies": [
+              "single",
+              "pooled",
+              "permuted",
+              "shifted",
+              "residual"
+            ]
+          },
+          "mixed-uniform": {
+            "policies": [
+              "single",
+              "pooled",
+              "flat",
+              "residual"
+            ]
+          }
+        }
+      }
+    },
+    "E13": {
+      "title": "Independent penalty tuning",
+      "section": "7.4",
+      "splits": [
+        "dev-v2",
+        "test-v2"
+      ],
+      "models": [
+        "mixed-spatial"
+      ],
+      "policies": [
+        "single",
+        "scalar",
+        "dominance",
+        "pooled"
+      ],
+      "steps": [
+        8
+      ],
+      "rho": [
+        0.03125,
+        0.0625,
+        0.125,
+        0.2,
+        0.25,
+        0.3,
+        0.35,
+        0.4,
+        0.45,
+        0.5,
+        0.55,
+        0.6,
+        0.75
+      ],
+      "overrides": {
+        "test-v2": {
+          "all": {
+            "rho": [
+              0.35
+            ],
+            "policies": [
+              "single",
+              "scalar",
+              "pooled"
+            ]
+          }
+        }
+      }
+    },
+    "E14": {
+      "title": "Fog and smoke diagnostics",
+      "section": "8.1",
+      "splits": [
+        "audit-v2",
+        "test-v2"
+      ],
+      "models": [
+        "frozen"
+      ],
+      "policies": [
+        "single",
+        "scalar",
+        "dominance"
+      ],
+      "steps": [
+        8
+      ],
+      "rho": [
+        0.75
+      ]
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "iterations": 8,
+  "ffdnet_white": 4.0,
+  "ffdnet_knees": [0.03, 0.12],
+  "ffdnet_sigmas_255": [5, 15, 30],
+  "scalar_penalties": [0.25, 1.0, 4.0],
+  "map_strengths": [0.5, 0.9],
+  "brightness_floor": 0.01,
+  "shuffle_seed": 12026,
+  "dim_quantile": 0.25,
+  "highlight_quantile": 0.99,
+  "low_variance_quantile": 0.25,
+  "outlier_relative_threshold": 0.5,
+  "outlier_absolute_threshold": 0.02
+}

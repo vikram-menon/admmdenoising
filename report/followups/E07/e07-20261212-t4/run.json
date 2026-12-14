@@ -1,0 +1,540 @@
+{
+  "assets": {
+    "1k-spatial": "66a8d28a92769bbd65d049deea7627ec61017cf590545caf95a6567955786d3b",
+    "drunet": "479abe3c5327dfd10ff54a80ec7d4098ca80752a5c9492cdff31cee430bec4b4",
+    "frozen": "286f04f7e3a20254c067ba95efb5d3339f4fc8a09a365a93cd469184d4cdb279"
+  },
+  "base": "30e42b2bd7ce2c4f7f11db0ebf4a83ad0caaf252",
+  "branch": "vikram",
+  "command": "python -m admmdenoising.e07_plan",
+  "config": {
+    "budgets": [
+      "raw@32",
+      "raw@128",
+      "oidn/single@8",
+      "oidn/single@32"
+    ],
+    "closeout_minutes": 20,
+    "draws": 10000,
+    "end_utc": "2026-12-12T16:45:00+00:00",
+    "id": "e07-20261212-t4",
+    "native_batch_max": 64,
+    "native_seed_base": 20000000,
+    "parents": [
+      "complex-abeautifulgame",
+      "diffuse-maze-end",
+      "emitter-jewels",
+      "glass-aquarium",
+      "glossy-pinball",
+      "indirect-mezzanine",
+      "media-haze",
+      "outdoor-park",
+      "texture-mosaic",
+      "thin-rail"
+    ],
+    "pilot": [
+      "glossy-held",
+      "rooms-held"
+    ],
+    "pilot_seed_base": 21000000,
+    "policy": "No tuning or extensions. Use fixed absolute scores for time budgets. Median repeats then median seeds for each parent, mean across parents. Paired percentile parent bootstrap. No cross-host comparisons, no imputation.",
+    "precision": "FP32 solver and inference, FP64 means, variance and scoring. GPU TF32 disabled.",
+    "repeats": [
+      1,
+      2,
+      3
+    ],
+    "resolution": 256,
+    "sampling": "Independent native batches for raw, guided and uniform single calls. E05 individual draws for K8 pairs and spatial single. Also score the actual K8 first call on identical inputs. No timed prefixes reused.",
+    "seed": 74007,
+    "session": "e07-sameday-1212",
+    "split": "audit-v2",
+    "stages": {
+      "bm3d": [
+        "bm3d/single",
+        "matched/bm3d/k8/scalar",
+        "matched/bm3d/k8/firefly"
+      ],
+      "core": [
+        "raw:8",
+        "raw:32",
+        "raw:64",
+        "optix/single",
+        "oidn/single",
+        "frozen/single",
+        "matched/frozen/k8/scalar",
+        "matched/frozen/k8/firefly"
+      ],
+      "drunet": [
+        "drunet/single",
+        "matched/drunet/k8/scalar",
+        "matched/drunet/k8/firefly"
+      ],
+      "high": [
+        "raw:128",
+        "raw:256"
+      ],
+      "optix": [
+        "matched/optix/k2/scalar"
+      ],
+      "spatial": [
+        "1k-spatial/single",
+        "matched/1k-spatial/k8/scalar",
+        "matched/1k-spatial/k8/pooled"
+      ]
+    },
+    "start_utc": "2026-12-12T11:45:00+00:00",
+    "tie": 1e-07,
+    "timed": 3,
+    "timing": "Monotonic synchronized wall time from ready scene to contiguous CPU FP32 RGB. Include guides, transfers, stats, maps, setup per image, solver and all calls. Exclude scene/model/device load, scoring, diagnostic reductions and file I/O.",
+    "tolerances": {
+      "direct_rms": {
+        "1k-spatial": 1e-05,
+        "bm3d": 0.0002,
+        "drunet": 1e-05,
+        "frozen": 1e-05,
+        "oidn": 0.0001,
+        "optix": 1e-06
+      },
+      "first_rms": 1e-06,
+      "guide_rms": 2e-05,
+      "historical_rgb_rms": 2e-05,
+      "pilot_map_abs": 2e-06,
+      "repeat_rms": 1e-06,
+      "weight_mean_abs": 1e-06
+    },
+    "warmups": 3
+  },
+  "dirty": [
+    "M  report/EXPERIMENT_ROADMAP.md",
+    "?? configs/followups/e07.json",
+    "?? configs/followups/e08.json",
+    "?? report/followups/E07/e07-20261212-t4/design.json",
+    "?? src/admmdenoising/e07_plan.py",
+    "?? src/admmdenoising/e08_metrics.py"
+  ],
+  "expected": {
+    "blocks": 60,
+    "outputs": 1050,
+    "parents": 10,
+    "points": 35,
+    "quality": 3150,
+    "timed": 3150
+  },
+  "hashes": {
+    "configs/followups/e07.json": "385d00824b755efba3bf0ef4a177485dae861619a20f7d567badb21863cec848",
+    "configs/followups/e08.json": "a2dd2aa24035784f2c1643a653ac81219d1d8dd7abbf52fe5d8c814bf34b2960",
+    "data/renders/v2/dataset.json": "e84c3b03cd6f7c6be81a6e91930a470eb48b320969165649ace4332449999edf",
+    "report/EXPERIMENT_ROADMAP.md": "a29c2efba5cc61f2b67093114b94c7fec497fb241b2cd009d8a77fe757ecbd8a",
+    "report/followups/E05/e05-20261211-v2/checksums.csv": "5ee3c00df740f2d209f3e73a83ae9d92d7ef5a30fc0308e7138a0bb8256b52c3",
+    "report/followups/E05/e05-20261211-v2/split-seeds.json": "0f1b18599baa808482521496142c4dd1422358852209a18a7119620ddd753cc5",
+    "report/followups/E06/HANDOFF.md": "f7639361b8555551fe69693091c64fba0fba82486ac214c29b1dccabce089c61",
+    "report/followups/E06/e06-20261212-transfer/lock.json": "d16cdbc2aa11792799d7758ee161c33e3a59691ce2b1482310c06f1e8892150b",
+    "report/followups/E06/e06-20261212-transfer/method-registry.json": "84127e57350d28423275f435e3bce9f958f679275261b06bf9ff5472e6582f6c",
+    "report/followups/E06/e06-20261212-transfer/run.json": "8c077ba48657dff9060bf96e0ec752a3be13b8bdfbd3cca3c51bddef9879f938",
+    "report/followups/E07/e07-20261212-t4/design.json": "ee46870a66cc301fd8e356b26ba193cef4d850e111c354415fff07d465f44c4a",
+    "src/admmdenoising/e07_plan.py": "cb4d96a75ed87cc4392497520f056acd5c022d7393f82fb2695fd0500235460d",
+    "src/admmdenoising/e08_metrics.py": "0d331d4a5bac3ccb9fbf6198aedc053d40cea4ddd3bc7453d16f0b081b2d7c35"
+  },
+  "id": "e07-20261212-t4",
+  "inputs": {
+    "complex-abeautifulgame": {
+      "bytes": 91954741,
+      "camera": [
+        [
+          2.6,
+          3.8,
+          -4.45
+        ],
+        [
+          0,
+          0.28,
+          0.18
+        ],
+        40
+      ],
+      "family": "complex",
+      "files": {
+        "input-08spp-r1.npz": "6e5121fb0c89bac90ef798edb34dd72b322cb35525a93e95d837a344b04684e4",
+        "input-08spp-r2.npz": "cfa5b52d5067ba914c7e29d4d64278f4012e086d121dd6d084635bd962733d75",
+        "input-08spp-r3.npz": "8b6108d87b66c29dda7747cdda3213601203ee6e5f98ffd536064a38dea981eb",
+        "input-32spp-r1.npz": "51399d33a52acc747fdb0f5bee26d833ae54df79a2ef62e3d5d282cf5803dd2b",
+        "input-32spp-r2.npz": "05cf37f45d073d2602ea0772481bfd501f53e545380780d23a670097d41d2252",
+        "input-32spp-r3.npz": "d81a60b1770d10655c0a2fb8d134e93a58033727040162b2457065f429fe5172",
+        "reference-1.npz": "fa6eb9e0ce7553606d19cb78b126ba967e95bf924b19bb8185cc6c6abc041c28",
+        "reference-2.npz": "3189d4f4f74a7ac4786f4335defc8ed301a1f0221a9476179f0515694ff8152e"
+      },
+      "id": "complex-abeautifulgame",
+      "integrator": "path",
+      "manifest": "audit-v2/complex-abeautifulgame/manifest.json",
+      "manifest_sha256": "bb9ddc73b2f3952473cb2fd3a83de17c1e6dc49af622097e80463c10b81a1ccf",
+      "min_valid_fraction": 1.0,
+      "parent": "complex-abeautifulgame",
+      "recipe_sha256": "1c44dac53821496dc36dcc556870e878ea0a6ee98af6c2d3e25704719680645a",
+      "reference_spp": 4096,
+      "runtime_id": "gpu-l4-s-ass1a1-13z8i4yzz696r",
+      "split": "audit-v2",
+      "unresolved": false
+    },
+    "diffuse-maze-end": {
+      "bytes": 79243903,
+      "camera": [
+        [
+          -1.3,
+          3.6,
+          -4.9
+        ],
+        [
+          0,
+          0.95,
+          0.18
+        ],
+        43
+      ],
+      "family": "diffuse",
+      "files": {
+        "input-08spp-r1.npz": "30a37c1ffcb7843e8d1daeda862904849030c82337cb91bbe6a32020bc7db577",
+        "input-08spp-r2.npz": "f5b7c547b290a72c502d8aac96d12a0fc56335b3c6fdd6132d3e176190682747",
+        "input-08spp-r3.npz": "8f4482260e7a13a4b61eeb47cadf61a95f8a7647ae7ead192884557d626218c1",
+        "input-32spp-r1.npz": "f58e9f4082266b82764732dd9ceba0046bb6360679037669a8b5dc5f9a033cba",
+        "input-32spp-r2.npz": "9718feee89d9765f620247857c8b736bf46bbcd65696ad61b8f89cc1c1296525",
+        "input-32spp-r3.npz": "5147a9b666ba056974023fb35712c3e4d3e5a4b13071cc7a5d64a2dc2d811b97",
+        "reference-1.npz": "363f467541d5d6f1c881d47394a79294586c13bb2a51941065069411ec15630b",
+        "reference-2.npz": "682b69ba49346a6b267c8a258297d6de497d4a3d9ffd496e02d6b6c2d24b9e45"
+      },
+      "id": "diffuse-maze-end",
+      "integrator": "path",
+      "manifest": "audit-v2/diffuse-maze-end/manifest.json",
+      "manifest_sha256": "4662bd7e5d14abd91ed58f95e0d35b2806b0557bd0d97c07f06cfc9dbaa20d17",
+      "min_valid_fraction": 1.0,
+      "parent": "diffuse-maze-end",
+      "recipe_sha256": "3552b1130e88709ea910306ca7550aecc344ed3a4731d2a8cd4fa7926ebc072a",
+      "reference_spp": 4096,
+      "runtime_id": "gpu-l4-s-ass1a1-13z8i4yzz696r",
+      "split": "audit-v2",
+      "unresolved": false
+    },
+    "emitter-jewels": {
+      "bytes": 90601479,
+      "camera": [
+        [
+          1.3,
+          2.8,
+          -4.9
+        ],
+        [
+          0,
+          0.95,
+          0.18
+        ],
+        43
+      ],
+      "family": "emitter",
+      "files": {
+        "input-08spp-r1.npz": "0b453fa8ef4693b0d960546b3cc99eaa07d64fc787a0b1800bd4f5723fd1e6e4",
+        "input-08spp-r2.npz": "40287550074ffc8ff447ac440c44044c3bdd2de1035447999eb596ee08b41e5c",
+        "input-08spp-r3.npz": "1b6fc7b8f517a5276d311f25615f3695d4557e0c4cda099dbd63b2de67443a82",
+        "input-32spp-r1.npz": "dd8c2101f6f4984e812505759e927eec3d65e6343c21eee976b404bb2c838838",
+        "input-32spp-r2.npz": "d23efb9a27329c997ba7b4619e6d5cbdbd7b4e079f47c73ea0683e38ba961560",
+        "input-32spp-r3.npz": "b22229cb2d5d79074a542bf44c47566811cc9a14932cc1a39cf0fcdfe94ad5f0",
+        "reference-1.npz": "9f3a4b90713ceafe8070b5ca850906f599a221c1406e776d7b84171300a411dd",
+        "reference-2.npz": "857671161583ad510095f3ae48ca5051b4af80dbbaa88e92c82dd6083aa11b1f"
+      },
+      "id": "emitter-jewels",
+      "integrator": "path",
+      "manifest": "audit-v2/emitter-jewels/manifest.json",
+      "manifest_sha256": "2698b504c6e83e4d2f81b38f7dc8f76b73ac70ffee8c4b406d92a92d423fe85e",
+      "min_valid_fraction": 1.0,
+      "parent": "emitter-jewels",
+      "recipe_sha256": "de67000dccff4a5567d8b98825e02a8ad84f7cfc5cc1b1e8dc7b9f5047c204af",
+      "reference_spp": 4096,
+      "runtime_id": "gpu-l4-s-ass1a1-13z8i4yzz696r",
+      "split": "audit-v2",
+      "unresolved": false
+    },
+    "glass-aquarium": {
+      "bytes": 85439865,
+      "camera": [
+        [
+          2.4,
+          2.75,
+          -4.9
+        ],
+        [
+          0,
+          0.55,
+          0.18
+        ],
+        43
+      ],
+      "family": "glass",
+      "files": {
+        "input-08spp-r1.npz": "b41d33d0bae6d4fced23184928d1df929036624ad1ba3668594affd1c7593f57",
+        "input-08spp-r2.npz": "e3a62bd15cdee4ae67bbd736c74b12a55de58756923618d53022ddd966f9e391",
+        "input-08spp-r3.npz": "f8f8f390476402c7c0b702da4cf810e29606504574161c038fd4726fb3c815cd",
+        "input-32spp-r1.npz": "e6cae1962f189f71b83e2ca4212343e0ceff59717fd9e4124451a94e87ca576a",
+        "input-32spp-r2.npz": "edaea914d042a88cad4edff3a86968c59d7a913af43a64bf0315be8447101fbf",
+        "input-32spp-r3.npz": "bf81b85de089079cfe510fc3d8fc69c4a93710abba5efea3347654c6ed5253ea",
+        "reference-1.npz": "3fefa3c779a6a1fa2e003d599c2f5076cf09c889776e636b2cc8463bbbed030a",
+        "reference-2.npz": "5a225395e61930e930b09f62271f27511f21aa66c7f00ee4b329a5899a4407ab"
+      },
+      "id": "glass-aquarium",
+      "integrator": "path",
+      "manifest": "audit-v2/glass-aquarium/manifest.json",
+      "manifest_sha256": "3c369469dd76a6f3a044e38d39fb71934a8ae87a84e142e4e7a427e5ca1af723",
+      "min_valid_fraction": 1.0,
+      "parent": "glass-aquarium",
+      "recipe_sha256": "565a68703c00bc0643789197501321cf7b302a6f9f37814797fb11f59cbd2225",
+      "reference_spp": 4096,
+      "runtime_id": "gpu-l4-s-ass1a1-13z8i4yzz696r",
+      "split": "audit-v2",
+      "unresolved": false
+    },
+    "glossy-pinball": {
+      "bytes": 89979503,
+      "camera": [
+        [
+          -0.9,
+          2.6,
+          -4.9
+        ],
+        [
+          0,
+          0.95,
+          0.18
+        ],
+        43
+      ],
+      "family": "glossy",
+      "files": {
+        "input-08spp-r1.npz": "8d2c9fafb85cbf5bea3dcd7c46779f7f2e9ba1161cf5f1d046512024359b646a",
+        "input-08spp-r2.npz": "06ddf8e2d02228ff086c7cefe70c9027043a2f41a971ec43e6abdc5b66cc58e2",
+        "input-08spp-r3.npz": "d160fdb417c13b0f685247d9dbbbe8a2e527f138163e27d9d0750778c4901670",
+        "input-32spp-r1.npz": "c89e460bdc20f41d57fba22098d9a8dfa5c8a5d5fd91ffe79e8560df9accdf38",
+        "input-32spp-r2.npz": "1c7a78573bcaa489d9f8f2ba886d613116572b5b2527f9da431e93758381084c",
+        "input-32spp-r3.npz": "e4ba0bf3f21c75cf199831afc82d63d80290241778fcc57d2a741183ff0f5eca",
+        "reference-1.npz": "4f5deaa7a2a49cb8750650c31f4bc9411f95badbe55bf1c254075d7cbd4503d4",
+        "reference-2.npz": "61672d36934ad920017e8c682896c5cc463e5e0b6ac8991faf862bc59204469b"
+      },
+      "id": "glossy-pinball",
+      "integrator": "path",
+      "manifest": "audit-v2/glossy-pinball/manifest.json",
+      "manifest_sha256": "77940a48cd4536cbc8f8049cd43aa93ee7296ff61c9b025ea0645504ac2c6b3f",
+      "min_valid_fraction": 1.0,
+      "parent": "glossy-pinball",
+      "recipe_sha256": "ea9a55d2ef30417de191df80d42f6ccda9a722a47572bc80abe8d597930e25cf",
+      "reference_spp": 4096,
+      "runtime_id": "gpu-l4-s-ass1a1-13z8i4yzz696r",
+      "split": "audit-v2",
+      "unresolved": false
+    },
+    "indirect-mezzanine": {
+      "bytes": 90550230,
+      "camera": [
+        [
+          -1.6,
+          2.6,
+          -4.9
+        ],
+        [
+          0,
+          0.95,
+          0.18
+        ],
+        43
+      ],
+      "family": "indirect",
+      "files": {
+        "input-08spp-r1.npz": "7a80501582ad520236541641d0392474bdffc81bd8b3f25d2d0bfcdae86ebb07",
+        "input-08spp-r2.npz": "5981c4288b351439eb7308e912320c53c8d0e7a7decad685ced74ac8597fe067",
+        "input-08spp-r3.npz": "6e80ffdcc5442ce359f6b4b1275e57ff4b89e2592f3d538ea9eecc0dc6ba961d",
+        "input-32spp-r1.npz": "5b7baa568ca6f2ac067693af578b4799557fa12a7c9f1a3d5f5de57a99450c6c",
+        "input-32spp-r2.npz": "9687a905548af46d8e06ec51835eed4703852a6d1a6f25507757d9af0c198223",
+        "input-32spp-r3.npz": "3d8ce6b55eba14c0ccdb101a9505f3b5ce726c82606dd215ec9c48e2df946943",
+        "reference-1.npz": "84128899aecfb9c51d612dd828a07bfbafbc272de22f4a49407ecf88464d03eb",
+        "reference-2.npz": "b7d889b569f5f45f4bf48a39db398c565ae500b0900f9eef4b5e172ad7cff06d"
+      },
+      "id": "indirect-mezzanine",
+      "integrator": "path",
+      "manifest": "audit-v2/indirect-mezzanine/manifest.json",
+      "manifest_sha256": "0848c4a442f0f4c8f227e37dc397792105d451ad619e231c82bddfd59014d553",
+      "min_valid_fraction": 1.0,
+      "parent": "indirect-mezzanine",
+      "recipe_sha256": "b4966b1f890485cc310abefdf4107825cc003f9a71b5772296fcaa10f004cddd",
+      "reference_spp": 4096,
+      "runtime_id": "gpu-l4-s-ass1a1-13z8i4yzz696r",
+      "split": "audit-v2",
+      "unresolved": false
+    },
+    "media-haze": {
+      "bytes": 65190758,
+      "camera": [
+        [
+          -0.55,
+          2.55,
+          -4.9
+        ],
+        [
+          0,
+          0.95,
+          0.18
+        ],
+        43
+      ],
+      "family": "media",
+      "files": {
+        "input-08spp-r1.npz": "77adbc483bea3c8c00a82541e01ca28e3beaf960502c070acf711232c8698704",
+        "input-08spp-r2.npz": "f67f4068eb34059255e12dc39857fa291eae27b3ffcb6eaa6ee15e94fa2909f2",
+        "input-08spp-r3.npz": "763686ea0cbfc145935303191bb2659bb4435d51b0ab46cca5e87b9516f63c14",
+        "input-32spp-r1.npz": "921a29bb20c390ead5d4d4ffab516fe3022c01f5f5a0adc3ce313a563c1ce62d",
+        "input-32spp-r2.npz": "9ff703e5a01d51ee912f68c9ee56d20fb93e3c248a9b3b75b7c2bcb23a394952",
+        "input-32spp-r3.npz": "03cfda01d2dbde038c8aad6b20084bf9cac7c3b71cfeded2b546e654b7a9d08a",
+        "reference-1.npz": "1dbef92dc281049ddf00310a61c2d73e4d0f2948cf2ab1d2cc805fe29ee501ee",
+        "reference-2.npz": "089bfae581c5847e1262697fa7a89ef71d2f46fb4d41bf201b66f9d0039275bd"
+      },
+      "id": "media-haze",
+      "integrator": "volpath",
+      "manifest": "audit-v2/media-haze/manifest.json",
+      "manifest_sha256": "73c091764da40e660fd6565eb0b79fff15239989ca7a2984c9927730af6a7c45",
+      "min_valid_fraction": 1.0,
+      "parent": "media-haze",
+      "recipe_sha256": "df73150bc95807f4ce6ac31553a8bf6fee0f0b87c3250007184a1b18e8928bac",
+      "reference_spp": 4096,
+      "runtime_id": "gpu-t4-s-ass1a0-sygp1howo7dj",
+      "split": "audit-v2",
+      "unresolved": false
+    },
+    "outdoor-park": {
+      "bytes": 88637388,
+      "camera": [
+        [
+          0.2,
+          1.9,
+          -4.9
+        ],
+        [
+          0,
+          0.95,
+          0.18
+        ],
+        43
+      ],
+      "family": "outdoor",
+      "files": {
+        "input-08spp-r1.npz": "ee4f244061374a82396b3a3b24d1871c868b1238b8b3b51df2936266bc765ca9",
+        "input-08spp-r2.npz": "a5054f9c0c6c9b3d7b8c2125c8aa06a4db911bbacc1d6fed42447c0b5f60a7a4",
+        "input-08spp-r3.npz": "850988c45a741ceae9fcc8560b91ff0f02498ecb096744d036947d1a56eecb01",
+        "input-32spp-r1.npz": "4815eb291d60a3a2e3c8fefe4f3000268daeb7a4aecaa071627162071eef511c",
+        "input-32spp-r2.npz": "6ca7929f8269f1e1c3ed8f016c5bde022b8dfcfe159ff12b01e8e190e6f47099",
+        "input-32spp-r3.npz": "68e3398b4bc01b00854bfb57100acff23315b34403ea66770da908ac63f6173e",
+        "reference-1.npz": "db0164af1ea2d8511a16551e672bae3ab70af22a9411882a676bd811fd71456f",
+        "reference-2.npz": "782f347d0ad22b93360fc114d0a94a61c0d56a805b42477d1cf275be1467fc08"
+      },
+      "id": "outdoor-park",
+      "integrator": "path",
+      "manifest": "audit-v2/outdoor-park/manifest.json",
+      "manifest_sha256": "af099421ba14a5964dd473186a13d74708827c39c27b375b06a3814ae91ddb82",
+      "min_valid_fraction": 0.600128173828125,
+      "parent": "outdoor-park",
+      "recipe_sha256": "9d1318bcb05f6f8067e8142d8c9ee8d0f74b2de2670ab048389446dbfc865871",
+      "reference_spp": 4096,
+      "runtime_id": "gpu-t4-s-ass1a0-sygp1howo7dj",
+      "split": "audit-v2",
+      "unresolved": false
+    },
+    "texture-mosaic": {
+      "bytes": 89369542,
+      "camera": [
+        [
+          -0.8,
+          1.8,
+          -4.9
+        ],
+        [
+          0,
+          0.95,
+          0.18
+        ],
+        43
+      ],
+      "family": "texture",
+      "files": {
+        "input-08spp-r1.npz": "5776dd0b487d3c324b9786f4a6e1b5730acc36b77a297643e3fda3365a72cb3e",
+        "input-08spp-r2.npz": "80b010349825906bf61672d575442648c60fdc69f335a6f5b208c857aba74334",
+        "input-08spp-r3.npz": "e93acaa1c026718e1a3f39b75eac7a2cfda3fba4bcebb6831baeaddee424086f",
+        "input-32spp-r1.npz": "5f3c977e5f3bf9f293d069bf1e1180b9b909da0e37df07d2f2145386b1191ce8",
+        "input-32spp-r2.npz": "01ba78d2a0292636392094fcd847c514f81f597686538575e49d52467c621d51",
+        "input-32spp-r3.npz": "3adad068df2a559952f5ca228df3598b3bea1d579dbbf67f487f3c3ab7b79457",
+        "reference-1.npz": "cadb7d08bddb429cf8116d96150f5998b103b1e6b95368dad59a60038abb69f5",
+        "reference-2.npz": "f05805494c26c0f5c28d4ec2a2183918732b2a4e3faf834ea502ed249a1aa9b1"
+      },
+      "id": "texture-mosaic",
+      "integrator": "path",
+      "manifest": "audit-v2/texture-mosaic/manifest.json",
+      "manifest_sha256": "4509f404c8cedd6da6298baca5ed0dcf98dbcd7808ad1b55c24ab121a2248407",
+      "min_valid_fraction": 1.0,
+      "parent": "texture-mosaic",
+      "recipe_sha256": "b6c913fb1381cb788e1fb1f1eb7ed5c7a487b13e246da8af1bc63c46c6355411",
+      "reference_spp": 4096,
+      "runtime_id": "gpu-t4-s-ass1a0-sygp1howo7dj",
+      "split": "audit-v2",
+      "unresolved": false
+    },
+    "thin-rail": {
+      "bytes": 90687304,
+      "camera": [
+        [
+          -1.7,
+          1.6,
+          -4.9
+        ],
+        [
+          0,
+          0.95,
+          0.18
+        ],
+        43
+      ],
+      "family": "thin",
+      "files": {
+        "input-08spp-r1.npz": "ba900e9dc40010ea950d2f40023ef0e728decec003bb1141dc702403839a4938",
+        "input-08spp-r2.npz": "ea566db77f3c427600aed3eadf7ee4e0e633d4151e949a754904cc48325cb879",
+        "input-08spp-r3.npz": "848728dd45d44b7b1e2c2f5a92c038e1432451f22d0eaf431fae1fe9735b11f2",
+        "input-32spp-r1.npz": "47535398e18fa2735a5229ded5b3175ccf3f964e20e2dc6d5166ea15e5b5fc40",
+        "input-32spp-r2.npz": "35e74c95985833f1db43b84c5139c49da463f6d17115fd61fcb7036e07d5879e",
+        "input-32spp-r3.npz": "e76983a0cbfc17b5ce77513d490239c70b13443c2274d8039d9c5e21f2e2b974",
+        "reference-1.npz": "b88ddf4fa84e76f24d865369e4bbbf7abbc0649585f29fcd150b74f8a918fe21",
+        "reference-2.npz": "e3eadb7d4202183a5468c68845b2653ed6b6db9ae8050b41e8c60fd7039182ba"
+      },
+      "id": "thin-rail",
+      "integrator": "path",
+      "manifest": "audit-v2/thin-rail/manifest.json",
+      "manifest_sha256": "06bc179fe74387c25446808508a2788272f47a4fd428db7dcdc71309876b536b",
+      "min_valid_fraction": 1.0,
+      "parent": "thin-rail",
+      "recipe_sha256": "5943708ae49b466c0fd184ad9563b049d58b1b3cb9b9e8a7dc19f280df46128b",
+      "reference_spp": 4096,
+      "runtime_id": "gpu-t4-s-ass1a0-sygp1howo7dj",
+      "split": "audit-v2",
+      "unresolved": false
+    }
+  },
+  "inputs_sent": "recipes, meshes, checkpoints and a development parity fixture only",
+  "local_python": "3.12.12 | packaged by Anaconda, Inc. | (main, Oct 21 2025, 20:05:38) [MSC v.1929 64 bit (AMD64)]",
+  "numpy": "1.26.4",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "renderer": {
+    "e05_data.py": "e5c2bc8022504c2cd247e947e36715fffc7fcaeffc8c44230c314b003907818b",
+    "e05_render.py": "885f64777453cf587e3c6457074c8299e9fac2ac440d6af940b27650a4f17377",
+    "e05_scenes.py": "16f1ad3992a7b22ec02002b189b438e83c0fcac4bf0d6ea4dc0e84d99606a2cb",
+    "experiment_data.py": "e0cb9c874e2f615c01cec52616466f8689ba6040bb27800d8cf8123326790879",
+    "weights.py": "e26e795a23a757cc4537f75c06534657eb60069072663934e715131b608b3883"
+  },
+  "reserved_v2_seeds": 56880,
+  "sealed_access": "metadata only",
+  "start": {
+    "free_gib": 121.92967224121094,
+    "utc": "2026-12-12T11:49:59.674591+00:00",
+    "work_seconds": 16500.325409
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "protocol": "E04-v1",
+  "base_config": "configs/followups/e01.json",
+  "e03_config": "configs/followups/e03.json",
+  "e02_verification_sha256": "c04ea19300cb6631898225f6c8653cf9e57220bcd3389f4425b201f1dfbac83d",
+  "e03_report": "report/followups/E03/e03-20261211-directml",
+  "e03_run_sha256": "fbdd1d749b33b3c23e605e224fdeb37b2c9a3be964e7eeaeadbf88c75d6cdacc",
+  "e03_lock_sha256": "e3243d5c1783eeac4f25ec5aef0207c389ec49ee3b852c5fb173635b62c825b8",
+  "e03_verification_sha256": "b94669eb3fbdde27ec4ef90a1726ea42da23d40cbb46f56a721bbbd003758e69",
+  "adapter": 1,
+  "floor": 0.01,
+  "permutation_seed": 12026,
+  "clamp": [2, 4, 8, 16],
+  "attenuation": [0.25, 0.5, 0.75, 1],
+  "windows": [3, 5],
+  "neighborhood_caps": [2, 4, 8],
+  "fixed_groups": {"8": [4], "32": [4, 8]},
+  "adaptive": {
+    "source": "https://doi.org/10.2312/sr.20211296",
+    "edition": "Buisine, Delepoulle and Renaud, EGSR 2021, sections 3.1 and 4.3, equations 4 and 6",
+    "groups": 5,
+    "rule": "Cyclic j mod M, actual group sizes, independent RGB ranks and Gini trim. Zero total gives zero. Equal weight per retained group."
+  },
+  "controls": {
+    "oidn": {"short": [3, 0.25], "eight": [8, 0.5], "historical": [8, 0.25], "weaker": [16, 0.5, 0.25]},
+    "1k-spatial": {"short": [2, 0.5], "eight": [8, 0.75], "historical": [8, 1], "minimum": [6, 0.75], "weaker": [8, 0.75, 0.75]}
+  },
+  "selection": "Reference A development. Select full-coverage settings by post-D mean q within family, then across family winners per D. Separately rank preprocessing alone. Replay the fixed grid on legacy, with M=8 fixed in a separate 32-spp comparison.",
+  "tie_q": 1e-7,
+  "competitive_fraction": 0.01,
+  "competitive_rule": "Fastest mean warmed local time within 1% of lowest development mean q, overall and separately among single calls. Descriptive only. Report quality and Pareto frontier, no equivalence claim."
+}

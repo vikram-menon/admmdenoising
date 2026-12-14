@@ -1,0 +1,31 @@
+{
+  "id": "e07-20261212-t4", "session": "e07-sameday-1212",
+  "start_utc": "2026-12-12T11:45:00+00:00", "end_utc": "2026-12-12T16:45:00+00:00",
+  "closeout_minutes": 20, "resolution": 256, "split": "audit-v2",
+  "parents": ["complex-abeautifulgame", "diffuse-maze-end", "emitter-jewels", "glass-aquarium",
+    "glossy-pinball", "indirect-mezzanine", "media-haze", "outdoor-park", "texture-mosaic", "thin-rail"],
+  "pilot": ["glossy-held", "rooms-held"],
+  "stages": {
+    "core": ["raw:8", "raw:32", "raw:64", "optix/single", "oidn/single", "frozen/single",
+      "matched/frozen/k8/scalar", "matched/frozen/k8/firefly"],
+    "high": ["raw:128", "raw:256"],
+    "spatial": ["1k-spatial/single", "matched/1k-spatial/k8/scalar", "matched/1k-spatial/k8/pooled"],
+    "drunet": ["drunet/single", "matched/drunet/k8/scalar", "matched/drunet/k8/firefly"],
+    "optix": ["matched/optix/k2/scalar"],
+    "bm3d": ["bm3d/single", "matched/bm3d/k8/scalar", "matched/bm3d/k8/firefly"]
+  },
+  "repeats": [1,2,3], "warmups": 3, "timed": 3, "seed": 74007, "draws": 10000, "tie": 1e-7,
+  "native_batch_max": 64, "native_seed_base": 20000000, "pilot_seed_base": 21000000,
+  "budgets": ["raw@32", "raw@128", "oidn/single@8", "oidn/single@32"],
+  "tolerances": {
+    "pilot_map_abs": 0.000002, "guide_rms": 0.00002,
+    "historical_rgb_rms": 0.00002, "repeat_rms": 0.000001,
+    "direct_rms": {"frozen":0.00001, "1k-spatial":0.00001, "drunet":0.00001,
+      "bm3d":0.0002, "oidn":0.0001, "optix":0.000001},
+    "first_rms": 0.000001, "weight_mean_abs": 0.000001
+  },
+  "timing": "Monotonic synchronized wall time from ready scene to contiguous CPU FP32 RGB. Include guides, transfers, stats, maps, setup per image, solver and all calls. Exclude scene/model/device load, scoring, diagnostic reductions and file I/O.",
+  "sampling": "Independent native batches for raw, guided and uniform single calls. E05 individual draws for K8 pairs and spatial single. Also score the actual K8 first call on identical inputs. No timed prefixes reused.",
+  "precision": "FP32 solver and inference, FP64 means, variance and scoring. GPU TF32 disabled.",
+  "policy": "No tuning or extensions. Use fixed absolute scores for time budgets. Median repeats then median seeds for each parent, mean across parents. Paired percentile parent bootstrap. No cross-host comparisons, no imputation."
+}

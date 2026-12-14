@@ -51,17 +51,17 @@ class TrainDataset(Dataset):
             #ref_img = np.flip(ref_img, axis=0)
         train_img_linear = crop
         ref_img = ref_crop
-        mean = train_img_linear.mean(axis = 0)
         aux_crop = scene.aux[x:x + self.crop_size, y:y + self.crop_size, :]
         expected_spp = int(selected_renders_mask.sum() * (spp/self.num_buckets))
         train_img = lin_to_net_input(train_img_linear, aux_crop, expected_spp)
-
-        norm = (1 + train_img_linear.mean(axis = -1, keepdims = True)).astype(np.float32)
-
+        
+        mean = train_img_linear.mean(axis = 0)
+        norm = (1 + mean.mean(axis = -1, keepdims = True)).astype(np.float32)
+        assert norm.shape == (self.crop_size, self.crop_size, 1), norm.shape
         return {
             "img": train_img,
             "ref_scaled": torch.from_numpy(np.ascontiguousarray(ref_img / norm)).float(),
-            "img_scaled": torch.from_numpy(np.ascontiguousarray(mean / norm))
+            "img_scaled": torch.from_numpy(np.ascontiguousarray(mean / norm)).float(),
         }
 
 class TestDataset(Dataset):

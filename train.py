@@ -34,7 +34,7 @@ class Args:
     reference_spp: int = 2048
     seed: int = 42
     scene_config: SceneFileNameConfig = field(default_factory = SceneFileNameConfig)
-    num_iters: int = 8000
+    num_iters: int = 20000
     learning_rate: float = 3e-4
     batch_size: int = 16
 

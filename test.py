@@ -51,7 +51,7 @@ def main():
     else:
         cfg["checkpoint"] = Path(cfg["checkpoint"])
         if not cfg["checkpoint"].exists():
-            raise FileNotFoundError("Invalid scenes path.")
+            raise FileNotFoundError("Invalid checkpoint path.")
 
     if "out" in cfg:
         cfg["out"] = Path(cfg["out"])

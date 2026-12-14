@@ -114,9 +114,9 @@ def get_pp_info_mat(y_linear: npt.NDArray, aux: npt.NDArray, network: Informatio
     network.eval()
     feat = lin_to_net_input(y_linear, aux, spp)[None].to(device)
     L = network(feat)[0].double().cpu().numpy()
-    network.train()
 
     omega = L @ np.swapaxes(L, -2, -1)
-    norm = 1 + y_linear.astype(np.float64).mean(axis = -1)
+    noisy = y_linear.astype(np.float64).mean(axis = 0)
+    norm = 1 + noisy.mean(axis = -1)
 
     return omega / (np.square(norm)[..., None, None])

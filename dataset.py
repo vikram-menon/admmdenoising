@@ -34,7 +34,7 @@ class TrainDataset(Dataset):
 
         selected_renders_mask = (rng.random(self.num_buckets) < 0.5)
         if not selected_renders_mask.any():
-            selected_renders_mask[rng.integers(0, self.num_buckets)] = True
+            selected_renders_mask[rng.choice(2, self.num_buckets, replace = False)] = True
 
         _, reference = scene.reference
         crop_ub = self.scene_size - self.crop_size + 1
@@ -51,6 +51,7 @@ class TrainDataset(Dataset):
             #ref_img = np.flip(ref_img, axis=0)
         train_img_linear = crop
         ref_img = ref_crop
+        mean = train_img_linear.mean(axis = 0)
         aux_crop = scene.aux[x:x + self.crop_size, y:y + self.crop_size, :]
         expected_spp = int(selected_renders_mask.sum() * (spp/self.num_buckets))
         train_img = lin_to_net_input(train_img_linear, aux_crop, expected_spp)
@@ -59,8 +60,8 @@ class TrainDataset(Dataset):
 
         return {
             "img": train_img,
-            "ref_scaled": torch.from_numpy(np.ascontiguousarray(ref_img / norm)),
-            "img_scaled": torch.from_numpy(np.ascontiguousarray(train_img_linear.mean(axis = 0) / norm))
+            "ref_scaled": torch.from_numpy(np.ascontiguousarray(ref_img / norm)).float(),
+            "img_scaled": torch.from_numpy(np.ascontiguousarray(mean / norm))
         }
 
 class TestDataset(Dataset):

@@ -43,15 +43,17 @@ class TrainDataset(Dataset):
         crop = scene.buckets[spp][selected_renders_mask, x:x + self.crop_size, y:y + self.crop_size, :].mean(axis = 0)
         ref_crop = reference[x:x + self.crop_size, y:y + self.crop_size, :]
 
-        num_rots, flip = int(rng.integers(low=0, high=4)) - 2, rng.choice([True, False])
-        train_img_linear = np.rot90(crop, num_rots)
-        ref_img = np.rot90(ref_crop, num_rots)
-        if flip:
-            train_img_linear = np.flip(train_img_linear, axis=0)
-            ref_img = np.flip(ref_img, axis=0)
-
+        #num_rots, flip = int(rng.integers(low=0, high=4)) - 2, rng.choice([True, False])
+        #train_img_linear = np.rot90(crop, num_rots)
+        #ref_img = np.rot90(ref_crop, num_rots)
+        #if flip:
+            #train_img_linear = np.flip(train_img_linear, axis=0)
+            #ref_img = np.flip(ref_img, axis=0)
+        train_img_linear = crop
+        ref_img = ref_crop
+        aux_crop = scene.aux[x:x + self.crop_size, y:y + self.crop_size, :]
         expected_spp = int(selected_renders_mask.sum() * (spp/self.num_buckets))
-        train_img = lin_to_net_input(train_img_linear, expected_spp)
+        train_img = lin_to_net_input(train_img_linear, aux_crop, expected_spp)
 
         norm = (1 + train_img_linear.mean(axis = -1, keepdims = True)).astype(np.float32)
 
@@ -80,7 +82,7 @@ class TestDataset(Dataset):
         _, ref_img = scene.reference
         norm = (1 + test_img_linear.mean(axis = 0, dtype = np.float32)).astype(np.float32)
 
-        test_img = lin_to_net_input(test_img_linear, spp)
+        test_img = lin_to_net_input(test_img_linear, scene.aux, spp)
         return {
             "name": scene.name,
             "spp": spp,

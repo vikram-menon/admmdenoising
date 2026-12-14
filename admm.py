@@ -16,7 +16,7 @@ from unet import InformationNetwork
 
 
 def denoise(img: npt.NDArray, device: str = "cpu") -> npt.NDArray:
-    res = mitsuba_oidn.denoise(torch.from_numpy(img).float().to(device))
+    res = mitsuba_oidn.denoise(torch.from_numpy(img).clamp(min = 0).float().to(device))
     assert isinstance(res, torch.Tensor)
     return res.cpu().numpy()
 

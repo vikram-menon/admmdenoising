@@ -79,7 +79,7 @@ def parse_scene(path: Path, reference_spp: int, rendered_spps: tuple[int,...], c
         name = path.name,
         buckets = buckets,
         reference = (reference_spp, np.load(ref_path)),
-        extra = np.load(extra_path)
+        aux = np.load(extra_path)
     )
     
 
@@ -131,6 +131,8 @@ def main():
     scene_paths = [p for p in a.scenes.iterdir() if p.is_dir()]
     assert len(scene_paths) == a.num_scenes, "Number of scenes argument must match number of scene folders."
     tv_path_split = split_scenes(scene_paths, a.num_train)
+    with open(a.out / "splits.json", "w") as f:
+        json.dump({"train": [str(p) for p in tv_path_split.train], "val": [str(p) for p in tv_path_split.val]}, f)
 
 
     train = TrainDataset( \
@@ -140,7 +142,6 @@ def main():
                 a.img_len, \
             )
     val = TestDataset([parse_scene(p, a.reference_spp, a.rendered_spps, a.scene_config) for p in tv_path_split.val])  
-    
     train_loader = DataLoader(train, a.batch_size, shuffle = True, num_workers = 2, pin_memory = True)
     val_loader = DataLoader(val, a.batch_size, shuffle = False, num_workers = 2, pin_memory = True)
 

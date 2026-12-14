@@ -30,7 +30,7 @@ def upscale(x: torch.Tensor):
 
 
 class InformationNetwork(nn.Module):
-    def __init__(self, num_input_channels: int = 4, num_out_channels: int = 6, min_net_channels: int = 32):
+    def __init__(self, num_input_channels: int = 13, num_out_channels: int = 6, min_net_channels: int = 32):
         super().__init__()
         sizes = [min_net_channels, min_net_channels * 2, min_net_channels * 4, min_net_channels * 8, min_net_channels * 16]
         self.enc1 = ConvolutionBlock(num_input_channels, sizes[0])

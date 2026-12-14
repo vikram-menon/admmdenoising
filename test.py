@@ -81,9 +81,9 @@ def main():
             spp_dir = scene_dir / str(spp)
             spp_dir.mkdir(parents = True, exist_ok = True)
             results[scene.name][spp] = {}
-            noisy = buckets.mean(axis = 0)
+            noisy = buckets
             identity_omega = np.broadcast_to(np.eye(3, dtype = np.float32), (noisy.shape[0], noisy.shape[1], 3, 3)).copy()
-            learned_omega = get_pp_info_mat(noisy, network, device, spp)
+            learned_omega = get_pp_info_mat(noisy, scene.aux, network, device, spp)
             img_identity = pnp_admm(noisy, identity_omega, device)
             img_learned = pnp_admm(noisy, learned_omega, device)
             results[scene.name][spp]["noisy"] = psnr(noisy, reference)

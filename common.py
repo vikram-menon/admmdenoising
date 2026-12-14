@@ -16,14 +16,14 @@ class Scene:
     name: str
     buckets: dict[int, npt.NDArray]
     reference: tuple[int, npt.NDArray]
-    extra: npt.NDArray
+    aux: npt.NDArray
 
 
 @dataclass
 class SceneFileNameConfig:
     bucket_pattern: str = "buckets_spp{spp}.npy"
     ref_pattern: str = "ref.npy"
-    extra_pattern: str = "aux.npy"
+    aux_pattern: str = "aux.npy"
 
 
 def save_npy(path, arr):
@@ -51,8 +51,8 @@ def rel_mse(x, ref):
 def parse_scene(path: Path, reference_spp: int, rendered_spps: tuple[int,...], config: SceneFileNameConfig) -> Scene:
     buckets = {}
     ref_path = path / config.ref_pattern
-    extra_path = path / config.extra_pattern
-    if not ref_path.exists() or not extra_path.exists():
+    aux_path = path / config.aux_pattern
+    if not ref_path.exists() or not aux_path.exists():
         if not ref_path.exists():
             raise FileNotFoundError("Reference file does not exist.")
         else:
@@ -68,7 +68,7 @@ def parse_scene(path: Path, reference_spp: int, rendered_spps: tuple[int,...], c
         name = path.name,
         buckets = buckets,
         reference = (reference_spp, np.load(ref_path)),
-        extra = np.load(extra_path)
+        aux = np.load(aux_path)
     )
 
 
@@ -96,25 +96,26 @@ def to_lin(img: npt.NDArray | torch.Tensor) -> torch.Tensor:
     return img.expm1().clamp(min = 0).float()
 
 
-def lin_to_net_input(img_linear: npt.NDArray, spp: int) -> torch.Tensor:
+def lin_to_net_input(img_linear: npt.NDArray, aux: npt.NDArray, spp: int) -> torch.Tensor:
+    num_b = img_linear.shape[0]
     img = to_log(hwc_to_chw(img_linear))
-    spp_map = torch.full((1, img_linear.shape[-3], img_linear.shape[-2]), math.log2(spp)/8)
-    return torch.concatenate([img, spp_map], dim = 0).float()
+    mean = to_log(img_linear.mean(axis = 0))
+    var = torch.from_numpy(np.var(img_linear.astype(np.float64), ddof = 1) / num_b).float()
+    log_var = torch.from_numpy(np.log10(var).clip(-8, 4) / 8.0).float()
+    aux_chw = hwc_to_chw(aux)
+    spp_scale = torch.full((1, img_linear.shape[-3], img_linear.shape[-2]), math.log2(spp)/8)
+    return torch.concatenate([img, mean, var, log_var, aux_chw, spp_scale], dim = 0).float()
 
 
 @torch.no_grad()
-def get_pp_info_mat(y_linear: npt.NDArray, network: InformationNetwork, device: str, spp: int) -> npt.NDArray:
+def get_pp_info_mat(y_linear: npt.NDArray, aux: npt.NDArray, network: InformationNetwork, device: str, spp: int) -> npt.NDArray:
     network = network.to(device)
     network.eval()
-    feat = lin_to_net_input(y_linear, spp)[None].to(device)
+    feat = lin_to_net_input(y_linear, aux, spp)[None].to(device)
     L = network(feat)[0].double().cpu().numpy()
     network.train()
 
     omega = L @ np.swapaxes(L, -2, -1)
     norm = 1 + y_linear.astype(np.float64).mean(axis = -1)
 
-    omega /= (np.square(norm)[..., None, None])
-
-    tr = np.diagonal(omega, axis1 = -2, axis2 = -1).mean(axis = -1)
-    fg = y_linear.max(-1) > 0
-    return omega / np.median(tr[fg])
+    return omega / (np.square(norm)[..., None, None])

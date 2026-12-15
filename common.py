@@ -140,10 +140,10 @@ def get_pp_info_mat(y_linear: npt.NDArray, aux: npt.NDArray, network: Informatio
     L = network(feat)[0].double().cpu().numpy()
 
     omega = L @ np.swapaxes(L, -2, -1)
-    noisy = y_linear.astype(np.float64).mean(axis = 0)
-    norm = 1 + noisy.mean(axis = -1)
-
+    noisy = y_linear.astype(np.float64).mean(axis=0)
+    norm = 1.0 + noisy.mean(axis=-1)
     omega /= np.square(norm)[..., None, None]
-    tr = np.diagonal(omega, axis1 = -2, axis2 = -1).mean(-1)
-    fg = noisy.max(-1) > 0
-    return omega / np.median(tr[fg])
+
+    lum = np.clip(noisy.mean(axis=-1), 1e-4, None)
+    omega *= (lum ** (2.4 / 2.2))[..., None, None]
+    return omega

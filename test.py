@@ -1,111 +1,61 @@
+"""Run every W variant on a folder of scenes and print a summary table.
+
+    python run_variants.py --scenes /path/to/test_scenes --checkpoint best_ckpt.pt \
+        --rho-file best_rho.json --iters 50 --out variants.json
+
+Try one scene first:  add  --max-scenes 1  (each scene/SPP does 6 ADMM runs).
+Use the SAME --iters as the sweep that produced best_rho.json.
+"""
 import argparse
 import json
-import logging
-from dataclasses import dataclass, field
 from pathlib import Path
-import numpy as np
+
 import torch
-from PIL import Image
 
-from admm import get_pp_info_mat, pnp_admm
-from common import SceneFileNameConfig, parse_scene, save_png, psnr, rel_mse
-from unet import InformationNetwork
-
-
-@dataclass
-class Args:
-    scenes: Path
-    checkpoint: Path
-    out: Path = Path("output")
-    num_scenes: int = 5
-    img_len: int = 256
-    num_buckets: int = 8
-    rendered_spps: tuple[int,...] = (8, 16, 64, 256)
-    reference_spp: int = 4096
-    seed: int = 42
-    scene_config: SceneFileNameConfig = field(default_factory = SceneFileNameConfig)
+from common import SceneFileNameConfig, parse_scene
+from eval_variants import evaluate_variants, summarize
+from unet import InformationNetwork          # must build with the same input channels as training
 
 
 def main():
-    device = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
-    print(f"Using device {device}")
-
     ap = argparse.ArgumentParser()
-    ap.add_argument("--config", type = Path, required = True)
-    ap_parsed = ap.parse_args()
+    ap.add_argument("--scenes", type = Path, required = True)
+    ap.add_argument("--checkpoint", type = Path, required = True)
+    ap.add_argument("--out", type = Path, default = Path("variants.json"))
+    ap.add_argument("--rho-file", type = Path, default = None, help = "best_rho.json from the sweep")
+    ap.add_argument("--rho-identity", type = float, default = 1.0)
+    ap.add_argument("--rho-learned", type = float, default = 1.0)
+    ap.add_argument("--iters", type = int, default = 50)
+    ap.add_argument("--spps", type = int, nargs = "+", default = [8, 16, 64, 256])
+    ap.add_argument("--reference-spp", type = int, default = 4096)
+    ap.add_argument("--max-scenes", type = int, default = None)
+    a = ap.parse_args()
 
-    if not ap_parsed.config.exists():
-        raise FileNotFoundError("Config path is invalid.")
-
-    cfg = json.loads(ap_parsed.config.read_text())
-
-    if "scenes" not in cfg:
-        raise ValueError("Missing scenes path.")
-    else:
-        cfg["scenes"] = Path(cfg["scenes"])
-        if not cfg["scenes"].exists():
-            raise FileNotFoundError("Invalid scenes path.")
-
-    if "checkpoint" not in cfg:
-        raise ValueError("Missing checkpoint path.")
-    else:
-        cfg["checkpoint"] = Path(cfg["checkpoint"])
-        if not cfg["checkpoint"].exists():
-            raise FileNotFoundError("Invalid checkpoint path.")
-
-    if "out" in cfg:
-        cfg["out"] = Path(cfg["out"])
-
-    if "rendered_spps" in cfg:
-        cfg["rendered_spps"] = tuple(cfg["rendered_spps"])
-
-    a = Args(**cfg)
-    if not isinstance(a.scene_config, SceneFileNameConfig):
-        a.scene_config = SceneFileNameConfig(**a.scene_config)
-
-    ckpt = torch.load(a.checkpoint)
+    device = "cuda" if torch.cuda.is_available() else "cpu"
     network = InformationNetwork().to(device)
-    network.load_state_dict(ckpt)
+    network.load_state_dict(torch.load(a.checkpoint, map_location = device))
     network.eval()
-    scene_paths = [p for p in a.scenes.iterdir() if p.is_dir()]
-    penalties = [0.5, 1, 2, 4]
 
+    best_rho = json.loads(a.rho_file.read_text()) if a.rho_file else None
+    scene_dirs = sorted(p for p in a.scenes.iterdir() if p.is_dir())[:a.max_scenes]
 
-    results: dict[str, dict[int, dict[str, float]]] = {}
-    for scene_path in scene_paths:
-        scene = parse_scene(scene_path, a.reference_spp, a.rendered_spps, config = a.scene_config)
+    results = {}
+    for path in scene_dirs:
+        scene = parse_scene(path, a.reference_spp, tuple(a.spps), SceneFileNameConfig())
+        aux = scene.aux
+        _, ref = scene.reference
         results[scene.name] = {}
-        scene_dir = a.out / scene.name
-        scene_dir.mkdir(parents = True, exist_ok = True)
-        _, reference = scene.reference
-        for spp, buckets in scene.buckets.items():
-            spp_dir = scene_dir / str(spp)
-            spp_dir.mkdir(parents = True, exist_ok = True)
-            results[scene.name][spp] = {}
-            noisy = buckets.mean(axis = 0)
-            identity_omega = np.broadcast_to(np.eye(3, dtype = np.float32), (noisy.shape[0], noisy.shape[1], 3, 3)).copy()
-            best_psnr = 0
-            best_img_learned = torch.empty(1)
-            for p in penalties:
-                learned_omega = get_pp_info_mat(buckets, scene.aux, network, device, spp)
-                img_learned = pnp_admm(noisy, learned_omega, device, num_iters = 10)
-                psnr_learned = psnr(img_learned, reference)
-                if psnr_learned > best_psnr:
-                    best_psnr, best_img_learned = psnr_learned, img_learned
+        for spp in a.spps:
+            rho_id = best_rho["identity"][str(spp)] if best_rho else a.rho_identity
+            rho_ln = best_rho["learned"][str(spp)] if best_rho else a.rho_learned
+            results[scene.name][spp] = evaluate_variants(
+                scene.buckets[spp], aux, ref, network, device, spp,
+                rho_identity = rho_id, rho_learned = rho_ln, iters = a.iters)
+            print(f"{scene.name} {spp} spp done", flush = True)
 
-            img_identity = pnp_admm(noisy, identity_omega, device, num_iters = 10)
-            results[scene.name][spp]["noisy"] = psnr(noisy, reference)
-            results[scene.name][spp]["identity"] = psnr(img_identity, reference)
-            results[scene.name][spp]["learned"] = psnr(best_img_learned, reference)
-
-            save_png(spp_dir / "noisy.png", noisy)
-            save_png(spp_dir / "identity.png", img_identity)
-            save_png(spp_dir / "learned.png", best_img_learned)
-            save_png(spp_dir / "reference.png", reference)
-
-    with open(a.out / "test_results.json", "w") as f:
-        json.dump(results, f, indent = 4)
-
+    a.out.write_text(json.dumps(results, indent = 2))
+    summarize(results, a.spps)
+    print("saved", a.out)
 
 
 if __name__ == "__main__":

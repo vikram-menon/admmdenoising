@@ -1,31 +1,3 @@
-"""
-Resumable Monte Carlo render pipeline for learned-W PnP-ADMM denoising.
-
-For each scene it writes (into OUT/<scene_name>/):
-  meta.json              scene parameters (procedural scenes)
-  aux.npy                (H,W,6) float32  albedo(3) + shading normal(3)
-  buckets_spp{S}.npy     (K,H,W,3) float32  K independent renders of S/K spp each
-                         (mean over axis 0 = the noisy image at S spp)
-  ref.npy                (H,W,3) float32  high-spp reference
-  ref.png                tone-mapped preview for sanity checking
-
-Every file is written atomically and skipped if it already exists, so a
-killed Colab/Slurm job can simply be restarted with the same command.
-
-Examples
-  # smoke test (about a minute)
-  python render_scenes.py --out ./renders_test --n-scenes 1 --res 128 \
-      --spps 4 16 --ref-spp 64
-
-  # training set: 100 procedural scenes
-  python render_scenes.py --out /content/drive/MyDrive/cmsc740/renders \
-      --n-scenes 100 --res 256 --spps 4 16 64 256 --ref-spp 2048
-
-  # held-out real test scenes (Bitterli XML files)
-  python render_scenes.py --out /content/drive/MyDrive/cmsc740/test \
-      --n-scenes 0 --xml scenes/cornell-box/scene.xml scenes/veach-ajar/scene.xml \
-      --res 256 --spps 16 64 256 --ref-spp 4096
-"""
 import argparse
 import json
 import os

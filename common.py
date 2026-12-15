@@ -9,6 +9,7 @@ import numpy.typing as npt
 import torch
 
 from unet import InformationNetwork
+from scipy.ndimage import uniform_filter
 
 
 @dataclass
@@ -96,8 +97,31 @@ def to_lin(img: npt.NDArray | torch.Tensor) -> torch.Tensor:
     return img.expm1().clamp(min = 0).float()
 
 
+def oracle_blend(y: npt.NDArray, D: npt.NDArray, ref: npt.NDArray, win = 7):
+    num = uniform_filter(((ref - y) * (D - y)).sum(-1), win)   
+    den = uniform_filter(((D - y) ** 2).sum(-1), win) + 1e-8
+    a = np.clip(num / den, 0, 1)[..., None]                        
+    return y + a * (D - y)
+
+def isotropic(omega: npt.NDArray):
+    t = np.diagonal(omega, axis1 = -2, axis2 = -1).mean(-1)
+    return t[..., None, None] * np.eye(3)
+
+def diagonal(omega: npt.NDArray):
+    return omega * np.eye(3)
+
+def shuffled(omega: npt.NDArray, seed = 0): 
+    H, W = omega.shape[:2]
+    p = np.random.default_rng(seed).permutation(H * W)
+    return omega.reshape(H * W, 3, 3)[p].reshape(H, W, 3, 3)
+
+def shifted(omega: npt.NDArray, d = 64):
+    return np.roll(omega, (d, d), axis = (0, 1))
+
+
 def lin_to_net_input(img_linear: npt.NDArray, aux: npt.NDArray, spp: int) -> torch.Tensor:
     num_b = img_linear.shape[0]
+    assert num_b >= 2, "calculating variance needs at least 2 buckets"
     mean = img_linear.mean(axis = 0)
     mean_log = to_log(hwc_to_chw(mean))
 

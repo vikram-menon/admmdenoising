@@ -1,0 +1,6 @@
+{
+    "scenes": "~/scratch.zwicker-prj/cmsc740/test",
+    "checkpoint": "~/best_ckpt.pt",
+    "out": "~/output",
+    "num_scenes": 5
+}
